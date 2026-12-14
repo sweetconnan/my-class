@@ -55,7 +55,10 @@
   /* ---------- 과목 ---------- */
   main { background: var(--deep); padding: 40px 24px 120px; }
   .inner { max-width: 1080px; margin: 0 auto; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 80px; position: sticky; top: 0; z-index: 10; padding: 16px 0; background: var(--deep); }
+  .tabs { display: flex; flex-direction: column; gap: 12px; margin-bottom: 80px; position: sticky; top: 0; z-index: 10; padding: 16px 0; background: var(--deep); }
+  .trow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .tab.yr { font-family: var(--en); font-size: 1.2rem; letter-spacing: .12em; min-height: 48px; padding: 8px 22px; border-color: rgba(223,132,102,.8); }
+  .tab.yr[aria-pressed="true"] { background: var(--coral); color: #fff; border-color: var(--coral); }
   .tab { font: inherit; font-size: 1.15rem; letter-spacing: .08em; padding: 12px 24px; min-height: 54px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); background: transparent; color: #fff; cursor: pointer; }
   .tab:hover { background: rgba(255,255,255,.12); }
   .tab[aria-pressed="true"] { background: #fff; color: var(--deep); border-color: #fff; }
@@ -169,19 +172,22 @@
    ✏️ 여기만 고치면 돼요!
    ---------------------------------------------------------
    SITE     : 첫 화면과 소개 문구
-   subjects : 과목 → 단원 → 앱 순서로 적어요
+   years    : 연도 → 과목 → 단원 → 앱 순서로 적어요
+     - 연도: { year: "2026", subjects: [ ... ] }  (새 해에는 맨 아래에 하나 더 추가)
+     - 주소는 연도 폴더 안쪽부터 적어요. 연도는 자동으로 붙어요.
+         예) "m1/social/unit3-role/02/"  →  실제 주소 2026/m1/social/unit3-role/02/
      - 과목: { name, icon, desc, units }
      - 단원: { name, apps }          (단원 번호는 순서대로 자동)
      - 단원 번호를 직접 정하려면 { no: 3, name, apps } 처럼 no 를 적어요
      - 앱:   { title, desc, icon, link, sheet, more }
      - 중단원 제목: { group: "[1] 생활 속 내가 하는 일" } 을 앱 사이에 넣어요
-         link  : 웹앱 폴더 주소   예) "m2/ict/unit1-mouse/"
-         sheet : 학습지 파일 주소 예) "m2/ict/unit1-mouse/worksheet.pdf"
+         link  : 웹앱 폴더 주소   예) "m1/social/unit3-role/02/"
+         sheet : 학습지 파일 주소 예) "m1/social/unit4-respect/01/worksheet.pdf"
      link 와 sheet 는 없으면 "" 로 두세요.
          more  : 버튼을 더 달 때 예) [ { label: "역할 카드 1", href: "m1/social/unit3-role/07/card1.jpg" } ]
      자료가 없는 차시는 목록에 넣지 않아요.
-     폴더는 학년/과목/단원 순서예요: m1(중1) m2(중2) m3(중3)
-       예) m1/social/unit1-map/  m2/ict/unit1-mouse/  m3/ict/unit1-.../
+     폴더는 연도/학년/과목/단원/차시 순서예요: m1(중1) m2(중2) m3(중3)
+       예) 2026/m1/social/unit3-role/02/   2027/m2/ict/unit1-.../01/
    ========================================================= */
 
 const SITE = {
@@ -192,7 +198,8 @@ const SITE = {
   footText: "통영 바다 곁에서 만든 여러 교과 수업 웹앱"
 };
 
-const subjects = [
+const years = [
+  { year: "2026", subjects: [
   {
     name: "중1 사회", icon: "🗺️",
     desc: "우리 고장과 세상을 알아봐요",
@@ -244,6 +251,7 @@ const subjects = [
     desc: "컴퓨터와 인터넷을 더 넓게 활용해요",
     units: []
   }
+  ]}
 ];
 
 /* ========= 아래는 고치지 않아도 돼요 ========= */
@@ -259,11 +267,16 @@ $("introTitle").innerHTML = lines(SITE.introTitle);
 $("introText").innerHTML = lines(SITE.introText);
 $("footText").textContent = SITE.footText;
 
+let year = years[years.length - 1].year;   // 가장 최근 연도부터 보여요
 let current = "전체";
+const go = p => p ? `${year}/${p}` : "";
 
 function render() {
-  $("tabs").innerHTML = ["전체", ...subjects.map(s => s.name)]
-    .map(n => `<button class="tab" type="button" aria-pressed="${n === current}">${esc(n)}</button>`).join("");
+  const subjects = years.find(y => y.year === year).subjects;
+  $("tabs").innerHTML =
+    `<div class="trow">${years.map(y => `<button class="tab yr" type="button" data-year="${esc(y.year)}" aria-pressed="${y.year === year}">${esc(y.year)}</button>`).join("")}</div>` +
+    `<div class="trow">${["전체", ...subjects.map(s => s.name)]
+      .map(n => `<button class="tab" type="button" aria-pressed="${n === current}">${esc(n)}</button>`).join("")}</div>`;
 
   const html = subjects.filter(s => current === "전체" || s.name === current).map(s => `
     <section class="subject">
@@ -284,7 +297,7 @@ function render() {
                 const more = (a.more || []).filter(m => m.href);
                 const ready = a.link || a.sheet || more.length;
                 const btns = ready
-                  ? `${a.link ? `<a class="btn open" href="${esc(a.link)}">앱 열기</a>` : ""}${a.sheet ? `<a class="btn sheet" href="${esc(a.sheet)}" target="_blank" rel="noopener">학습지</a>` : ""}${more.map(m => `<a class="btn sheet" href="${esc(m.href)}" target="_blank" rel="noopener">${esc(m.label)}</a>`).join("")}`
+                  ? `${a.link ? `<a class="btn open" href="${esc(go(a.link))}">앱 열기</a>` : ""}${a.sheet ? `<a class="btn sheet" href="${esc(go(a.sheet))}" target="_blank" rel="noopener">학습지</a>` : ""}${more.map(m => `<a class="btn sheet" href="${esc(go(m.href))}" target="_blank" rel="noopener">${esc(m.label)}</a>`).join("")}`
                   : `<span class="soon">준비 중</span>`;
                 return `<div class="app${ready ? "" : " off"}">
                   <span class="ic">${a.icon || "📘"}</span>
@@ -301,8 +314,10 @@ function render() {
 }
 
 $("tabs").addEventListener("click", e => {
-  if (!e.target.classList.contains("tab")) return;
-  current = e.target.textContent;
+  const t = e.target.closest(".tab");
+  if (!t) return;
+  if (t.dataset.year) { year = t.dataset.year; current = "전체"; }
+  else current = t.textContent;
   render();
   $("apps").scrollIntoView({ block: "start" });
 });
