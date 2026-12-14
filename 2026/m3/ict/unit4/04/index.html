@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>패턴으로 문제 해결하기</title>
+<meta name="claude:search" content="초등 특수교육 정보통신 수업용 웹앱으로, 화살표 명령어 카드와 반복 명령(패턴)을 직접 조작하며 익힌다. 활동마다 문제 3개가 있으며 로봇 이동, 강아지 꽃가게 가기, 세수·손 씻기·양치하기 카드 순서 맞추기, 로봇 청소기 청소, 연필 깎기 반복 횟수 채우기를 한다. 전자칠판 한 화면에 맞춰 크기가 조절되는 주황색 교과서 느낌의 코딩 교육 놀이판이다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 또렷한 교실 놀이판. 짧은 말, 큰 버튼.
+   IDEA: 교과서 뜯기 자료 — 화살표 붙임딱지와 명령어 카드, 점선 이동판. 전자칠판 한 화면에 꼭 맞는 판.
+   PICTURE: 각 활동의 이동판·세면대 장면이 화면 왼쪽을 채우고 캐릭터가 실제로 움직인다.
+   COLOUR and TYPE: 교과서 주황, 빨간 화살표, 하늘색 카펫. Jua(제목·버튼) + Noto Sans KR.
+   LAYOUT: 1600px 기준 화면을 창 크기에 맞춰 통째로 확대·축소. 위 탭, 왼쪽 판, 오른쪽 조작부. */
+:root{color-scheme:light dark;--bg:light-dark(#fff6ea,#1c1611);--paper:light-dark(#ffffff,#2a211a);--ink:light-dark(#2b1c0f,#fbeee0);--soft:light-dark(#7a5a3c,#c9ae92);--line:light-dark(#efd6b8,#4b3a2b);--or:#ff8a1f;--red:#e8323c;--blue:light-dark(#cfe4fb,#2a4560);--green:light-dark(#1f8f55,#5fd394);--dust:light-dark(#e3d3bf,#45382c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:20px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,button,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+button{font-size:22px;color:inherit;cursor:pointer;border:0;background:none;min-height:48px;word-break:keep-all}
+button:focus-visible{outline:4px solid var(--or);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#app{display:flex;flex-direction:column;background:var(--bg)}
+.fit body{overflow:hidden}
+.fit #app{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.top{background:var(--or);color:#2b1c0f;padding:10px 28px 0;flex:none}
+.top .row{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.top h1{margin:0;font-size:30px;line-height:1.1;display:flex;align-items:baseline;gap:14px}
+.top h1 small{font:700 16px "Noto Sans KR";opacity:.8}
+.opts{display:flex;gap:8px;align-items:center}
+.opt{background:#fff6;border-radius:999px;padding:4px 16px;font-size:19px;min-height:42px}
+.opt[aria-pressed=true]{background:#2b1c0f;color:#fff}
+.seg{display:flex;align-items:center;gap:4px;background:#fff6;border-radius:999px;padding:3px 3px 3px 14px;font:18px Jua}
+.seg button{min-height:36px;padding:0 12px;border-radius:999px;font-size:18px}
+.seg button[aria-pressed=true]{background:#2b1c0f;color:#fff}
+nav{display:flex;gap:6px;margin-top:8px}
+nav a{flex:none;text-decoration:none;color:#2b1c0f;font:23px Jua;padding:9px 22px 7px;border-radius:16px 16px 0 0;background:#ffffff55;display:flex;gap:8px;align-items:center}
+nav a b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2b1c0f;color:#fff;font-weight:400;font-size:17px}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a.on b{background:var(--red)}
+</style>
+<header class="top">
+  <div class="row">
+    <h1>패턴으로 문제 해결 확인하기 <small>4. 정보 통신과 소프트웨어 · 4차시</small></h1>
+    <div class="opts">
+      <button class="opt" id="spd" aria-pressed="false">🐢 천천히</button>
+      <button class="opt" id="snd" aria-pressed="false">🔈 소리 켜기</button>
+      <div class="seg" role="group" aria-label="화면 크기">화면 <button data-z="1840">작게</button><button data-z="1600">보통</button><button data-z="1360">크게</button></div>
+    </div>
+  </div>
+  <nav id="nav">
+    <a href="#card" data-v="card"><b>1</b>명령어 카드</a>
+    <a href="#dog" data-v="dog"><b>2</b>강아지 꽃가게</a>
+    <a href="#wash" data-v="wash"><b>3</b>생활 속 반복</a>
+    <a href="#vacuum" data-v="vacuum"><b>4</b>로봇 청소기</a>
+    <a href="#pencil" data-v="pencil"><b>5</b>연필 깎기</a>
+  </nav>
+</header>
+
+<style>
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 28px 16px}
+.view{display:none;flex:1;min-height:0;flex-direction:column}.view.on{display:flex}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:10px;flex:none}
+.head h2{margin:0;font-size:29px;line-height:1.15}
+.head p{margin:0;color:var(--soft);font-weight:700;font-size:17px}
+.read{flex:none;width:50px;height:50px;border-radius:50%;background:var(--paper);border:3px solid var(--line);font-size:22px}
+.pills{margin-left:auto;display:flex;gap:8px;flex:none}
+.pill{padding:4px 18px;border-radius:999px;border:3px solid var(--line);background:var(--paper);font-size:21px}
+.pill.on{background:var(--or);border-color:var(--or);color:#2b1c0f}
+.pill.ok::after{content:" ✓";color:var(--green)}
+.pill.on.ok::after{color:#0b5a32}
+.pill.next{animation:pulse 1s 3}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.redo{flex:none;padding:4px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:21px}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 620px;gap:22px}
+.left{min-height:0;display:flex;flex-direction:column;gap:10px}
+.bwrap{flex:1;min-height:0;display:grid;place-items:center}
+.panel{background:var(--paper);border:3px solid var(--line);border-radius:20px;padding:14px 18px;overflow:auto}
+.panel h3{margin:0 0 8px;font-size:22px;display:flex;align-items:center;gap:8px}
+.panel h3+*{margin-top:0}
+.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--or);color:#2b1c0f;font-size:18px;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.b{padding:4px 18px;border-radius:14px;background:var(--bg);border:3px solid var(--line)}
+.b.go{background:var(--red);color:#fff;border-color:var(--red);font-size:24px;padding:4px 26px}
+.b.pri{background:var(--or);border-color:var(--or);color:#2b1c0f}
+.ar{width:1em;height:1em;display:block;fill:var(--red)}
+.arrows{display:flex;gap:10px}
+.abtn{width:72px;height:72px;border-radius:16px;background:var(--bg);border:3px solid var(--line);display:grid;place-items:center;font-size:44px}
+.abtn[aria-pressed=true]{border-color:var(--red);background:light-dark(#ffe5e0,#4a2420)}
+.note{font-size:16px;color:var(--soft);margin:4px 0 0}
+.stat{font:21px Jua;margin:4px 0 0;min-height:1.4em}
+.stat em{font-style:normal;color:var(--red)}
+.free .cols{display:flex;flex-direction:column}.free .bwrap{height:62vh;flex:none}.free .top .row{flex-wrap:wrap}.free nav{overflow-x:auto}.free .head{flex-wrap:wrap}.free .pills{margin-left:0}
+</style>
+<style>
+.board{position:relative;display:grid;background:var(--paper);border:4px solid var(--soft);border-radius:16px;overflow:hidden;box-shadow:0 6px 0 var(--line)}
+.cell{border-right:2px dashed var(--line);border-bottom:2px dashed var(--line);display:grid;place-items:center;font-size:calc(var(--cell) * .5px);position:relative;line-height:1}
+.cell.blue{background:var(--blue)}
+.cell.dust{background-color:var(--paper);background-image:radial-gradient(var(--dust) 3px,transparent 3.5px),radial-gradient(var(--dust) 2px,transparent 2.5px);background-size:22px 22px,15px 15px;background-position:0 0,8px 10px;transition:background .3s}
+.cell.dust.clean{background-image:none;background-color:light-dark(#eafbf1,#1f3a2b)}
+.cell.path::after{content:"";position:absolute;width:16%;aspect-ratio:1;border-radius:50%;background:var(--or);opacity:.7}
+.cell .lbl{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:15px Jua;color:var(--soft)}
+.shop{background:light-dark(#fff0f5,#3d2430)}.goal{background:light-dark(#fff4d6,#3b3218)}
+.actor{position:absolute;left:0;top:0;display:grid;place-items:center;transition:transform .45s ease;z-index:2;font-size:calc(var(--cell) * .62px);pointer-events:none}
+.actor>span{display:block;filter:drop-shadow(0 3px 0 #0003);transition:transform .25s}
+.actor.bump>span{animation:bump .5s}
+@keyframes bump{20%,60%{translate:-14% 0;rotate:-8deg}40%,80%{translate:14% 0;rotate:8deg}}
+.vsvg{width:calc(var(--cell) * .82px);height:calc(var(--cell) * .82px);display:block}
+.vsvg .spin{animation:spin .6s linear infinite;animation-play-state:paused}
+.actor.moving .vsvg .spin{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.party{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;z-index:3;background:#fff8;font-size:84px;animation:pop .6s}
+.party button{font-size:26px;padding:6px 28px;border-radius:16px;background:var(--red);color:#fff}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.prog{display:flex;flex-wrap:wrap;gap:8px;align-items:center;align-content:flex-start;min-height:80px;max-height:200px;overflow:auto;padding:10px;border:3px dashed var(--line);border-radius:16px;background:var(--bg)}
+.prog:empty::before{content:attr(data-empty);color:var(--soft);font:20px Jua;padding:0 6px}
+.stk{width:52px;height:52px;display:grid;place-items:center;background:var(--paper);border:3px solid var(--line);border-radius:12px;font-size:34px;transition:transform .2s;position:relative}
+.grp{display:flex;gap:6px;padding:5px 10px;border:4px dashed var(--or);border-radius:999px;animation:pop .4s}
+.card{position:relative;display:flex;align-items:center;gap:6px;padding:6px 14px;border:3px solid var(--soft);border-radius:14px;background:var(--paper);font:28px Jua;transition:transform .2s}
+.card .arrs{display:flex;gap:2px;font-size:38px}
+.stk .sdel{position:absolute;top:-10px;right:-10px;width:26px;height:26px;min-height:0;border-radius:50%;background:var(--ink);color:var(--bg);font-size:16px;line-height:1;z-index:1}
+.card .del{position:absolute;top:-12px;right:-12px;width:30px;height:30px;min-height:0;border-radius:50%;background:var(--ink);color:var(--bg);font-size:18px;line-height:1}
+.cnt{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:var(--or);color:#2b1c0f;border-radius:999px;font:15px Jua;padding:1px 8px;white-space:nowrap;display:none}
+.card.on .cnt{display:block}.cnt:empty{display:none!important}
+.stk.on,.card.on{outline:5px solid var(--or);transform:scale(1.08)}
+.stk.done,.card.done{opacity:.5}
+details.tip{font-size:17px}
+details.tip summary{cursor:pointer;font:20px Jua;color:var(--soft);min-height:40px;display:flex;align-items:center}
+.friends{display:grid;gap:8px;margin-top:4px}
+.friend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:var(--bg)}
+.friend .card{font-size:21px;padding:2px 10px}.friend .card .arrs{font-size:26px}
+.friend b{font:19px Jua;margin-right:4px}
+.friend .b{min-height:40px}
+</style>
+
+<main>
+<section class="view" id="v-card">
+  <style>
+  .intro{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;flex:none}
+  .intro p{margin:0;font:21px/1.25 Jua;max-width:200px}
+  .bot{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:16px;border:3px solid var(--line);background:var(--paper);width:100%;min-height:0}
+  .bot .face{font-size:42px;position:relative}
+  .bot .face i{position:absolute;top:-8px;right:-12px;font:24px Jua;font-style:normal;color:var(--red)}
+  .sign{display:flex;flex-wrap:wrap;gap:2px;align-items:center;font:24px Jua;background:var(--bg);padding:4px 8px;border-radius:10px;border:2px solid var(--line)}
+  .sign .ar{font-size:26px}
+  .bot.right{border-color:var(--green);background:light-dark(#e7f8ee,#1d3527)}.bot.wrong{border-color:var(--red)}
+  .preview{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .stepper{display:flex;align-items:center;gap:6px;font:30px Jua}
+  .stepper button{width:52px;height:52px;border-radius:50%;background:var(--bg);border:3px solid var(--line);font-size:28px}
+  .stepper output{min-width:2.2ch;text-align:center}
+  .tog{display:flex;align-items:center;gap:8px;font:19px Jua;margin:6px 0 10px}
+  .tog input{width:26px;height:26px;accent-color:var(--red)}
+  </style>
+  <div class="head"><button class="read" data-say="두 로봇을 살펴봅시다. 어떤 명령이 더 알아듣기 쉬울까요? 숫자를 넣어 명령어 카드를 만들고 로봇을 깃발까지 보내 봅시다.">🔊</button><div><h2>명령어 카드를 만들어 봅시다</h2><p id="c-sub"></p></div><div class="pills" id="pills-card"></div><button class="redo" data-redo="card">🔄 다시 하기</button></div>
+  <div class="cols">
+    <div class="left">
+      <div class="intro"><p>어떤 로봇이 더 쉽게 알아들을까요?</p>
+        <button class="bot" data-a="0"><span class="face">🤖<i>?</i></span><span class="sign" id="longSign"></span></button>
+        <button class="bot" data-a="1"><span class="face">🤖<i>!</i></span><span class="sign" id="shortSign"></span></button></div>
+      <div class="bwrap"><div class="board" id="b1"></div></div>
+    </div>
+    <div class="panel">
+      <h3><span class="step">1</span>화살표를 고르세요</h3>
+      <div class="arrows" id="c-arrows"></div>
+      <label class="tog"><input type="checkbox" id="c-combo">화살표 2개로 패턴 카드 만들기</label>
+      <h3><span class="step">2</span>몇 번 갈까요?</h3>
+      <div class="preview">
+        <div class="stepper"><button id="c-minus" aria-label="하나 빼기">−</button><output id="c-n">1</output><button id="c-plus" aria-label="하나 더하기">+</button></div>
+        <div class="card" id="c-prev"></div>
+        <button class="b pri" id="c-add">카드 만들기</button>
+      </div>
+      <h3 style="margin-top:14px"><span class="step">3</span>내 명령어 카드</h3>
+      <div class="prog" id="c-prog" data-empty="여기에 카드가 놓여요"></div>
+      <p class="stat" id="c-stat"></p>
+      <div class="btns"><button class="b go" id="c-go">로봇 출발!</button><button class="b" id="c-reset">로봇만 처음 자리로</button><button class="b" id="c-clear">카드 리셋</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-dog">
+  <div class="head"><button class="read" data-say="강아지가 꽃가게까지 갈 수 있도록 화살표를 붙여 명령을 내려 봅시다. 나무는 피해야 해요. 그다음 패턴을 찾아 반복 명령으로 바꿔 봅시다.">🔊</button><div><h2>강아지를 꽃가게까지 보내요</h2><p>나무 🌳 는 피해서 가요. 패턴이 나타나게 붙여 보세요.</p></div><div class="pills" id="pills-dog"></div><button class="redo" data-redo="dog">🔄 다시 하기</button></div>
+  <div class="cols" id="dog-ui"></div>
+</section>
+
+<section class="view" id="v-wash">
+  <style>
+  .wbox{display:flex;flex-wrap:wrap;gap:8px;min-height:64px}
+  .wbox>button{padding:0;min-height:0;text-align:left}
+  .wcard{display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:14px;border:3px solid var(--soft);background:var(--paper);font:21px/1.2 Jua;min-height:56px}
+  .wcard .ic{font-size:28px}
+  .wcard.rep{border-color:var(--red)}
+  .wcard .x{display:flex;align-items:center;gap:6px;font-size:24px;color:var(--red);margin-left:auto}
+  .wcard .x span[role=button]{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bg);border:2px solid var(--line);color:var(--ink);cursor:pointer}
+  .slots{display:grid;gap:8px;counter-reset:s;margin-top:10px}
+  .slot{display:flex;align-items:center;gap:10px;min-height:64px;border:3px dashed var(--line);border-radius:16px;padding:4px 8px;width:100%;text-align:left}
+  .slot::before{counter-increment:s;content:counter(s);flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--or);color:#2b1c0f;font:20px Jua}
+  .slot .wcard{flex:1}
+  .slot.bad{border-color:var(--red);animation:bump .5s}
+  .wstage{flex:1;min-height:0;border-radius:20px;background:linear-gradient(light-dark(#e9f6ff,#1f3346) 0 70%,light-dark(#d6eefc,#18293a) 70%);overflow:hidden;position:relative}
+  .wstage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 59px,#ffffff55 59px 61px),repeating-linear-gradient(0deg,transparent 0 59px,#ffffff55 59px 61px)}
+  .wstage svg{position:absolute;inset:0;width:100%;height:100%}
+  .say{font:26px Jua;text-align:center;margin:0;min-height:1.4em;flex:none}
+  .meterRow{display:flex;align-items:center;gap:12px;flex:none;font:19px Jua}
+  .meter{flex:1;height:22px;border-radius:999px;background:var(--paper);border:3px solid var(--line);overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+  .long{columns:2;font-size:17px;margin:6px 0 0;padding-left:28px}
+  </style>
+  <div class="head"><button class="read" data-say="생활 속 일들도 반복 명령으로 나타낼 수 있어요. 카드를 순서대로 놓고, 여러 번 하는 동작은 몇 번 반복할지 정해서 명령을 내려 봅시다.">🔊</button><div><h2 id="w-title">세수하기 명령어 카드</h2><p>카드를 순서대로 놓고, 여러 번 하는 일은 반복 횟수를 정해요. 놓은 카드를 다시 누르면 빠져요.</p></div><div class="pills" id="pills-wash"></div><button class="redo" data-redo="wash">🔄 다시 하기</button></div>
+  <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="panel">
+      <h3><span class="step">1</span>카드를 눌러 순서대로 놓아요</h3>
+      <div class="wbox" id="w-box"></div>
+      <div class="slots" id="w-slots"></div>
+      <div class="btns" style="margin-top:12px"><button class="b go" id="w-go">명령 내리기</button><button class="b" id="w-long">반복 없이 쓰면?</button></div>
+      <p class="stat" id="w-stat"></p>
+      <ol class="long" id="w-list" hidden></ol>
+    </div>
+    <div class="left">
+      <div class="wstage">
+        <svg viewBox="0 0 320 340" preserveAspectRatio="xMidYMax meet" role="img" aria-label="세면대 앞의 아이">
+          <path d="M62 340C62 236 104 206 160 206S258 236 258 340Z" fill="#4f8fe8"/>
+          <path d="M132 206 160 232 188 206" fill="#3b74c6"/>
+          <rect x="146" y="160" width="28" height="50" rx="10" fill="#f5c9a3"/>
+          <circle cx="98" cy="114" r="11" fill="#f5c9a3"/><circle cx="222" cy="114" r="11" fill="#f5c9a3"/>
+          <circle cx="160" cy="110" r="62" fill="#ffd9b8"/>
+          <path d="M98 108C94 52 138 34 166 38c38 2 60 28 56 70-10-26-32-38-62-38-30 0-50 12-62 38z" fill="#3b2a20"/>
+          <g id="k-eyes"><ellipse cx="138" cy="112" rx="6" ry="8" fill="#2b1c0f"/><ellipse cx="182" cy="112" rx="6" ry="8" fill="#2b1c0f"/><circle cx="140" cy="109" r="2" fill="#fff"/><circle cx="184" cy="109" r="2" fill="#fff"/></g>
+          <g id="k-shut" stroke="#2b1c0f" stroke-width="4" stroke-linecap="round" fill="none" opacity="0"><path d="M130 113q8 6 16 0"/><path d="M174 113q8 6 16 0"/></g>
+          <circle cx="122" cy="134" r="10" fill="#ff9e9e" opacity=".5"/><circle cx="198" cy="134" r="10" fill="#ff9e9e" opacity=".5"/>
+          <path id="k-mouth" d="M144 140q16 14 32 0" stroke="#a3473a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <g id="k-teeth" opacity="0"><path d="M140 136h40q-4 22-20 22t-20-22z" fill="#a3473a"/><rect x="144" y="137" width="32" height="8" rx="2" fill="#fff"/><g id="k-stain" fill="#d6b645"><circle cx="150" cy="141" r="2.6"/><circle cx="160" cy="142" r="2.6"/><circle cx="170" cy="141" r="2.6"/></g></g>
+          <g id="k-dirt" fill="#8b5e3c" opacity="0"><circle cx="128" cy="88" r="5"/><circle cx="190" cy="92" r="4"/><circle cx="118" cy="122" r="5"/><circle cx="200" cy="126" r="5"/><circle cx="165" cy="128" r="4"/></g>
+          <g id="k-fbub" fill="#fff" stroke="#9ccbf0" stroke-width="2" opacity="0"><circle cx="118" cy="96" r="9"/><circle cx="132" cy="84" r="7"/><circle cx="200" cy="96" r="9"/><circle cx="188" cy="82" r="6"/><circle cx="116" cy="128" r="8"/><circle cx="204" cy="130" r="8"/><circle cx="160" cy="80" r="6"/></g>
+          <g id="k-drops" fill="#5fb6ff" opacity="0"><path d="M120 140q-5 8 0 11q5-3 0-11z"/><path d="M200 144q-5 8 0 11q5-3 0-11z"/><path d="M160 162q-5 8 0 11q5-3 0-11z"/></g>
+          <g id="k-foam" fill="#fff" stroke="#bfe3ff" stroke-width="2" opacity="0"><circle cx="146" cy="150" r="7"/><circle cx="160" cy="155" r="8"/><circle cx="174" cy="150" r="7"/></g>
+          <rect x="30" y="282" width="260" height="12" rx="6" fill="#dfe7f0" stroke="#b8c4d2" stroke-width="2"/>
+          <path d="M44 294h232v6q0 38-40 38H84q-40 0-40-38z" fill="#f4f7fb" stroke="#b8c4d2" stroke-width="3"/>
+          <rect x="146" y="276" width="28" height="9" rx="4" fill="#9aa6b4"/>
+          <rect x="154" y="240" width="12" height="40" rx="5" fill="#b3bdc8"/>
+          <rect x="144" y="234" width="32" height="9" rx="4.5" fill="#9aa6b4"/>
+          <ellipse cx="160" cy="256" rx="10" ry="7" fill="#9aa6b4"/><ellipse cx="160" cy="258" rx="5" ry="3" fill="#5d6773"/>
+          <rect id="k-stream" x="156" y="259" width="8" height="26" rx="4" fill="#7cc4ff" opacity="0"/>
+          <g id="k-arms" stroke="#4f8fe8" stroke-width="22" stroke-linecap="round" fill="none"><path id="k-aL"/><path id="k-aR"/></g>
+          <g id="k-props"></g>
+          <g id="k-hL"><ellipse rx="17" ry="21" fill="#ffd9b8" stroke="#e2b48f" stroke-width="2"/><ellipse cx="14" cy="5" rx="6" ry="10" fill="#ffd9b8" stroke="#e2b48f" stroke-width="2"/></g>
+          <g id="k-hR"><ellipse rx="17" ry="21" fill="#ffd9b8" stroke="#e2b48f" stroke-width="2"/><ellipse cx="-14" cy="5" rx="6" ry="10" fill="#ffd9b8" stroke="#e2b48f" stroke-width="2"/></g>
+          <g id="k-front"></g>
+          <g id="k-spark" fill="#ffd23f" opacity="0"><path d="M246 70l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path d="M70 150l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>
+        </svg>
+      </div>
+      <p class="say" id="w-say">카드를 놓고 명령을 내려 보세요</p>
+      <div class="meterRow">깨끗해진 정도<div class="meter"><i id="w-meter"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-vacuum">
+  <div class="head"><button class="read" data-say="로봇 청소기가 먼지 낀 하얀 바닥을 모두 청소할 수 있도록 화살표로 명령을 내려 봅시다. 파란 카펫 위로는 가지 않아요. 그다음 패턴을 찾아 반복 명령으로 바꿔 봅시다.">🔊</button><div><h2>로봇 청소기에 명령을 내려요</h2><p>먼지 낀 하얀 바닥을 모두 청소해요. 파란 카펫으로는 가지 않아요.</p></div><div class="pills" id="pills-vacuum"></div><button class="redo" data-redo="vacuum">🔄 다시 하기</button></div>
+  <div class="cols" id="vac-ui"></div>
+</section>
+
+<section class="view" id="v-pencil">
+  <style>
+  .pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:center}
+  .pc ul{list-style:none;margin:0;padding:8px 12px;border-radius:14px;background:var(--bg);border:3px solid var(--line);font:20px/1.45 Jua}
+  .pc .rp{color:var(--red)}
+  .pcards{display:flex;flex-direction:column;gap:8px}
+  .pcards div{padding:8px 14px;border-radius:14px;border:3px solid var(--soft);background:var(--paper);font:23px Jua;display:flex;align-items:center;gap:8px}
+  .blank{display:inline-grid;place-items:center;width:50px;height:50px;border:3px solid var(--red);border-radius:10px;color:var(--red);font-size:28px}
+  .pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .pad button{height:60px;border-radius:14px;background:var(--bg);border:3px solid var(--line);font-size:28px}
+  .pad button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+  .pstage{flex:1;min-height:0;border-radius:20px;background:light-dark(#fff1dc,#2c2216);display:grid;place-items:center}
+  .pstage svg{width:100%;height:100%;max-height:100%}
+  #crank{transform-box:view-box;transform-origin:352px 84px}
+  #pen{transition:transform .6s ease}
+  </style>
+  <div class="head"><button class="read" data-say="연필을 깎는 활동을 반복 명령으로 나타내 봅시다. 손잡이를 몇 번 돌렸는지 세어 보고, 빈칸에 알맞은 수를 넣어 명령을 내려 봅시다.">🔊</button><div><h2>연필 깎기를 반복 명령으로</h2><p>단원 평가 · 손잡이 돌리기를 몇 번 했는지 세어 빈칸을 채워요.</p></div><div class="pills" id="pills-pencil"></div><button class="redo" data-redo="pencil">🔄 다시 하기</button></div>
+  <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="panel">
+      <div class="pc">
+        <ul id="p-list"></ul>
+        <div class="pcards"><div id="p-c1"></div><div>손잡이 돌리기 × <span class="blank" id="p-blank">?</span></div><div id="p-c3"></div></div>
+      </div>
+      <h3 style="margin-top:14px"><span class="step">?</span>빈칸에 들어갈 수를 고르세요</h3>
+      <div class="pad" id="p-pad"></div>
+      <div class="btns" style="margin-top:12px"><button class="b go" id="p-go">명령 내리기</button></div>
+    </div>
+    <div class="left">
+      <div class="pstage"><svg viewBox="0 0 400 170" role="img" aria-label="연필깎이와 연필">
+        <rect x="20" y="138" width="360" height="10" rx="5" fill="#d9b48a"/>
+        <g id="pen" style="transform:translate(178px,84px)"><g id="penShape"></g></g>
+        <rect x="236" y="40" width="108" height="98" rx="16" fill="#e8323c"/>
+        <rect x="236" y="40" width="108" height="20" rx="10" fill="#ff6b72"/>
+        <circle cx="244" cy="84" r="12" fill="#5a1015"/>
+        <rect x="260" y="70" width="64" height="44" rx="8" fill="#ffffff55"/>
+        <g id="crank"><rect x="349" y="40" width="7" height="46" rx="3" fill="#888"/><circle cx="352" cy="84" r="8" fill="#555"/><circle cx="352" cy="40" r="10" fill="#2b6cd6"/></g>
+      </svg></div>
+      <p class="say" id="p-say">빈칸을 채우고 명령을 내려 보세요</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+#toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,160%);max-width:820px;background:var(--ink);color:var(--bg);font:25px/1.35 Jua;padding:14px 28px;border-radius:20px;box-shadow:0 8px 24px #0004;transition:transform .3s;z-index:9;text-align:center}
+.free #toast{position:fixed}
+#toast.show{transform:translate(-50%,0)}
+#toast.good{background:var(--green);color:#fff}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const DIRS={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]}, ROT={U:0,R:90,D:180,L:270}, NAME={U:'위',D:'아래',L:'왼쪽',R:'오른쪽'};
+let SPEED=650, SOUND=false, busy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const T=(r,c)=>r+','+c;
+const arrow=d=>`<svg class="ar" viewBox="0 0 40 40" style="transform:rotate(${ROT[d]}deg)" aria-label="${NAME[d]}"><path d="M20 2 38 20H27.5V38h-15V20H2Z"/></svg>`;
+function talk(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?]/gu,''));u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let tt;function say(t,good){const el=$('#toast');el.textContent=t;el.className='show'+(good?' good':'');clearTimeout(tt);tt=setTimeout(()=>el.className='',3800);if(SOUND)talk(t)}
+const cardHTML=(c,i,del,showOne)=>`<div class="card" data-i="${i}"><span class="arrs">${c.seq.map(arrow).join('')}</span>${c.n>1||showOne?`<span>×${c.n}</span>`:''}<span class="cnt"></span>${del?`<button class="del" data-del="${i}" aria-label="카드 빼기">×</button>`:''}</div>`;
+const expand=cards=>cards.flatMap((c,ci)=>Array.from({length:c.n},(_,k)=>c.seq.map(d=>({d,ci,k:k+1,n:c.n}))).flat());
+function compress(dirs){const out=[];let i=0;while(i<dirs.length){let b={k:1,r:1};for(let k=1;k<=3;k++){let r=1;const same=(a,c)=>{for(let j=0;j<k;j++)if(dirs[a+j]!==dirs[c+j])return false;return true};while(i+(r+1)*k<=dirs.length&&same(i,i+r*k))r++;if(r>=2&&k*r>b.k*b.r)b={k,r}}out.push({seq:dirs.slice(i,i+b.k),n:b.r});i+=b.k*b.r}return out}
+function lock(on){busy=on;$$('main button').forEach(b=>{if(!b.classList.contains('read'))b.disabled=on})}
+
+/* 문제 고르기 */
+const ACT={};
+function act(key,count,load){ACT[key]={p:0,solved:new Set(),count,load};renderPills(key)}
+function renderPills(key){const a=ACT[key];$('#pills-'+key).innerHTML=Array.from({length:a.count},(_,i)=>`<button class="pill${i===a.p?' on':''}${a.solved.has(i)?' ok':''}" data-pill="${i}">문제 ${i+1}</button>`).join('')}
+function goProb(key,i){const a=ACT[key];a.p=i;renderPills(key);a.load(i)}
+function solved(key){const a=ACT[key];a.solved.add(a.p);renderPills(key);const n=a.p+1;if(n<a.count){$(`#pills-${key} [data-pill="${n}"]`).classList.add('next');return n}return null}
+document.addEventListener('click',e=>{if(busy)return;const p=e.target.closest('[data-pill]');if(p){const key=p.parentElement.id.slice(6);goProb(key,+p.dataset.pill)}const r=e.target.closest('[data-redo]');if(r){const k=r.dataset.redo;goProb(k,ACT[k].p);say('처음부터 다시 해 봐요!')}});
+
+/* 이동판 */
+const VAC=`<svg class="vsvg" viewBox="-50 -50 100 100" aria-label="로봇 청소기"><g class="spin" style="transform-origin:-30px -32px"><g stroke="#8a929e" stroke-width="3" stroke-linecap="round"><path d="M-30-32l-12-3M-30-32l7-10M-30-32l5 11"/></g></g><g class="spin" style="transform-origin:30px -32px"><g stroke="#8a929e" stroke-width="3" stroke-linecap="round"><path d="M30-32l12-3M30-32l-7-10M30-32l-5 11"/></g></g><circle r="44" fill="#2f343b"/><circle r="40" fill="#f6f7f9"/><path d="M-37-16A40 40 0 0 1 37-16" stroke="#2f343b" stroke-width="8" fill="none" stroke-linecap="round"/><circle cy="-2" r="13" fill="#2f343b"/><circle cy="-2" r="7" fill="#5d6773"/><circle cx="-3" cy="-5" r="2.5" fill="#9fb3c8"/><rect x="-11" y="20" width="22" height="7" rx="3.5" fill="#d3d8df"/><circle cy="23.5" r="2.5" fill="#22c55e"/></svg>`;
+const boards=[];
+class Board{
+  constructor(el,cfg){this.el=el;this.load(cfg);boards.push(this);new ResizeObserver(()=>this.fit()).observe(el.parentElement)}
+  load(cfg){this.cfg=cfg;this.render();this.fit()}
+  key(r,c){return r+','+c}
+  fit(){const w=this.el.parentElement.clientWidth-8,h=this.el.parentElement.clientHeight-10,g=this.cfg;if(w<=0||h<=0)return;const cs=Math.floor(Math.min(w/g.cols,h/g.rows,150));this.el.style.width=cs*g.cols+'px';this.el.style.height=cs*g.rows+'px';this.el.style.setProperty('--cell',cs);this.el.style.gridTemplateColumns=`repeat(${g.cols},1fr)`;this.actor.style.width=cs+'px';this.actor.style.height=cs+'px'}
+  render(){const g=this.cfg;let h='';for(let r=0;r<g.rows;r++)for(let c=0;c<g.cols;c++){const k=this.key(r,c);let cls='cell',inn='';
+    if(g.obs?.includes(k))inn=g.obsIcon||'🌳';
+    else if(g.blue?.includes(k))cls+=' blue';
+    else if(g.dust)cls+=' dust';
+    if(g.goal&&k===this.key(...g.goal)){cls+=g.goalType==='shop'?' shop':' goal';inn=g.goalType==='shop'?'💐<span class="lbl">꽃가게</span>':'🏁<span class="lbl">도착</span>'}
+    if(k===this.key(...g.start)&&!g.dust)inn+='<span class="lbl">출발</span>';
+    h+=`<div class="${cls}" data-k="${k}">${inn}</div>`}
+    h+=`<div class="actor"><span>${g.actor==='vac'?VAC:g.actor}</span></div>`;
+    this.el.innerHTML=h;this.actor=$('.actor',this.el);this.reset()}
+  cell(r,c){return $(`[data-k="${r},${c}"]`,this.el)}
+  reset(){this.pos=[...this.cfg.start];this.actor.style.transitionDuration='0s';this.face(this.cfg.face||'U');this.place();$$('.cell',this.el).forEach(c=>c.classList.remove('path','clean'));$('.party',this.el)?.remove();this.mark();requestAnimationFrame(()=>this.actor.style.transitionDuration='')}
+  face(d){if(this.cfg.actor==='vac')this.actor.firstElementChild.style.transform=`rotate(${ROT[d]}deg)`}
+  place(){const[r,c]=this.pos;this.actor.style.transform=`translate(${c*100}%,${r*100}%)`}
+  mark(){const c=this.cell(...this.pos);if(!c)return;if(this.cfg.dust)c.classList.add('clean');else if(this.key(...this.pos)!==this.key(...this.cfg.start))c.classList.add('path')}
+  async bump(){this.actor.classList.add('bump');await sleep(520);this.actor.classList.remove('bump')}
+  party(next,onNext){const p=document.createElement('div');p.className='party';p.innerHTML=`<span>${next===null?'🏆':'🎉'}</span>${next===null?'<button>모든 문제 해결!</button>':'<button>다음 문제 ▶</button>'}`;$('button',p).onclick=()=>{if(next===null)p.remove();else onNext(next)};this.el.append(p)}
+  done(){return $$('.cell.dust',this.el).every(c=>c.classList.contains('clean'))}
+  async run(cards,onStep){this.reset();await sleep(300);this.actor.style.transitionDuration=(SPEED*.7)+'ms';this.actor.classList.add('moving');
+    try{for(const s of expand(cards)){onStep(s);this.face(s.d);const[dr,dc]=DIRS[s.d],nr=this.pos[0]+dr,nc=this.pos[1]+dc,k=this.key(nr,nc);
+      if(nr<0||nc<0||nr>=this.cfg.rows||nc>=this.cfg.cols){await this.bump();return'wall'}
+      if(this.cfg.obs?.includes(k)){await this.bump();return'obs'}
+      if(this.cfg.blue?.includes(k)){await this.bump();return'blue'}
+      this.pos=[nr,nc];this.place();this.mark();await sleep(SPEED)}
+    onStep(null);return'end'}finally{this.actor.classList.remove('moving')}}
+}
+function highlighter(prog){return s=>{$$('.on',prog).forEach(e=>e.classList.remove('on'));if(!s)return clearHL(prog);const el=$(`[data-i="${s.ci}"]`,prog);if(!el)return;el.classList.add('on');$$('[data-i]',prog).forEach(e=>{if(+e.dataset.i<s.ci)e.classList.add('done')});const c=$('.cnt',el);if(c)c.textContent=s.n>1?`${s.k}번째 / ${s.n}번`:''}}
+function clearHL(prog){$$('.on,.done',prog).forEach(e=>e.classList.remove('on','done'))}
+
+/* 1. 명령어 카드 */
+$('#longSign').innerHTML=['U','U','U','R','R'].map(arrow).join('');
+$('#shortSign').innerHTML=arrow('U')+'×3 '+arrow('R')+'×2';
+$$('.bot').forEach(b=>b.onclick=()=>{$$('.bot').forEach(x=>x.classList.remove('right','wrong'));if(b.dataset.a==='1'){b.classList.add('right');say('맞아요! 같은 화살표를 묶은 반복 명령 카드라서 알아듣기 쉬워요.',1)}else{b.classList.add('wrong');say('오른쪽 카드도 볼까요? 같은 화살표를 묶어서 더 짧아요.')}});
+const CARD_P=[
+  {goal:[5,4],obs:[],sub:'문제 1 · 로봇을 오른쪽 🏁 까지 보내요.'},
+  {goal:[1,3],obs:[T(3,2),T(4,3),T(5,2)],sub:'문제 2 · 상자 📦 를 피해 🏁 까지 가요.'},
+  {goal:[0,5],obs:[T(2,0),T(5,3),T(3,5),T(1,1)],sub:'문제 3 · 계단처럼 올라가요. 화살표 2개 패턴 카드를 써 볼까요?'}];
+const b1=new Board($('#b1'),{rows:6,cols:6,start:[5,0],goal:[5,4],actor:'🤖',obsIcon:'📦'});
+const C={slot:['R'],n:1,cards:[]};
+$('#c-arrows').innerHTML=['U','D','L','R'].map(d=>`<button class="abtn" data-d="${d}" aria-pressed="false">${arrow(d)}</button>`).join('');
+function cDraw(){$$('#c-arrows .abtn').forEach(b=>b.setAttribute('aria-pressed',C.slot.includes(b.dataset.d)));$('#c-n').textContent=C.n;$('#c-prev').innerHTML=`<span class="arrs">${C.slot.map(arrow).join('')}</span><span>×${C.n}</span>`;
+  $('#c-prog').innerHTML=C.cards.map((c,i)=>cardHTML(c,i,1,1)).join('');const steps=expand(C.cards).length;$('#c-stat').innerHTML=C.cards.length?`화살표를 하나씩 쓰면 <em>${steps}개</em> → 카드로는 <em>${C.cards.length}장</em>`:''}
+$('#c-arrows').onclick=e=>{const b=e.target.closest('.abtn');if(!b)return;const d=b.dataset.d;if($('#c-combo').checked){C.slot=C.slot.length>=2?[d]:[...C.slot,d]}else C.slot=[d];cDraw()};
+$('#c-combo').onchange=e=>{C.slot=e.target.checked?[]:['R'];cDraw();if(e.target.checked)say('화살표 2개를 차례로 눌러 보세요.')};
+$('#c-minus').onclick=()=>{C.n=Math.max(1,C.n-1);cDraw()};$('#c-plus').onclick=()=>{C.n=Math.min(10,C.n+1);cDraw()};
+$('#c-add').onclick=()=>{if(!C.slot.length)return say('먼저 화살표를 골라 주세요.');if(C.cards.length>=8)return say('카드는 8장까지 놓을 수 있어요.');C.cards.push({seq:[...C.slot],n:C.n});cDraw();b1.reset()};
+$('#c-prog').onclick=e=>{const d=e.target.closest('[data-del]');if(d&&!busy){C.cards.splice(+d.dataset.del,1);cDraw();b1.reset()}};
+$('#c-clear').onclick=()=>{C.cards=[];C.n=1;C.slot=['R'];$('#c-combo').checked=false;cDraw();b1.reset();say('카드를 모두 지웠어요.')};
+$('#c-reset').onclick=()=>{clearHL($('#c-prog'));b1.reset()};
+$('#c-go').onclick=async()=>{if(!C.cards.length)return say('먼저 카드를 만들어 주세요.');lock(1);const r=await b1.run(C.cards,highlighter($('#c-prog')));lock(0);
+  if(r!=='end')return say(r==='obs'?'앗! 상자에 부딪혔어요. 상자를 피해 볼까요?':'앗! 판 밖으로는 갈 수 없어요.');
+  if(b1.pos.join()===b1.cfg.goal.join()){const n=solved('card');b1.party(n,i=>goProb('card',i));say('목적지에 도착했어요! 문제를 해결했어요.',1)}else say('아직 깃발에 도착하지 않았어요. 카드를 고쳐 볼까요?')};
+act('card',3,i=>{const P=CARD_P[i];C.cards=[];C.n=1;C.slot=['R'];$('#c-combo').checked=false;$('#c-sub').textContent=P.sub;b1.load({rows:6,cols:6,start:[5,0],goal:P.goal,obs:P.obs,actor:'🤖',obsIcon:'📦'});cDraw()});
+goProb('card',0);
+
+/* 2·4. 붙임딱지 활동 */
+function stickerAct(key,uiId,probs,opt){
+  const root=$('#'+uiId);
+  root.innerHTML=`<div class="left"><div class="bwrap"><div class="board"></div></div><p class="note" style="text-align:center;flex:none">${opt.legend}</p></div>
+  <div class="panel"><h3><span class="step">1</span>화살표 붙임딱지를 붙여요</h3><div class="arrows">${['U','D','L','R'].map(d=>`<button class="abtn" data-d="${d}">${arrow(d)}</button>`).join('')}</div>
+  <div class="btns"><button class="b" data-a="undo">한 장 떼기</button><button class="b" data-a="clear">모두 떼기</button></div>
+  <h3><span class="step">2</span>내 명령</h3><div class="prog" data-empty="화살표를 눌러 붙여 보세요"></div><p class="stat"></p>
+  <div class="btns"><button class="b pri" data-a="find">⭕ 패턴 찾기</button><button class="b pri" data-a="zip">반복 명령으로 바꾸기</button></div>
+  <h3><span class="step">3</span>명령대로 움직여요</h3>
+  <div class="btns"><button class="b go" data-a="go">${opt.goText}</button><button class="b" data-a="reset">처음 자리로</button></div>
+  <details class="tip"><summary>${opt.friendTitle}</summary><div class="friends"></div></details></div>`;
+  const bd=new Board($('.board',root),probs[0].board),prog=$('.prog',root),stat=$('.stat',root);
+  const S={dirs:[],cards:null,circle:false};let P=probs[0];
+  function draw(){if(S.cards){prog.innerHTML=S.cards.map((c,i)=>cardHTML(c,i,1,0)).join('');stat.innerHTML=`화살표 <em>${S.dirs.length}장</em> → 카드 <em>${S.cards.length}장</em>`;return}
+    let h='',i=0;if(S.circle){compress(S.dirs).forEach(g=>{const sk=Array.from({length:g.seq.length*g.n},(_,j)=>`<div class="stk" data-i="${i+j}">${arrow(S.dirs[i+j])}<button class="sdel" data-sdel="${i+j}" aria-label="한 장 떼기">×</button></div>`).join('');h+=g.n>1?`<div class="grp">${sk}</div>`:sk;i+=g.seq.length*g.n})}
+    else h=S.dirs.map((d,j)=>`<div class="stk" data-i="${j}">${arrow(d)}<button class="sdel" data-sdel="${j}" aria-label="한 장 떼기">×</button></div>`).join('');
+    prog.innerHTML=h;stat.innerHTML=S.dirs.length?`붙인 화살표 <em>${S.dirs.length}장</em>`:''}
+  const edit=f=>{S.cards=null;S.circle=false;f();draw();bd.reset()};
+  $('.arrows',root).onclick=e=>{const b=e.target.closest('.abtn');if(!b)return;if(S.dirs.length>=30)return say('붙임딱지가 너무 많아요.');edit(()=>S.dirs.push(b.dataset.d))};
+  async function play(cards,hl){lock(1);const r=await bd.run(cards,hl);lock(0);if(r!=='end')return say(opt.why[r]);
+    if(opt.check(bd,P)){const n=solved(key);bd.party(n,i=>goProb(key,i));say(opt.win,1)}else say(opt.notYet)}
+  root.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){clearHL(prog);play(P.friends[+f.dataset.f].cards,()=>{});return}
+    const sd=e.target.closest('[data-sdel]');if(sd){edit(()=>S.dirs.splice(+sd.dataset.sdel,1));return}
+    const cd=e.target.closest('#'+uiId+' [data-del]');if(cd&&S.cards){S.cards.splice(+cd.dataset.del,1);S.dirs=expand(S.cards).map(s=>s.d);if(!S.dirs.length)S.cards=null;draw();bd.reset();return}
+    const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+    if(a==='undo')edit(()=>S.dirs.pop());
+    if(a==='clear')edit(()=>S.dirs=[]);
+    if(a==='reset'){clearHL(prog);bd.reset()}
+    if(a==='find'){if(!S.dirs.length)return say('먼저 화살표를 붙여 주세요.');S.cards=null;S.circle=true;draw();const n=compress(S.dirs).filter(g=>g.n>1).length;say(n?`패턴이 나타난 곳에 동그라미를 그렸어요. ${n}군데예요!`:'반복되는 곳이 없어요. 같은 화살표가 이어지게 붙여 볼까요?',n>0)}
+    if(a==='zip'){if(!S.dirs.length)return say('먼저 화살표를 붙여 주세요.');S.cards=compress(S.dirs);draw();say(`화살표 ${S.dirs.length}장이 카드 ${S.cards.length}장이 되었어요! 훨씬 짧아졌지요?`,1)}
+    if(a==='go'){if(!S.dirs.length)return say('먼저 화살표를 붙여 주세요.');play(S.cards||S.dirs.map(d=>({seq:[d],n:1})),highlighter(prog))}
+  });
+  act(key,probs.length,i=>{P=probs[i];S.dirs=[];S.cards=null;S.circle=false;bd.load(P.board);draw();
+    $('.friends',root).innerHTML=P.friends.map((f,j)=>`<div class="friend"><b>${f.who}</b>${f.cards.map((c,k)=>cardHTML(c,k,0,0)).join('')}<button class="b" data-f="${j}">움직여 보기</button></div>`).join('');$('details',root).open=false});
+  goProb(key,0);
+}
+const R=(d,n)=>({seq:d.split(''),n});
+stickerAct('dog','dog-ui',[
+  {board:{rows:5,cols:6,start:[0,0],goal:[0,5],goalType:'shop',actor:'🐶',obs:[T(1,1),T(2,3),T(1,4),T(3,0),T(4,4)]},friends:[{who:'예시',cards:[R('R',5)]}]},
+  {board:{rows:5,cols:6,start:[0,0],goal:[4,5],goalType:'shop',actor:'🐶',obs:[T(1,3),T(2,5),T(4,2)]},friends:[{who:'민지',cards:[R('RD',4),R('R',1)]},{who:'도윤',cards:[R('D',3),R('R',5),R('D',1)]},{who:'서아',cards:[R('R',2),R('D',3),R('R',3),R('D',1)]}]},
+  {board:{rows:4,cols:7,start:[0,0],goal:[3,6],goalType:'shop',actor:'🐶',obs:[T(0,4),T(3,2),T(2,1)]},friends:[{who:'예시',cards:[R('RRD',3)]}]}
+],{legend:'🐶 강아지 → 💐 꽃가게 · 🌳 나무는 지나갈 수 없어요',goText:'강아지 출발!',friendTitle:'친구들의 명령과 비교해 봐요',
+  why:{wall:'앗! 판 밖으로는 갈 수 없어요.',obs:'앗! 나무에 부딪혔어요. 나무를 피해 볼까요?'},
+  check:(b,P)=>b.pos.join()===P.board.goal.join(),win:'강아지가 꽃가게에 도착했어요! 문제를 해결했어요.',notYet:'아직 꽃가게에 도착하지 않았어요. 화살표를 더 붙여 볼까요?'});
+const blueRect=(r0,r1,c0,c1)=>{const a=[];for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)a.push(T(r,c));return a};
+stickerAct('vacuum','vac-ui',[
+  {board:{rows:4,cols:5,start:[3,0],actor:'vac',blue:blueRect(1,2,1,3),dust:true},friends:[{who:'예시 답',cards:[R('U',3),R('R',4),R('D',3),R('L',4)]}]},
+  {board:{rows:5,cols:6,start:[4,0],actor:'vac',blue:blueRect(1,3,1,4),dust:true},friends:[{who:'예시 답',cards:[R('U',4),R('R',5),R('D',4),R('L',5)]}]},
+  {board:{rows:4,cols:5,start:[0,0],face:'D',actor:'vac',blue:[...blueRect(0,2,1,1),...blueRect(1,3,3,3)],dust:true},friends:[{who:'예시 답',cards:[R('D',3),R('R',2),R('U',3),R('R',2),R('D',3)]}]}
+],{legend:'먼지 낀 칸을 지나가면 깨끗해져요 · 파란 칸은 카펫',goText:'청소 시작!',friendTitle:'선생님 도움: 예시 답',
+  why:{wall:'앗! 벽에 부딪혔어요.',blue:'파란 카펫 위로는 가지 않아요.'},
+  check:b=>b.done(),win:'하얀 바닥을 모두 청소했어요! 반짝반짝!',notYet:'아직 먼지가 남은 곳이 있어요. 화살표를 더 붙여 볼까요?'});
+
+/* 3. 생활 속 반복 (세수·손 씻기·양치) */
+const WASH_P=[
+  {title:'세수하기 명령어 카드',kind:'face',cards:[
+    {id:'a',t:'얼굴에 물 묻히기',ic:'💧',act:'wetface'},{id:'b',t:'비누 거품 얼굴에 묻히기',ic:'🧼',act:'soapface'},
+    {id:'c',t:'손에 물 담기, 물로 얼굴 씻기',ic:'🖐️',rep:[['손에 물 담기','scoop'],['물로 얼굴 씻기','washface']]},{id:'d',t:'수건으로 닦기',ic:'🧺',act:'towel'}],box:['c','a','d','b']},
+  {title:'손 씻기 명령어 카드',kind:'hands',cards:[
+    {id:'a',t:'손에 물 묻히기',ic:'💧',act:'wethands'},{id:'b',t:'비누 칠하기',ic:'🧼',act:'soaphands'},
+    {id:'c',t:'손 비비기',ic:'👐',rep:[['손 비비기','rubhands']]},{id:'d',t:'물로 헹구기',ic:'🚰',act:'rinse'},{id:'e',t:'수건으로 닦기',ic:'🧺',act:'towelhands'}],box:['d','c','e','a','b']},
+  {title:'양치하기 명령어 카드',kind:'teeth',cards:[
+    {id:'a',t:'칫솔에 치약 짜기',ic:'🪥',act:'paste'},{id:'b',t:'칫솔로 이 닦기',ic:'😁',rep:[['칫솔로 이 닦기','brush']]},
+    {id:'c',t:'물로 입 헹구기',ic:'🥛',act:'cup'},{id:'d',t:'수건으로 입 닦기',ic:'🧺',act:'towel'}],box:['b','d','a','c']}];
+const WS={P:WASH_P[0],box:[],slots:[],n:1};
+const wc=id=>WS.P.cards.find(c=>c.id===id);
+const wcard=(id,inSlot)=>{const w=wc(id);return `<div class="wcard ${w.rep?'rep':''}"><span class="ic">${w.ic}</span><span>${w.t}</span>${w.rep?`<span class="x">×${inSlot?`<span role="button" data-n="-1" aria-label="하나 빼기">−</span>${WS.n}<span role="button" data-n="1" aria-label="하나 더하기">+</span>`:'?'}</span>`:''}</div>`};
+function wSteps(){return WS.slots.filter(Boolean).flatMap(id=>{const w=wc(id);return w.rep?Array.from({length:WS.n},(_,k)=>w.rep.map(([t,a])=>({t,act:a,k:k+1}))).flat():[{t:w.t,act:w.act}]})}
+function wDraw(){$('#w-box').innerHTML=WS.box.map(id=>`<button data-b="${id}">${wcard(id)}</button>`).join('')||'<p class="note">카드를 모두 놓았어요!</p>';
+  $('#w-slots').innerHTML=WS.slots.map((id,i)=>`<button class="slot" data-s="${i}">${id?wcard(id,1):'<span class="note" style="margin:0">카드를 놓을 자리</span>'}</button>`).join('');
+  const st=wSteps();$('#w-list').innerHTML=st.map(s=>`<li>${s.t}</li>`).join('');$('#w-stat').innerHTML=WS.slots.every(Boolean)?`반복 카드로 <em>${WS.slots.length}장</em> · 반복 없이 쓰면 <em>${st.length}줄</em>`:''}
+function wReset(){kReset();$('#w-say').textContent='카드를 놓고 명령을 내려 보세요'}
+$('#w-box').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||busy)return;const i=WS.slots.indexOf(null);if(i<0)return;WS.slots[i]=b.dataset.b;WS.box=WS.box.filter(x=>x!==b.dataset.b);wDraw();wReset()};
+$('#w-slots').onclick=e=>{if(busy)return;const n=e.target.closest('[data-n]');if(n){WS.n=Math.min(10,Math.max(1,WS.n+ +n.dataset.n));wDraw();wReset();return}const s=e.target.closest('[data-s]');if(!s)return;const id=WS.slots[+s.dataset.s];if(!id)return;WS.slots[+s.dataset.s]=null;WS.box.push(id);wDraw();wReset()};
+$('#w-long').onclick=()=>{const l=$('#w-list');l.hidden=!l.hidden};
+
+/* 아이 애니메이션 */
+const POSE={rest:{L:[96,282],R:[224,282]},sink:{L:[145,288],R:[175,288]},face:{L:[110,116],R:[210,116]},chest:{L:[146,232],R:[180,232]},towelF:{L:[104,116],R:[216,116]},towelH:{L:[146,240],R:[182,240]},paste:{L:[132,236],R:[190,220]},mouth:{R:[204,146]},cup:{R:[182,152]},brushRest:{R:[224,270]}};
+const SH={L:[116,238],R:[204,238]};
+let K={};
+function kReset(){K={L:[...POSE.rest.L],R:[...POSE.rest.R],off:{L:[0,0],R:[0,0]},tap:0,water:0,hbub:0,fbub:0,drops:0,foam:0,dirt:1,towel:null,brush:0,tube:0,paste:0,cup:0,soap:0,shut:0,spark:0};kDraw()}
+function kDraw(){const kind=WS.P.kind,L=[K.L[0]+K.off.L[0],K.L[1]+K.off.L[1]],Rr=[K.R[0]+K.off.R[0],K.R[1]+K.off.R[1]];
+  const arm=(s,h,side)=>`M${s[0]} ${s[1]}Q${(s[0]+h[0])/2+(side<0?-34:34)} ${Math.max(s[1],h[1])+34} ${h[0]} ${h[1]+10}`;
+  $('#k-aL').setAttribute('d',arm(SH.L,L,-1));$('#k-aR').setAttribute('d',arm(SH.R,Rr,1));
+  $('#k-hL').setAttribute('transform',`translate(${L[0]} ${L[1]})`);$('#k-hR').setAttribute('transform',`translate(${Rr[0]} ${Rr[1]})`);
+  const o=(id,v)=>$(id).setAttribute('opacity',v);
+  o('#k-stream',K.tap);o('#k-drops',K.drops);o('#k-fbub',K.fbub);o('#k-foam',K.foam);o('#k-spark',K.spark);
+  o('#k-eyes',K.shut?0:1);o('#k-shut',K.shut);
+  o('#k-dirt',kind==='face'?K.dirt:0);o('#k-teeth',kind==='teeth'?1:0);o('#k-mouth',kind==='teeth'?0:1);o('#k-stain',K.dirt);
+  const mx=(L[0]+Rr[0])/2,my=(L[1]+Rr[1])/2;let back='',front='';
+  if(K.water)front+=`<ellipse cx="${mx}" cy="${my-8}" rx="22" ry="8" fill="#7cc4ff" opacity=".9"/>`;
+  if(kind==='hands'&&K.dirt>0)front+=[L,Rr].map(h=>`<g fill="#58b368" opacity="${K.dirt}"><circle cx="${h[0]-6}" cy="${h[1]-6}" r="3.5"/><circle cx="${h[0]+5}" cy="${h[1]+4}" r="3"/><circle cx="${h[0]-2}" cy="${h[1]+10}" r="2.5"/></g>`).join('');
+  if(K.hbub)front+=`<g fill="#fff" stroke="#9ccbf0" stroke-width="2" opacity="${K.hbub}"><circle cx="${mx-14}" cy="${my-18}" r="8"/><circle cx="${mx+12}" cy="${my-22}" r="6"/><circle cx="${mx}" cy="${my-30}" r="5"/><circle cx="${mx+20}" cy="${my-6}" r="6"/><circle cx="${mx-22}" cy="${my+2}" r="5"/></g>`;
+  if(K.soap)front+=`<rect x="${Rr[0]-14}" y="${Rr[1]-26}" width="28" height="16" rx="7" fill="#ffd1e3" stroke="#e79ab8" stroke-width="2"/>`;
+  if(K.towel){const y=my;front+=`<g><rect x="${L[0]-10}" y="${y-22}" width="${Rr[0]-L[0]+20}" height="44" rx="8" fill="#ff9fb0"/><rect x="${L[0]-10}" y="${y+10}" width="${Rr[0]-L[0]+20}" height="6" fill="#fff" opacity=".7"/></g>`}
+  if(K.brush)front+=`<g><rect x="${Rr[0]-58}" y="${Rr[1]-8}" width="54" height="7" rx="3" fill="#3fa9f5"/><rect x="${Rr[0]-62}" y="${Rr[1]-16}" width="14" height="9" rx="2" fill="#fff" stroke="#bbb"/>${K.paste?`<rect x="${Rr[0]-62}" y="${Rr[1]-22}" width="14" height="7" rx="3" fill="#7fd3c4"/>`:''}</g>`;
+  if(K.tube)front+=`<g><rect x="${L[0]-8}" y="${L[1]-40}" width="16" height="34" rx="4" fill="#fff" stroke="#3fa9f5" stroke-width="3"/><rect x="${L[0]-4}" y="${L[1]-48}" width="8" height="9" fill="#3fa9f5"/></g>`;
+  if(K.cup)front+=`<path d="M${Rr[0]-14} ${Rr[1]-40}h26l-3 30h-20z" fill="#9fd8ff" stroke="#4aa3e0" stroke-width="3"/>`;
+  $('#k-props').innerHTML=back;$('#k-front').innerHTML=front;
+  $('#w-meter').style.width=((1-K.dirt)*100)+'%'}
+function tween(ms,f){return new Promise(res=>{const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/ms);f(p);kDraw();p<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)})}
+function move(pose,ms=SPEED*.8){const a={L:[...K.L],R:[...K.R]};return tween(ms,p=>{const e=p<.5?2*p*p:1-((2-2*p)**2)/2;for(const s of['L','R'])if(pose[s])K[s]=[a[s][0]+(pose[s][0]-a[s][0])*e,a[s][1]+(pose[s][1]-a[s][1])*e]})}
+function wig(ax,amp,times,who='both',opp=false){const i=ax==='x'?0:1,ms=times*SPEED*.55;return tween(ms,p=>{const v=amp*Math.sin(p*times*2*Math.PI);K.off={L:[0,0],R:[0,0]};if(who!=='R')K.off.L[i]=opp?-v:v;K.off.R[i]=v})}
+const set=o=>{Object.assign(K,o);kDraw()};
+let MIN=3;const clean=()=>{K.dirt=Math.max(0,K.dirt-1/MIN);if(K.dirt<1e-6)K.dirt=0};
+const ACTS={
+  wetface:async()=>{set({tap:1});await move(POSE.sink);set({water:1});await sleep(300);set({tap:0});await move(POSE.face);set({water:0,shut:1,drops:1});await wig('y',10,2);set({shut:0});await move(POSE.rest)},
+  soapface:async()=>{set({soap:1});await move(POSE.chest);set({soap:0,hbub:1});await wig('x',10,3,'both',true);await move(POSE.face);set({shut:1,fbub:1});await wig('y',12,3);set({hbub:0,shut:0});await move(POSE.rest)},
+  scoop:async()=>{set({tap:1});await move(POSE.sink);set({water:1});await sleep(SPEED*.4);set({tap:0})},
+  washface:async()=>{await move(POSE.face);set({water:0,shut:1,drops:1});await wig('y',14,2);clean();set({fbub:Math.max(0,K.fbub-1/MIN),shut:0})},
+  towel:async()=>{set({tap:0,towel:1,brush:0});await move(POSE.towelF);set({shut:1});await wig('y',12,3);set({drops:0,foam:0,shut:0,towel:null});await move(POSE.rest)},
+  wethands:async()=>{set({tap:1});await move(POSE.sink);await wig('x',6,2,'both',true);set({tap:0});await move(POSE.rest)},
+  soaphands:async()=>{set({soap:1});await move(POSE.chest);set({soap:0,hbub:1});await sleep(250)},
+  rubhands:async()=>{await move(POSE.chest);await wig('x',12,3,'both',true);clean();kDraw()},
+  rinse:async()=>{set({tap:1});await move(POSE.sink);await wig('x',6,3,'both',true);set({hbub:0,tap:0});await move(POSE.rest)},
+  towelhands:async()=>{set({towel:1});await move(POSE.towelH);await wig('x',10,3,'both',true);set({towel:null});await move(POSE.rest)},
+  paste:async()=>{set({brush:1,tube:1});await move(POSE.paste);await sleep(300);set({paste:1});await sleep(300);set({tube:0});await move({L:POSE.rest.L,R:POSE.brushRest.R})},
+  brush:async()=>{await move(POSE.mouth);await wig('x',10,3,'R');clean();set({foam:1,paste:0})},
+  cup:async()=>{set({brush:0,cup:1});await move(POSE.cup);await wig('y',4,2,'R');set({foam:0,cup:0});await move(POSE.rest)}
+};
+$('#w-go').onclick=async()=>{const sl=WS.slots,order=WS.P.cards.map(c=>c.id);if(sl.includes(null))return say(`카드 ${sl.length}장을 모두 놓아 주세요.`);
+  const bad=sl.findIndex((id,i)=>id!==order[i]);if(bad>=0){$$('.slot')[bad].classList.add('bad');setTimeout(()=>$$('.slot').forEach(s=>s.classList.remove('bad')),800);return say(`${bad+1}번 자리의 순서를 다시 생각해 봐요.`)}
+  if(WS.n<2)return say('여러 번 해야 깨끗해지는 동작이 있어요. 반복 횟수를 늘려 볼까요?');
+  lock(1);kReset();await sleep(200);
+  for(const s of wSteps()){$('#w-say').textContent=s.k?`${s.t} (${s.k}번째 / ${WS.n}번)`:s.t;await ACTS[s.act]()}
+  lock(0);
+  if(K.dirt<=0.01){set({spark:1});$('#w-say').textContent='깨끗해졌어요! ✨';const n=solved('wash');say(`잘했어요! 반복 카드로 ${WS.n}번 반복했어요.`+(n!==null?' 다음 문제도 해 볼까요?':' 모든 문제를 해결했어요!'),1)}
+  else{$('#w-say').textContent='아직 덜 깨끗해요';say(`${WS.n}번으로는 아직 덜 깨끗해요. 몇 번 더 반복하면 좋을까요?`)}};
+act('wash',3,i=>{WS.P=WASH_P[i];WS.box=[...WS.P.box];WS.slots=WS.P.cards.map(()=>null);WS.n=1;$('#w-title').textContent=WS.P.title;$('#w-list').hidden=true;wDraw();wReset()});
+goProb('wash',0);
+
+/* 5. 연필 깎기 */
+const PEN_P=[{name:'연필',n:5,col:'#ffc83d',hi:'#ffdb7a'},{name:'색연필',n:3,col:'#4f8fe8',hi:'#8fb8f5'},{name:'굵은 연필',n:7,col:'#5fbf73',hi:'#9be0a9'}];
+let PN=null,PP=PEN_P[0];
+function pen(s,B){const t=6+28*s,e=10*(1-s),g=3.5*(1-s);$('#penShape').innerHTML=`<rect x="${-(t+B+16)}" y="-10" width="18" height="20" rx="4" fill="#ff8fb1"/><rect x="${-(t+B)}" y="-10" width="${B}" height="20" fill="${PP.col}"/><rect x="${-(t+B)}" y="-10" width="${B}" height="6" fill="${PP.hi}"/><polygon points="${-t},-10 0,${-e} 0,${e} ${-t},10" fill="#f2cf9c"/><polygon points="${-t*.4},-4 0,${-g} 0,${g} ${-t*.4},4" fill="${PP.name==='색연필'?PP.col:'#333'}"/>`}
+$('#p-pad').innerHTML=Array.from({length:10},(_,i)=>`<button data-p="${i+1}" aria-pressed="false">${i+1}</button>`).join('');
+$('#p-pad').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;PN=+b.dataset.p;$('#p-blank').textContent=PN;$$('#p-pad button').forEach(x=>x.setAttribute('aria-pressed',x===b));pPose()};
+function pPose(){const c=$('#crank');c.style.transition='none';c.style.transform='rotate(0deg)';$('#pen').style.transform='translate(178px,84px)';pen(0,120)}
+$('#p-go').onclick=async()=>{if(!PN)return say('빈칸에 들어갈 수를 먼저 골라 주세요.');pPose();lock(1);await sleep(200);const nm=PP.name;
+  $('#p-say').textContent=`${nm} 끼우기`;$('#pen').style.transform='translate(258px,84px)';await sleep(SPEED+300);
+  let B=120;const c=$('#crank');for(let k=1;k<=PN;k++){$('#p-say').textContent=`손잡이 돌리기 (${k}번째 / ${PN}번)`;c.style.transition=`transform ${SPEED}ms linear`;c.style.transform=`rotate(${k*360}deg)`;await sleep(SPEED+120);if(k>PP.n)B-=12;pen(Math.min(k,PP.n)/PP.n,B)}
+  $('#p-say').textContent=`${nm} 빼기`;$('#pen').style.transform='translate(178px,84px)';await sleep(SPEED+300);lock(0);
+  if(PN===PP.n){$('#p-say').textContent='뾰족하게 잘 깎였어요! ✏️';const n=solved('pencil');say(`정답! 손잡이 돌리기를 ${PP.n}번 반복했어요.`+(n!==null?' 다음 문제도 해 볼까요?':' 모든 문제를 해결했어요!'),1)}
+  else if(PN<PP.n){$('#p-say').textContent='아직 뭉툭해요';say(`${PN}번 돌렸더니 아직 뭉툭해요. 왼쪽에서 빨간 줄을 세어 볼까요?`)}
+  else{$('#p-say').textContent='연필이 짧아졌어요';say(`${PN}번은 너무 많아요. 왼쪽에서 빨간 줄을 세어 볼까요?`)}};
+act('pencil',3,i=>{PP=PEN_P[i];PN=null;$('#p-blank').textContent='?';$$('#p-pad button').forEach(x=>x.setAttribute('aria-pressed',false));
+  $('#p-list').innerHTML=`<li>${PP.name} 끼우기</li>`+'<li class="rp">손잡이 돌리기</li>'.repeat(PP.n)+`<li>${PP.name} 빼기</li>`;$('#p-c1').textContent=PP.name+' 끼우기';$('#p-c3').textContent=PP.name+' 빼기';pPose();$('#p-say').textContent='빈칸을 채우고 명령을 내려 보세요'});
+goProb('pencil',0);
+
+/* 화면 맞춤 */
+let ZW=1600;try{ZW=+localStorage.getItem('pz')||1600}catch(e){}
+function fit(){const app=$('#app'),vw=innerWidth,vh=innerHeight,root=document.documentElement;
+  if(vw<820){root.classList.remove('fit');root.classList.add('free');app.style.cssText='';boards.forEach(b=>b.fit());return}
+  root.classList.add('fit');root.classList.remove('free');const minH=ZW*0.5;const s=Math.min(vw/ZW,vh/minH);
+  app.style.width=(vw/s)+'px';app.style.height=(vh/s)+'px';app.style.transform=`scale(${s})`;
+  $$('.seg [data-z]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===ZW));requestAnimationFrame(()=>boards.forEach(b=>b.fit()))}
+$$('.seg [data-z]').forEach(b=>b.onclick=()=>{ZW=+b.dataset.z;try{localStorage.setItem('pz',ZW)}catch(e){}fit()});
+addEventListener('resize',fit);
+
+/* 공통 */
+$$('.read').forEach(b=>b.onclick=()=>talk(b.dataset.say));
+$('#spd').onclick=e=>{const on=SPEED===650;SPEED=on?1100:650;e.currentTarget.setAttribute('aria-pressed',on)};
+$('#snd').onclick=e=>{SOUND=!SOUND;e.currentTarget.setAttribute('aria-pressed',SOUND);e.currentTarget.textContent=SOUND?'🔊 소리 켜짐':'🔈 소리 켜기';if(SOUND)talk('소리가 켜졌어요')};
+const VIEWS=['card','dog','wash','vacuum','pencil'];
+function route(){if(busy)return;const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'card';$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));requestAnimationFrame(()=>boards.forEach(b=>b.fit()))}
+addEventListener('hashchange',route);route();fit();
+}
+</script>
+
+<!-- 잔물결 교실: 첫 화면으로 가는 버튼 (화면 크기 조절은 앱 위쪽 '화면 작게·보통·크게'를 써요) -->
+<style>
+  #rp-home { position: fixed; left: 12px; bottom: 12px; z-index: 9999; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 48px; padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.95); border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); font: 18px Jua, "Malgun Gothic", sans-serif; color: #1f3354; text-decoration: none; }
+  #rp-home:hover { background: #e4eef6; }
+  @media print { #rp-home { display: none !important; } }
+</style>
+<a id="rp-home" href="../../../../../" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>
+</body>
+</html>
