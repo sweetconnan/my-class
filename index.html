@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>우리 반 수업 앱</title>
+<title>잔물결 교실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-dodum@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gilda-display@5/400.css">
 <style>
@@ -91,7 +91,6 @@
   .empty { text-align: center; color: #fff; font-size: 1.2rem; padding: 40px 0; }
 
   footer { position: relative; background: var(--navy); color: rgba(255,255,255,.8); text-align: center; padding: 80px 24px 60px; overflow: hidden; }
-  footer .big { font-family: var(--en); font-size: clamp(4rem, 14vw, 11rem); line-height: .9; color: rgba(255,255,255,.08); letter-spacing: .05em; margin: 0 0 24px; }
   footer p { margin: 4px 0; letter-spacing: .1em; }
 
   .top { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: 64px; height: 64px; border-radius: 50%; border: 0; background: #c9dcf5; color: var(--ink); font-size: 1.5rem; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .3s; }
@@ -157,7 +156,6 @@
 </main>
 
 <footer>
-  <p class="big">Tongyeong</p>
   <p id="footText"></p>
 </footer>
 
@@ -172,27 +170,34 @@
      - 과목: { name, icon, desc, units }
      - 단원: { name, apps }          (단원 번호는 순서대로 자동)
      - 앱:   { title, desc, icon, link, sheet }
-         link  : 웹앱 폴더 주소   예) "ict/unit1-mouse/"
-         sheet : 학습지 파일 주소 예) "ict/unit1-mouse/worksheet.pdf"
+         link  : 웹앱 폴더 주소   예) "m2/ict/unit1-mouse/"
+         sheet : 학습지 파일 주소 예) "m2/ict/unit1-mouse/worksheet.pdf"
      link 와 sheet 는 없으면 "" 로 두세요.
      둘 다 비어 있으면 '준비 중'으로 보여요.
+     폴더는 학년/과목/단원 순서예요: m1(중1) m2(중2) m3(중3)
+       예) m1/social/unit1-map/  m2/ict/unit1-mouse/  m3/ict/unit1-.../
    ========================================================= */
 
 const SITE = {
-  heroEn: "From the sea of Tongyeong",
-  heroTitle: "우리 반 수업 앱",
+  heroEn: "Small Ripples, Steady Learning",
+  heroTitle: "잔물결 교실",
   introTitle: "통영 바다처럼\n넓고 깊게 배워요",
   introText: "섬마다 모양이 다르듯\n우리도 저마다 다르게 배워요\n천천히, 내 속도로\n누르고, 해 보고, 다시 해 봐요",
-  footText: "통영의 한 특수학급에서 만든 수업용 웹앱 모음"
+  footText: "통영 바다 곁에서 만든 여러 교과 수업 웹앱"
 };
 
 const subjects = [
   {
-    name: "정보통신활용", icon: "💻",
+    name: "중1 사회", icon: "🗺️",
+    desc: "우리 고장과 세상을 알아봐요",
+    units: []
+  },
+  {
+    name: "중2 정보통신활용", icon: "💻",
     desc: "컴퓨터를 켜고, 누르고, 안전하게 써요",
     units: [
       { name: "컴퓨터와 친해지기", apps: [
-        { title: "마우스 클릭 연습", desc: "풍선을 눌러 터뜨려요", icon: "🖱️", link: "ict/unit1-mouse/", sheet: "ict/unit1-mouse/worksheet.pdf" },
+        { title: "마우스 클릭 연습", desc: "풍선을 눌러 터뜨려요", icon: "🖱️", link: "m2/ict/unit1-mouse/", sheet: "m2/ict/unit1-mouse/worksheet.pdf" },
         { title: "키보드 자리 익히기", desc: "글자를 찾아 눌러요", icon: "⌨️", link: "", sheet: "" }
       ]},
       { name: "인터넷 안전", apps: [
@@ -201,31 +206,9 @@ const subjects = [
     ]
   },
   {
-    name: "국어", icon: "📖",
-    desc: "그림과 소리로 낱말을 익혀요",
-    units: [
-      { name: "낱말 익히기", apps: [
-        { title: "그림 보고 낱말 맞히기", desc: "그림에 맞는 낱말을 골라요", icon: "🖼️", link: "", sheet: "" }
-      ]}
-    ]
-  },
-  {
-    name: "수학", icon: "🔢",
-    desc: "눈으로 보고 세면서 수를 익혀요",
-    units: [
-      { name: "수 세기", apps: [
-        { title: "물고기 세기", desc: "바다에 물고기가 몇 마리일까요?", icon: "🐟", link: "", sheet: "" }
-      ]}
-    ]
-  },
-  {
-    name: "사회성·생활", icon: "🤝",
-    desc: "친구와 말을 주고받는 연습을 해요",
-    units: [
-      { name: "칭찬 주고받기", apps: [
-        { title: "칭찬 말 고르기", desc: "친구에게 어떤 말을 할까요?", icon: "💬", link: "", sheet: "" }
-      ]}
-    ]
+    name: "중3 정보통신활용", icon: "🖥️",
+    desc: "컴퓨터와 인터넷을 더 넓게 활용해요",
+    units: []
   }
 ];
 
@@ -255,6 +238,7 @@ function render() {
         <h3>${esc(s.name)}</h3>
         <p>${esc(s.desc)}</p>
       </div>
+      ${s.units.length ? "" : `<p class="empty">곧 수업 앱이 올라와요.</p>`}
       ${s.units.map((u, i) => `
         <div class="unit">
           <div class="unit-no">${pad(i + 1)}</div>
