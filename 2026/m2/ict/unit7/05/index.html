@@ -716,14 +716,14 @@
     let isAutoSpeechEnabled = false;
 
     /* Netlify 및 플랫폼 환경 실시간 동기화 설정 */
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'silver-kashata-0b1658';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'jjanmulgyeol-m2-ict-u7-05-b2cce06a';
     const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
 
     let db = null;
     let auth = null;
     let isCloudReady = false;
     let mqttClient = null;
-    const realtimeChannel = 'school/seonple/silver-kashata-0b1658';
+    const realtimeChannel = 'jjanmulgyeol/2026/m2-ict-u7-05/b2cce06a';
     const myClientId = 'tab_' + Math.random().toString(36).substring(2, 9);
 
     /* 1. 실시간 웹소켓 통신 초기화 (Netlify 배포 시 즉시 연동) */
