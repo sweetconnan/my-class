@@ -84,6 +84,9 @@
   .app .ic { flex: none; width: 62px; height: 62px; display: grid; place-items: center; font-size: 2rem; background: #e4eef6; border-radius: 50%; filter: url(#rough); }
   .app .txt { flex: 1; min-width: 0; }
   .app strong { display: block; font-weight: 400; font-size: 1.25rem; letter-spacing: .06em; }
+  .app strong { display: flex; gap: .35em; }
+  .app strong .tno { flex: none; }
+  .app .txt strong span { display: block; color: inherit; font-size: inherit; }
   .app .txt span { display: block; color: #6a7891; font-size: 1rem; }
   .btns { flex: 0 1 auto; max-width: 290px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .btn { font: inherit; text-decoration: none; font-size: 1.02rem; letter-spacing: .06em; padding: 10px 18px; min-height: 48px; display: inline-flex; align-items: center; border-radius: 999px; white-space: nowrap; }
@@ -317,6 +320,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const lines = s => esc(s).replace(/\n/g, "<br>");
 const pad = n => String(n).padStart(2, "0");
+// "2. 제목" 처럼 앞에 번호가 있으면 번호와 글자를 나눠서, 줄이 바뀌어도 글자 아래로 맞춰요
+const titleHtml = t => {
+  const m = String(t).match(/^(\d+(?:~\d+)?\.)\s*(.*)$/);
+  return m ? `<span class="tno">${esc(m[1])}</span><span>${esc(m[2])}</span>` : esc(t);
+};
 
 document.title = SITE.heroTitle;
 $("heroEn").textContent = SITE.heroEn;
@@ -359,7 +367,7 @@ function render() {
                   : `<span class="soon">준비 중</span>`;
                 return `<div class="app${ready ? "" : " off"}">
                   <span class="ic">${a.icon || "📘"}</span>
-                  <div class="txt"><strong>${esc(a.title)}</strong>${a.desc ? `<span>${esc(a.desc)}</span>` : ""}</div>
+                  <div class="txt"><strong>${titleHtml(a.title)}</strong>${a.desc ? `<span>${esc(a.desc)}</span>` : ""}</div>
                   <div class="btns">${btns}</div>
                 </div>`;
               }).join("")}
