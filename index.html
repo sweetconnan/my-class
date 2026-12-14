@@ -175,19 +175,19 @@
    years    : 연도 → 과목 → 단원 → 앱 순서로 적어요
      - 연도: { year: "2026", subjects: [ ... ] }  (새 해에는 맨 아래에 하나 더 추가)
      - 주소는 연도 폴더 안쪽부터 적어요. 연도는 자동으로 붙어요.
-         예) "m1/social/unit3-role/02/"  →  실제 주소 2026/m1/social/unit3-role/02/
+         예) "m1/social/unit3/02/"  →  실제 주소 2026/m1/social/unit3/02/
      - 과목: { name, icon, desc, units }
      - 단원: { name, apps }          (단원 번호는 순서대로 자동)
      - 단원 번호를 직접 정하려면 { no: 3, name, apps } 처럼 no 를 적어요
      - 앱:   { title, desc, icon, link, sheet, more }
      - 중단원 제목: { group: "[1] 생활 속 내가 하는 일" } 을 앱 사이에 넣어요
-         link  : 웹앱 폴더 주소   예) "m1/social/unit3-role/02/"
-         sheet : 학습지 파일 주소 예) "m1/social/unit4-respect/01/worksheet.pdf"
+         link  : 웹앱 폴더 주소   예) "m1/social/unit3/02/"
+         sheet : 학습지 파일 주소 예) "m1/social/unit4/01/worksheet.pdf"
      link 와 sheet 는 없으면 "" 로 두세요.
-         more  : 버튼을 더 달 때 예) [ { label: "역할 카드 1", href: "m1/social/unit3-role/07/card1.jpg" } ]
+         more  : 버튼을 더 달 때 예) [ { label: "역할 카드 1", href: "m1/social/unit3/07/card1.jpg" } ]
      자료가 없는 차시는 목록에 넣지 않아요.
      폴더는 연도/학년/과목/단원/차시 순서예요: m1(중1) m2(중2) m3(중3)
-       예) 2026/m1/social/unit3-role/02/   2027/m2/ict/unit1-.../01/
+       예) 2026/m1/social/unit3/02/   2026/m2/ict/unit1/01/
    ========================================================= */
 
 const SITE = {
@@ -206,47 +206,47 @@ const years = [
     units: [
       { no: 3, name: "나의 역할과 성실한 태도", apps: [
         { group: "[1] 생활 속 내가 하는 일" },
-        { title: "상황에 따라 주어진 일을 살펴볼까요?", desc: "2차시 · 웹앱", icon: "🔍", link: "m1/social/unit3-role/02/", sheet: "" },
-        { title: "서로 도우며 자신의 책임을 다합니다", desc: "3차시 · 웹앱", icon: "🤝", link: "m1/social/unit3-role/03/", sheet: "" },
-        { title: "집안일을 나누어 합니다", desc: "4차시 · 웹 활동지 (인쇄용)", icon: "🏠", link: "m1/social/unit3-role/04/", sheet: "" },
-        { title: "우리 반에서 내게 주어진 일을 실천해 봅시다", desc: "5차시 · 웹 활동지 (인쇄용)", icon: "🏫", link: "m1/social/unit3-role/05/", sheet: "" },
-        { title: "단체 활동에서 나의 책임을 다해 봅시다", desc: "6차시 · 활동지", icon: "🚩", link: "", sheet: "m1/social/unit3-role/06/worksheet.pdf" },
-        { title: "친구들과 함께 배역을 정해 연극을 해볼까요?", desc: "7차시 · 활동지와 역할 카드", icon: "🎭", link: "", sheet: "m1/social/unit3-role/07/worksheet.pdf",
-          more: [ { label: "청소 역할 카드", href: "m1/social/unit3-role/07/card1.jpg" }, { label: "급식 역할 카드", href: "m1/social/unit3-role/07/card2.jpg" } ] },
+        { title: "상황에 따라 주어진 일을 살펴볼까요?", desc: "2차시 · 웹앱", icon: "🔍", link: "m1/social/unit3/02/", sheet: "" },
+        { title: "서로 도우며 자신의 책임을 다합니다", desc: "3차시 · 웹앱", icon: "🤝", link: "m1/social/unit3/03/", sheet: "" },
+        { title: "집안일을 나누어 합니다", desc: "4차시 · 웹 활동지 (인쇄용)", icon: "🏠", link: "m1/social/unit3/04/", sheet: "" },
+        { title: "우리 반에서 내게 주어진 일을 실천해 봅시다", desc: "5차시 · 웹 활동지 (인쇄용)", icon: "🏫", link: "m1/social/unit3/05/", sheet: "" },
+        { title: "단체 활동에서 나의 책임을 다해 봅시다", desc: "6차시 · 활동지", icon: "🚩", link: "", sheet: "m1/social/unit3/06/worksheet.pdf" },
+        { title: "친구들과 함께 배역을 정해 연극을 해볼까요?", desc: "7차시 · 활동지와 역할 카드", icon: "🎭", link: "", sheet: "m1/social/unit3/07/worksheet.pdf",
+          more: [ { label: "청소 역할 카드", href: "m1/social/unit3/07/card1.jpg" }, { label: "급식 역할 카드", href: "m1/social/unit3/07/card2.jpg" } ] },
         { group: "[2] 성실한 태도" },
-        { title: "사람들은 자신의 일에 최선을 다합니다", desc: "9차시 · 학습지와 퀴즈 그림", icon: "💪", link: "", sheet: "m1/social/unit3-role/09/worksheet.pdf",
-          more: [ { label: "퀴즈 그림", href: "m1/social/unit3-role/09/card.jpg" } ] },
+        { title: "사람들은 자신의 일에 최선을 다합니다", desc: "9차시 · 학습지와 퀴즈 그림", icon: "💪", link: "", sheet: "m1/social/unit3/09/worksheet.pdf",
+          more: [ { label: "퀴즈 그림", href: "m1/social/unit3/09/card.jpg" } ] },
         { title: "열심히 일하는 가족의 모습은 어떤가요?", desc: "10차시 · 그림 카드", icon: "👨‍👩‍👧", link: "", sheet: "",
-          more: [ { label: "가족·활동 카드", href: "m1/social/unit3-role/10/card.jpg" } ] },
-        { title: "자신의 일을 꾸준히 실천하는 것이 왜 중요할까요?", desc: "11차시 · 학습지", icon: "📦", link: "", sheet: "m1/social/unit3-role/11/worksheet.pdf" },
+          more: [ { label: "가족·활동 카드", href: "m1/social/unit3/10/card.jpg" } ] },
+        { title: "자신의 일을 꾸준히 실천하는 것이 왜 중요할까요?", desc: "11차시 · 학습지", icon: "📦", link: "", sheet: "m1/social/unit3/11/worksheet.pdf" },
         { title: "학교에서 주어진 일을 성실히 하는 모습을 살펴볼까요?", desc: "12차시 · 학습지 2장", icon: "📚", link: "", sheet: "",
-          more: [ { label: "학습지 1", href: "m1/social/unit3-role/12/worksheet1.pdf" }, { label: "학습지 2", href: "m1/social/unit3-role/12/worksheet2.pdf" } ] },
-        { title: "꿈을 위해 열심히 노력하는 모습이 멋집니다", desc: "13차시 · 학습지", icon: "🌟", link: "", sheet: "m1/social/unit3-role/13/worksheet.pdf" },
+          more: [ { label: "학습지 1", href: "m1/social/unit3/12/worksheet1.pdf" }, { label: "학습지 2", href: "m1/social/unit3/12/worksheet2.pdf" } ] },
+        { title: "꿈을 위해 열심히 노력하는 모습이 멋집니다", desc: "13차시 · 학습지", icon: "🌟", link: "", sheet: "m1/social/unit3/13/worksheet.pdf" },
       ]},
       { no: 4, name: "존중을 실천하는 생활", apps: [
         { group: "[1] 서로에게 소중한 우리" },
-        { title: "서로 아끼는 모습을 살펴볼까요?", desc: "1차시 · 학습지", icon: "❤️", link: "", sheet: "m1/social/unit4-respect/01/worksheet.pdf" },
-        { title: "서로 아끼는 가족의 모습을 살펴볼까요?", desc: "2차시 · 학습지", icon: "👨‍👩‍👧", link: "", sheet: "m1/social/unit4-respect/02/worksheet.pdf" },
-        { title: "온라인 공간에서 말과 행동을 조심합니다", desc: "5차시 · 학습지", icon: "💬", link: "", sheet: "m1/social/unit4-respect/05/worksheet.pdf" },
-        { title: "반려동물을 소중히 보살핍니다", desc: "6차시 · 학습지", icon: "🐾", link: "", sheet: "m1/social/unit4-respect/06/worksheet.pdf" },
-        { title: "식물을 소중히 가꿉니다", desc: "7차시 · 학습지", icon: "🌿", link: "", sheet: "m1/social/unit4-respect/07/worksheet.pdf" },
+        { title: "서로 아끼는 모습을 살펴볼까요?", desc: "1차시 · 학습지", icon: "❤️", link: "", sheet: "m1/social/unit4/01/worksheet.pdf" },
+        { title: "서로 아끼는 가족의 모습을 살펴볼까요?", desc: "2차시 · 학습지", icon: "👨‍👩‍👧", link: "", sheet: "m1/social/unit4/02/worksheet.pdf" },
+        { title: "온라인 공간에서 말과 행동을 조심합니다", desc: "5차시 · 학습지", icon: "💬", link: "", sheet: "m1/social/unit4/05/worksheet.pdf" },
+        { title: "반려동물을 소중히 보살핍니다", desc: "6차시 · 학습지", icon: "🐾", link: "", sheet: "m1/social/unit4/06/worksheet.pdf" },
+        { title: "식물을 소중히 가꿉니다", desc: "7차시 · 학습지", icon: "🌿", link: "", sheet: "m1/social/unit4/07/worksheet.pdf" },
         { group: "[2] 서로에게 친절한 우리" },
-        { title: "친절을 실천하는 모습을 살펴볼까요?", desc: "9차시 · 학습지", icon: "🤝", link: "", sheet: "m1/social/unit4-respect/09/worksheet.pdf" },
-        { title: "친절한 친구를 칭찬해 볼까요?", desc: "10차시 · 학습지", icon: "💌", link: "", sheet: "m1/social/unit4-respect/10/worksheet.pdf" },
-        { title: "친절을 베풀면 내 마음도 좋아집니다", desc: "11차시 · 학습지", icon: "😊", link: "", sheet: "m1/social/unit4-respect/11/worksheet.pdf" },
-        { title: "고운 말과 공손한 말씨로 친절을 표현합니다", desc: "12차시 · 학습지", icon: "🗣️", link: "", sheet: "m1/social/unit4-respect/12/worksheet.pdf" },
-        { title: "친절한 행동으로 따뜻한 마음을 전합니다", desc: "13차시 · 학습지", icon: "🙌", link: "", sheet: "m1/social/unit4-respect/13/worksheet.pdf" },
-        { title: "상황에 맞는 친절한 말과 행동을 실천해 볼까요?", desc: "14차시 · 학습지", icon: "🧭", link: "", sheet: "m1/social/unit4-respect/14/worksheet.pdf" },
-        { title: "우리는 평소에 얼마나 친절한가요?", desc: "15차시 · 학습지", icon: "📋", link: "", sheet: "m1/social/unit4-respect/15/worksheet.pdf" }
+        { title: "친절을 실천하는 모습을 살펴볼까요?", desc: "9차시 · 학습지", icon: "🤝", link: "", sheet: "m1/social/unit4/09/worksheet.pdf" },
+        { title: "친절한 친구를 칭찬해 볼까요?", desc: "10차시 · 학습지", icon: "💌", link: "", sheet: "m1/social/unit4/10/worksheet.pdf" },
+        { title: "친절을 베풀면 내 마음도 좋아집니다", desc: "11차시 · 학습지", icon: "😊", link: "", sheet: "m1/social/unit4/11/worksheet.pdf" },
+        { title: "고운 말과 공손한 말씨로 친절을 표현합니다", desc: "12차시 · 학습지", icon: "🗣️", link: "", sheet: "m1/social/unit4/12/worksheet.pdf" },
+        { title: "친절한 행동으로 따뜻한 마음을 전합니다", desc: "13차시 · 학습지", icon: "🙌", link: "", sheet: "m1/social/unit4/13/worksheet.pdf" },
+        { title: "상황에 맞는 친절한 말과 행동을 실천해 볼까요?", desc: "14차시 · 학습지", icon: "🧭", link: "", sheet: "m1/social/unit4/14/worksheet.pdf" },
+        { title: "우리는 평소에 얼마나 친절한가요?", desc: "15차시 · 학습지", icon: "📋", link: "", sheet: "m1/social/unit4/15/worksheet.pdf" }
       ]},
       { no: 5, name: "함께하는 즐거움", apps: [
         { group: "[1] 행복한 가정" },
-        { title: "가족이 화목하게 살아가는 모습을 살펴볼까요?", desc: "1차시 · 학습지 2장", icon: "🏡", link: "", sheet: "m1/social/unit5-together/01/worksheet.pdf" },
-        { title: "나에게 가족은 어떤 의미인가요?", desc: "2차시 · 학습지 2장", icon: "💞", link: "", sheet: "m1/social/unit5-together/02/worksheet.pdf" },
-        { title: "가족에게 사랑하는 마음을 표현해 볼까요?", desc: "3차시 · 학습지 3장", icon: "💌", link: "", sheet: "m1/social/unit5-together/03/worksheet.pdf" },
-        { title: "우리 가족의 생활 문화를 살펴볼까요?", desc: "4차시 · 학습지 2장", icon: "🍽️", link: "", sheet: "m1/social/unit5-together/04/worksheet.pdf" },
-        { title: "친척이 함께 모이는 특별한 날이 있습니다", desc: "5차시 · 학습지 2장", icon: "🎎", link: "", sheet: "m1/social/unit5-together/05/worksheet.pdf" },
-        { title: "우리 가족의 행사를 찾아볼까요?", desc: "6차시 · 학습지 2장", icon: "📅", link: "", sheet: "m1/social/unit5-together/06/worksheet.pdf" }
+        { title: "가족이 화목하게 살아가는 모습을 살펴볼까요?", desc: "1차시 · 학습지 2장", icon: "🏡", link: "", sheet: "m1/social/unit5/01/worksheet.pdf" },
+        { title: "나에게 가족은 어떤 의미인가요?", desc: "2차시 · 학습지 2장", icon: "💞", link: "", sheet: "m1/social/unit5/02/worksheet.pdf" },
+        { title: "가족에게 사랑하는 마음을 표현해 볼까요?", desc: "3차시 · 학습지 3장", icon: "💌", link: "", sheet: "m1/social/unit5/03/worksheet.pdf" },
+        { title: "우리 가족의 생활 문화를 살펴볼까요?", desc: "4차시 · 학습지 2장", icon: "🍽️", link: "", sheet: "m1/social/unit5/04/worksheet.pdf" },
+        { title: "친척이 함께 모이는 특별한 날이 있습니다", desc: "5차시 · 학습지 2장", icon: "🎎", link: "", sheet: "m1/social/unit5/05/worksheet.pdf" },
+        { title: "우리 가족의 행사를 찾아볼까요?", desc: "6차시 · 학습지 2장", icon: "📅", link: "", sheet: "m1/social/unit5/06/worksheet.pdf" }
       ]}
     ]
   },
