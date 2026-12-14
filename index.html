@@ -21,7 +21,7 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: var(--ko); color: var(--ink); background: var(--deep); line-height: 1.7; letter-spacing: .04em; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; font-family: var(--ko); color: var(--ink); background: var(--deep); line-height: 1.7; letter-spacing: .04em; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
   /* 종이 질감 */
   body::after {
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .35; mix-blend-mode: soft-light;
@@ -169,11 +169,13 @@
    subjects : 과목 → 단원 → 앱 순서로 적어요
      - 과목: { name, icon, desc, units }
      - 단원: { name, apps }          (단원 번호는 순서대로 자동)
-     - 앱:   { title, desc, icon, link, sheet }
+     - 단원 번호를 직접 정하려면 { no: 3, name, apps } 처럼 no 를 적어요
+     - 앱:   { title, desc, icon, link, sheet, more }
          link  : 웹앱 폴더 주소   예) "m2/ict/unit1-mouse/"
          sheet : 학습지 파일 주소 예) "m2/ict/unit1-mouse/worksheet.pdf"
      link 와 sheet 는 없으면 "" 로 두세요.
-     둘 다 비어 있으면 '준비 중'으로 보여요.
+         more  : 버튼을 더 달 때 예) [ { label: "역할 카드 1", href: "m1/social/unit3-role/07-role-play/card1.png" } ]
+     모두 비어 있으면 '준비 중'으로 보여요.
      폴더는 학년/과목/단원 순서예요: m1(중1) m2(중2) m3(중3)
        예) m1/social/unit1-map/  m2/ict/unit1-mouse/  m3/ict/unit1-.../
    ========================================================= */
@@ -190,7 +192,17 @@ const subjects = [
   {
     name: "중1 사회", icon: "🗺️",
     desc: "우리 고장과 세상을 알아봐요",
-    units: []
+    units: [
+      { no: 3, name: "나의 역할과 성실한 태도", apps: [
+        { title: "상황에 따라 주어진 일을 살펴볼까요?", desc: "2차시 · 웹앱", icon: "🔍", link: "", sheet: "" },
+        { title: "서로 도우며 자신의 책임을 다합니다", desc: "3차시 · 웹앱", icon: "🤝", link: "", sheet: "" },
+        { title: "집안일을 나누어 합니다", desc: "4차시 · 웹 활동지", icon: "🏠", link: "", sheet: "" },
+        { title: "우리 반에서 내게 주어진 일을 실천해 봅시다", desc: "5차시 · 웹 활동지", icon: "🏫", link: "", sheet: "" },
+        { title: "단체 활동에서 나의 책임을 다해 봅시다", desc: "6차시 · 활동지", icon: "🚩", link: "", sheet: "" },
+        { title: "친구들과 함께 배역을 정해 연극을 해볼까요?", desc: "7차시 · 활동지와 역할 카드", icon: "🎭", link: "", sheet: "",
+          more: [ { label: "역할 카드 1", href: "" }, { label: "역할 카드 2", href: "" } ] }
+      ]}
+    ]
   },
   {
     name: "중2 정보통신활용", icon: "💻",
@@ -241,14 +253,15 @@ function render() {
       ${s.units.length ? "" : `<p class="empty">곧 수업 앱이 올라와요.</p>`}
       ${s.units.map((u, i) => `
         <div class="unit">
-          <div class="unit-no">${pad(i + 1)}</div>
+          <div class="unit-no">${pad(u.no ?? i + 1)}</div>
           <div>
             <h4>${esc(u.name)}</h4>
             <div class="apps">
               ${u.apps.map(a => {
-                const ready = a.link || a.sheet;
+                const more = (a.more || []).filter(m => m.href);
+                const ready = a.link || a.sheet || more.length;
                 const btns = ready
-                  ? `${a.link ? `<a class="btn open" href="${esc(a.link)}">앱 열기</a>` : ""}${a.sheet ? `<a class="btn sheet" href="${esc(a.sheet)}" target="_blank" rel="noopener">학습지</a>` : ""}`
+                  ? `${a.link ? `<a class="btn open" href="${esc(a.link)}">앱 열기</a>` : ""}${a.sheet ? `<a class="btn sheet" href="${esc(a.sheet)}" target="_blank" rel="noopener">학습지</a>` : ""}${more.map(m => `<a class="btn sheet" href="${esc(m.href)}" target="_blank" rel="noopener">${esc(m.label)}</a>`).join("")}`
                   : `<span class="soon">준비 중</span>`;
                 return `<div class="app${ready ? "" : " off"}">
                   <span class="ic">${a.icon || "📘"}</span>
