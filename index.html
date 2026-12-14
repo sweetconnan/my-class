@@ -179,7 +179,7 @@
          sheet : 학습지 파일 주소 예) "m2/ict/unit1-mouse/worksheet.pdf"
      link 와 sheet 는 없으면 "" 로 두세요.
          more  : 버튼을 더 달 때 예) [ { label: "역할 카드 1", href: "m1/social/unit3-role/07/card1.jpg" } ]
-     모두 비어 있으면 '준비 중'으로 보여요.
+     자료가 없는 차시는 목록에 넣지 않아요.
      폴더는 학년/과목/단원 순서예요: m1(중1) m2(중2) m3(중3)
        예) m1/social/unit1-map/  m2/ict/unit1-mouse/  m3/ict/unit1-.../
    ========================================================= */
@@ -199,7 +199,6 @@ const subjects = [
     units: [
       { no: 3, name: "나의 역할과 성실한 태도", apps: [
         { group: "[1] 생활 속 내가 하는 일" },
-        { title: "사람들이 자신의 일을 실천하는 모습을 살펴볼까요?", desc: "1차시", icon: "👀", link: "", sheet: "" },
         { title: "상황에 따라 주어진 일을 살펴볼까요?", desc: "2차시 · 웹앱", icon: "🔍", link: "m1/social/unit3-role/02/", sheet: "" },
         { title: "서로 도우며 자신의 책임을 다합니다", desc: "3차시 · 웹앱", icon: "🤝", link: "m1/social/unit3-role/03/", sheet: "" },
         { title: "집안일을 나누어 합니다", desc: "4차시 · 웹 활동지 (인쇄용)", icon: "🏠", link: "m1/social/unit3-role/04/", sheet: "" },
@@ -222,15 +221,7 @@ const subjects = [
   {
     name: "중2 정보통신활용", icon: "💻",
     desc: "컴퓨터를 켜고, 누르고, 안전하게 써요",
-    units: [
-      { name: "컴퓨터와 친해지기", apps: [
-        { title: "마우스 클릭 연습", desc: "풍선을 눌러 터뜨려요", icon: "🖱️", link: "m2/ict/unit1-mouse/", sheet: "m2/ict/unit1-mouse/worksheet.pdf" },
-        { title: "키보드 자리 익히기", desc: "글자를 찾아 눌러요", icon: "⌨️", link: "", sheet: "" }
-      ]},
-      { name: "인터넷 안전", apps: [
-        { title: "개인정보 지키기", desc: "알려도 되는 것, 안 되는 것", icon: "🔒", link: "", sheet: "" }
-      ]}
-    ]
+    units: []
   },
   {
     name: "중3 정보통신활용", icon: "🖥️",
