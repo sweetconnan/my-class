@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>튼튼 자물쇠를 완성하라! - 개인정보 지킴이</title>
+    <style>
+        /* =========================================
+           1. 기본 스타일 및 특수교육 맞춤형 디자인 토큰
+           ========================================= */
+        :root {
+            --bg-main: #F0F7FF;
+            --card-bg: #FFFFFF;
+            --text-dark: #1E293B;
+            --text-muted: #475569;
+            
+            /* 상태별 명확한 색상 대비 */
+            --color-primary: #2563EB;
+            --color-primary-light: #DBEAFE;
+            --color-safe: #16A34A;
+            --color-safe-light: #DCFCE7;
+            --color-warn: #EA580C;
+            --color-warn-light: #FFEDD5;
+            --color-danger: #DC2626;
+            --color-danger-light: #FEE2E2;
+            --color-gold: #F59E0B;
+            --color-gold-light: #FEF3C7;
+            
+            --border-radius-lg: 24px;
+            --border-radius-md: 16px;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            --shadow-button: 0 6px 0px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            font-family: 'Pretendard', 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            font-size: 20px; /* 최소 18px 이상 요구사항 충족 */
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* =========================================
+           2. 상단 헤더 영역
+           ========================================= */
+        header {
+            background: linear-gradient(135deg, #1E40AF, #3B82F6);
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            z-index: 10;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: clamp(22px, 3vw, 32px);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-header:hover, .btn-header:active {
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(1.03);
+        }
+
+        /* =========================================
+           3. 메인 레이아웃 (반응형 그리드)
+           ========================================= */
+        .app-container {
+            flex: 1;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 3px solid #E2E8F0;
+        }
+
+        /* =========================================
+           4. [화면 1] 자물쇠 상태 표시판 및 로봇 가이드
+           ========================================= */
+        .lock-stage-card {
+            background: #F8FAFC;
+            border-radius: var(--border-radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border: 3px dashed #CBD5E1;
+            transition: all 0.4s ease;
+            min-height: 270px;
+        }
+
+        .lock-stage-card.stage-danger {
+            background: #FFF5F5;
+            border-color: #FCA5A5;
+        }
+        .lock-stage-card.stage-normal {
+            background: #EFF6FF;
+            border-color: #93C5FD;
+        }
+        .lock-stage-card.stage-safe {
+            background: linear-gradient(135deg, #FEFCE8, #FEF08A);
+            border: 4px solid #F59E0B;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.25);
+        }
+
+        .stage-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-danger { background: var(--color-danger); color: white; }
+        .badge-normal { background: var(--color-primary); color: white; }
+        .badge-safe { background: var(--color-safe); color: white; }
+
+        /* SVG 자물쇠 애니메이션 스타일 */
+        .lock-svg-wrapper {
+            width: 170px;
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .lock-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* 자물쇠 고리(Shackle) 트랜지션 */
+        #lock-shackle {
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.3s;
+            transform-origin: 135px 85px;
+        }
+
+        .shackle-open {
+            transform: translateY(-22px) rotate(-18deg);
+        }
+
+        .shackle-half {
+            transform: translateY(-10px) rotate(0deg);
+        }
+
+        .shackle-locked {
+            transform: translateY(0px) rotate(0deg);
+        }
+
+        /* 상태별 애니메이션 */
+        @keyframes shakeWeak {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-4deg) translateX(-3px); }
+            75% { transform: rotate(4deg) translateX(3px); }
+        }
+
+        @keyframes lockSlam {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.18) translateY(6px); }
+            70% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5)); }
+            50% { filter: drop-shadow(0 0 22px rgba(245, 158, 11, 0.95)); }
+        }
+
+        @keyframes penaltyShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-14px); }
+            40%, 80% { transform: translateX(14px); }
+        }
+
+        .anim-weak {
+            animation: shakeWeak 1.6s infinite ease-in-out;
+        }
+
+        .anim-slam {
+            animation: lockSlam 0.5s ease-out forwards, pulseGlow 2s infinite;
+        }
+
+        .anim-penalty {
+            animation: penaltyShake 0.45s ease-in-out;
+        }
+
+        /* 튼튼 게이지 (체력 바) */
+        .gauge-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .gauge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            font-size: 22px;
+        }
+
+        .gauge-track {
+            width: 100%;
+            height: 42px;
+            background: #E2E8F0;
+            border-radius: 50px;
+            overflow: hidden;
+            border: 3px solid #CBD5E1;
+            position: relative;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .gauge-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--color-danger);
+            border-radius: 50px;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s;
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.2) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.2) 50%,
+                rgba(255, 255, 255, 0.2) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 36px 36px;
+        }
+
+        /* 안내 로봇 캐릭터와 말풍선 */
+        .robot-guide {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #EFF6FF;
+            border: 3px solid #BFDBFE;
+            padding: 16px 20px;
+            border-radius: var(--border-radius-md);
+        }
+
+        .robot-avatar {
+            width: 72px;
+            height: 72px;
+            background: white;
+            border-radius: 50%;
+            border: 3px solid var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        .robot-speech {
+            flex: 1;
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--text-dark);
+            word-break: keep-all;
+        }
+
+        /* =========================================
+           5. [화면 3] 안전 3원칙 체크리스트 (시각적 신호등)
+           ========================================= */
+        .checklist-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1E3A8A;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: #F8FAFC;
+            border: 3px solid #CBD5E1;
+            border-radius: 16px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .check-item-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* 신호등 불빛 */
+        .bulb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #CBD5E1;
+            border: 3px solid #94A3B8;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .check-item.passed {
+            background: var(--color-safe-light);
+            border-color: var(--color-safe);
+            color: #065F46;
+            transform: translateX(4px);
+        }
+
+        .check-item.passed .bulb {
+            background: #22C55E;
+            border-color: #15803D;
+            box-shadow: 0 0 14px #22C55E;
+        }
+
+        .star-reward {
+            font-size: 26px;
+            opacity: 0.25;
+            transform: scale(0.8);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .check-item.passed .star-reward {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        /* 경고 배너 */
+        .warning-rule-banner {
+            padding: 14px 18px;
+            background: #FFFBEB;
+            border: 3px solid #F59E0B;
+            border-radius: 16px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #B45309;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+        }
+
+        .warning-rule-banner.violated {
+            background: var(--color-danger-light);
+            border-color: var(--color-danger);
+            color: var(--color-danger);
+            animation: penaltyShake 0.45s ease-in-out;
+        }
+
+        /* =========================================
+           6. [화면 2] 비밀번호 조합 및 테스트 영역
+           ========================================= */
+        .input-display-box {
+            background: #F1F5F9;
+            padding: 18px;
+            border-radius: var(--border-radius-md);
+            border: 3px solid #94A3B8;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            font-size: 20px;
+            color: #334155;
+        }
+
+        .char-counter {
+            background: #E2E8F0;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 19px;
+            color: #1E293B;
+        }
+
+        .char-counter.good {
+            background: var(--color-safe);
+            color: white;
+        }
+
+        .password-input-wrap {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        #password-input {
+            flex: 1;
+            font-size: 30px;
+            font-weight: 900;
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: 4px solid var(--color-primary);
+            background: white;
+            color: #0F172A;
+            letter-spacing: 2px;
+            outline: none;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #password-input:focus {
+            border-color: #1D4ED8;
+            box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.25);
+        }
+
+        #password-input::placeholder {
+            font-size: 20px;
+            letter-spacing: normal;
+            color: #94A3B8;
+            font-weight: 600;
+        }
+
+        /* 토큰 블록 시각화 (학생들이 어떤 재료가 들어갔는지 눈으로 확인) */
+        .visual-blocks-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 44px;
+            align-items: center;
+            padding: 6px 10px;
+            background: white;
+            border-radius: 12px;
+            border: 2px dashed #CBD5E1;
+        }
+
+        .char-chip {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 20px;
+            display: inline-flex;
+            align-items: center;
+        }
+        .chip-letter { background: #DBEAFE; color: #1E40AF; border: 2px solid #93C5FD; }
+        .chip-number { background: #DCFCE7; color: #166534; border: 2px solid #86EFAC; }
+        .chip-special { background: #FEF3C7; color: #B45309; border: 2px solid #FCD34D; }
+
+        /* 원터치 재료 카드 버튼 영역 */
+        .cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .category-block {
+            background: #F8FAFC;
+            border: 2px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .category-header {
+            font-size: 19px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .score-pill {
+            font-size: 16px;
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-weight: 800;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+            gap: 10px;
+        }
+
+        /* 터치 친화적 대형 재료 버튼 */
+        .btn-ingredient {
+            font-family: inherit;
+            font-size: 22px;
+            font-weight: 800;
+            padding: 14px 12px;
+            border-radius: 16px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: var(--shadow-button);
+            transition: transform 0.1s, filter 0.15s;
+            position: relative;
+        }
+
+        .btn-ingredient:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-ingredient .sub-label {
+            font-size: 15px;
+            font-weight: 700;
+            opacity: 0.85;
+        }
+
+        /* 카테고리별 버튼 색상 */
+        .btn-danger-card {
+            background: var(--color-danger-light);
+            border-color: var(--color-danger);
+            color: #991B1B;
+        }
+        .btn-word-card {
+            background: var(--color-primary-light);
+            border-color: var(--color-primary);
+            color: #1E40AF;
+        }
+        .btn-num-card {
+            background: var(--color-safe-light);
+            border-color: var(--color-safe);
+            color: #166534;
+        }
+        .btn-spec-card {
+            background: var(--color-gold-light);
+            border-color: var(--color-gold);
+            color: #92400E;
+        }
+
+        /* 하단 지우기 / 처음부터 액션 버튼 */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: auto;
+        }
+
+        .btn-action {
+            font-family: inherit;
+            font-size: 22px;
+            font-weight: 800;
+            padding: 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            border: 3px solid #64748B;
+            background: #F1F5F9;
+            color: #334155;
+            box-shadow: var(--shadow-button);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.1s;
+        }
+
+        .btn-action:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0px rgba(0,0,0,0.15);
+        }
+
+        .btn-reset {
+            background: #FFF1F2;
+            border-color: #F43F5E;
+            color: #BE123C;
+        }
+
+        /* =========================================
+           7. [화면 4] 성공 축하 모달 및 컨페티 캔버스
+           ========================================= */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .certificate-modal {
+            background: #FFFFFF;
+            border: 8px solid #F59E0B;
+            border-radius: 32px;
+            max-width: 680px;
+            width: 100%;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            transform: scale(0.85);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .modal-backdrop.active .certificate-modal {
+            transform: scale(1);
+        }
+
+        .cert-badge-icon {
+            font-size: 72px;
+            line-height: 1;
+            filter: drop-shadow(0 6px 12px rgba(245, 158, 11, 0.4));
+        }
+
+        .cert-title {
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 900;
+            color: #B45309;
+            background: #FEF3C7;
+            padding: 8px 28px;
+            border-radius: 50px;
+            border: 3px solid #F59E0B;
+        }
+
+        .cert-password-box {
+            background: #F0FDF4;
+            border: 3px dashed #16A34A;
+            padding: 14px 24px;
+            border-radius: 16px;
+            width: 100%;
+        }
+
+        .cert-password-label {
+            font-size: 18px;
+            color: #15803D;
+            font-weight: 700;
+        }
+
+        .cert-password-value {
+            font-size: 32px;
+            font-weight: 900;
+            color: #166534;
+            letter-spacing: 3px;
+            margin-top: 4px;
+            word-break: break-all;
+        }
+
+        .pledge-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .pledge-item {
+            background: #EFF6FF;
+            border: 3px solid #93C5FD;
+            padding: 16px 20px;
+            border-radius: 18px;
+            font-size: 22px;
+            font-weight: 800;
+            color: #1E3A8A;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pledge-item.checked {
+            background: #DCFCE7;
+            border-color: #22C55E;
+            color: #14532D;
+        }
+
+        .pledge-checkbox {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: white;
+            border: 3px solid #3B82F6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .pledge-item.checked .pledge-checkbox {
+            background: #16A34A;
+            border-color: #16A34A;
+        }
+
+        .btn-restart-large {
+            font-family: inherit;
+            width: 100%;
+            padding: 20px;
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #16A34A, #22C55E);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #15803D;
+            transition: transform 0.1s;
+        }
+
+        .btn-restart-large:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #15803D;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 축하 색종이 폭죽 Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- 상단 헤더 -->
+    <header>
+        <div class="header-title">
+            <span>🛡️</span>
+            <span>튼튼 자물쇠를 완성하라! (개인정보 지킴이)</span>
+        </div>
+        <div class="header-controls">
+            <button id="btn-sound-toggle" class="btn-header" aria-label="소리 켜기/끄기">
+                <span id="sound-icon">🔊</span>
+                <span id="sound-text">효과음 켜짐</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 워크스페이스 -->
+    <main class="app-container">
+        
+        <!-- 왼쪽 패널: [화면 1] 자물쇠 상태 표시판 & [화면 3] 안전 3원칙 체크리스트 -->
+        <section class="panel" aria-label="자물쇠 상태 및 안전 규칙">
+            
+            <!-- 자물쇠 그래픽 카드 -->
+            <div id="lock-stage-card" class="lock-stage-card stage-danger">
+                <div id="stage-badge" class="stage-badge badge-danger">
+                    <span id="stage-icon">🔓</span>
+                    <span id="stage-text">1단계: 위험해요</span>
+                </div>
+
+                <!-- 애니메이션 SVG 자물쇠 -->
+                <div id="lock-svg-wrapper" class="lock-svg-wrapper anim-weak">
+                    <svg class="lock-svg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <!-- 1단계: 녹슨 은색 그라데이션 -->
+                            <linearGradient id="grad-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#CBD5E1" />
+                                <stop offset="50%" stop-color="#94A3B8" />
+                                <stop offset="100%" stop-color="#64748B" />
+                            </linearGradient>
+                            <!-- 2단계: 단단한 파란색 그라데이션 -->
+                            <linearGradient id="grad-normal" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#60A5FA" />
+                                <stop offset="100%" stop-color="#2563EB" />
+                            </linearGradient>
+                            <!-- 3단계: 반짝이는 황금 자물쇠 그라데이션 -->
+                            <linearGradient id="grad-safe" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FDE047" />
+                                <stop offset="50%" stop-color="#F59E0B" />
+                                <stop offset="100%" stop-color="#D97706" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- 자물쇠 고리 (Shackle) -->
+                        <path id="lock-shackle" class="shackle-open"
+                              d="M 65 95 L 65 55 A 35 35 0 0 1 135 55 L 135 95"
+                              fill="none" stroke="#94A3B8" stroke-width="20" stroke-linecap="round" />
+
+                        <!-- 자물쇠 몸통 (Body) -->
+                        <rect id="lock-body" x="35" y="85" width="130" height="115" rx="26"
+                              fill="url(#grad-danger)" stroke="#475569" stroke-width="6" />
+
+                        <!-- 녹슨 자국 (1단계에서만 표시) -->
+                        <g id="rust-marks" opacity="0.75">
+                            <circle cx="58" cy="110" r="9" fill="#9A3412" />
+                            <circle cx="145" cy="172" r="12" fill="#9A3412" />
+                            <circle cx="135" cy="162" r="6" fill="#7C2D12" />
+                            <path d="M 45 165 Q 60 155 70 175" stroke="#7C2D12" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- 반짝이 효과 (3단계 황금 자물쇠에서만 표시) -->
+                        <g id="sparkle-marks" opacity="0">
+                            <path d="M 20 75 L 26 88 L 39 94 L 26 100 L 20 113 L 14 100 L 1 94 L 14 88 Z" fill="#F59E0B" />
+                            <path d="M 180 55 L 184 65 L 194 69 L 184 73 L 180 83 L 176 73 L 166 69 L 176 65 Z" fill="#F59E0B" />
+                            <circle cx="62" cy="108" r="8" fill="rgba(255,255,255,0.6)" />
+                        </g>
+
+                        <!-- 자물쇠 표정 (눈과 입) -->
+                        <g id="lock-face">
+                            <!-- 왼쪽 눈, 오른쪽 눈 -->
+                            <circle cx="75" cy="130" r="7" fill="#1E293B" />
+                            <circle cx="125" cy="130" r="7" fill="#1E293B" />
+                            <!-- 입 모양 (상태에 따라 변경) -->
+                            <path id="lock-mouth" d="M 85 162 Q 100 148 115 162" stroke="#1E293B" stroke-width="6" fill="none" stroke-linecap="round" />
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 튼튼 게이지 바 -->
+            <div class="gauge-section">
+                <div class="gauge-header">
+                    <span>💪 자물쇠 튼튼 에너지</span>
+                    <span id="gauge-percent-text" style="color: var(--color-danger);">0%</span>
+                </div>
+                <div class="gauge-track">
+                    <div id="gauge-fill" class="gauge-fill"></div>
+                </div>
+            </div>
+
+            <!-- 안내 로봇 캐릭터 말풍선 -->
+            <div class="robot-guide">
+                <div id="robot-avatar" class="robot-avatar">🤖</div>
+                <div id="robot-speech" class="robot-speech">
+                    지금은 자물쇠가 열려 있어요! 아래 버튼을 눌러 튼튼한 비밀번호를 만들어 볼까요?
+                </div>
+            </div>
+
+            <!-- [화면 3] 비밀번호 안전 3원칙 체크리스트 -->
+            <div class="checklist-box">
+                <div class="section-title">🚦 비밀번호 안전 3원칙 신호등</div>
+                
+                <div id="rule-length" class="check-item">
+                    <div class="check-item-left">
+                        <div class="bulb"></div>
+                        <span>1. 8자리 이상 길게 만들기 (+30점)</span>
+                    </div>
+                    <span class="star-reward">⭐</span>
+                </div>
+
+                <div id="rule-mix" class="check-item">
+                    <div class="check-item-left">
+                        <div class="bulb"></div>
+                        <span>2. 영어와 숫자를 섞어 쓰기 (+40점)</span>
+                    </div>
+                    <span class="star-reward">⭐</span>
+                </div>
+
+                <div id="rule-special" class="check-item">
+                    <div class="check-item-left">
+                        <div class="bulb"></div>
+                        <span>3. 마법 특수문자(!, @, #, $) 넣기 (+30점)</span>
+                    </div>
+                    <span class="star-reward">⭐</span>
+                </div>
+
+                <div id="rule-warning" class="warning-rule-banner">
+                    <span>🚨</span>
+                    <span id="warning-banner-text">[주의] 1234, 이름, 생일, 전화번호는 절대 안 돼요!</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 오른쪽 패널: [화면 2] 비밀번호 조합 및 테스트 영역 -->
+        <section class="panel" aria-label="비밀번호 입력 및 재료 카드 선택">
+            
+            <!-- 방법 A: 직접 키보드 입력창 (가 수준 학생용) -->
+            <div class="input-display-box">
+                <div class="input-label-row">
+                    <label for="password-input">⌨️ 내가 만든 비밀번호</label>
+                    <span id="char-counter" class="char-counter">현재 0글자</span>
+                </div>
+                <div class="password-input-wrap">
+                    <input type="text" id="password-input" 
+                           placeholder="직접 입력하거나 아래 카드를 터치하세요!" 
+                           maxlength="20" autocomplete="off" spellcheck="false" />
+                </div>
+                <!-- 입력된 재료를 색깔 블록으로 시각화 -->
+                <div id="visual-blocks-bar" class="visual-blocks-bar">
+                    <span style="color: #94A3B8; font-size: 18px; font-weight: 600;">
+                        여기에 비밀번호 재료 블록이 나타납니다
+                    </span>
+                </div>
+            </div>
+
+            <!-- 방법 B: 원터치 재료 카드 버튼 (나·다 수준 학생용 터치 인터랙션) -->
+            <div class="cards-container">
+                
+                <!-- 1. 위험한 재료 (함정 카드) -->
+                <div class="category-block" style="background: #FFF5F5; border-color: #FECACA;">
+                    <div class="category-header" style="color: #DC2626;">
+                        <span>💣 위험한 재료 (누르면 자물쇠가 약해져요!)</span>
+                        <span class="score-pill" style="background: #FEE2E2; color: #DC2626;">위험 -30점</span>
+                    </div>
+                    <div class="button-grid">
+                        <button type="button" class="btn-ingredient btn-danger-card" data-type="danger" data-val="1234" data-label="쉬운 숫자 1234">
+                            <span>🚨 1234</span>
+                            <span class="sub-label">너무 쉬운 숫자</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-danger-card" data-type="danger" data-val="0315" data-label="내 생일">
+                            <span>🎂 내 생일</span>
+                            <span class="sub-label">친구들이 다 알아요</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-danger-card" data-type="danger" data-val="010" data-label="전화번호">
+                            <span>📱 전화번호</span>
+                            <span class="sub-label">들키기 쉬워요</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. 튼튼 영어 단어 카드 -->
+                <div class="category-block">
+                    <div class="category-header" style="color: #1D4ED8;">
+                        <span>🔤 튼튼 영어 단어 카드</span>
+                        <span class="score-pill" style="background: #DBEAFE; color: #1D4ED8;">영어 재료</span>
+                    </div>
+                    <div class="button-grid">
+                        <button type="button" class="btn-ingredient btn-word-card" data-type="safe" data-val="star">
+                            <span>🌟 star</span>
+                            <span class="sub-label">반짝이는 별</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-word-card" data-type="safe" data-val="happy">
+                            <span>😊 happy</span>
+                            <span class="sub-label">행복한</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-word-card" data-type="safe" data-val="school">
+                            <span>🏫 school</span>
+                            <span class="sub-label">우리 학교</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-word-card" data-type="safe" data-val="hero">
+                            <span>🦸 hero</span>
+                            <span class="sub-label">멋진 영웅</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. 행운의 숫자 카드 -->
+                <div class="category-block">
+                    <div class="category-header" style="color: #15803D;">
+                        <span>🔢 행운의 숫자 카드</span>
+                        <span class="score-pill" style="background: #DCFCE7; color: #15803D;">숫자 재료</span>
+                    </div>
+                    <div class="button-grid">
+                        <button type="button" class="btn-ingredient btn-num-card" data-type="safe" data-val="77">
+                            <span>🍀 77</span>
+                            <span class="sub-label">행운 가득</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-num-card" data-type="safe" data-val="100">
+                            <span>💯 100</span>
+                            <span class="sub-label">백점 만점</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-num-card" data-type="safe" data-val="82">
+                            <span>🚀 82</span>
+                            <span class="sub-label">빨리빨리</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-num-card" data-type="safe" data-val="55">
+                            <span>🖐️ 55</span>
+                            <span class="sub-label">하이파이브</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. 특수문자 마법보석 카드 -->
+                <div class="category-block">
+                    <div class="category-header" style="color: #B45309;">
+                        <span>💎 특수문자 마법보석 카드</span>
+                        <span class="score-pill" style="background: #FEF3C7; color: #B45309;">보석 +30점</span>
+                    </div>
+                    <div class="button-grid">
+                        <button type="button" class="btn-ingredient btn-spec-card" data-type="safe" data-val="!">
+                            <span>❗ 느낌표 ( ! )</span>
+                            <span class="sub-label">마법 보석</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-spec-card" data-type="safe" data-val="@">
+                            <span>🌀 골뱅이 ( @ )</span>
+                            <span class="sub-label">마법 보석</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-spec-card" data-type="safe" data-val="#">
+                            <span>#️⃣ 우물 정 ( # )</span>
+                            <span class="sub-label">마법 보석</span>
+                        </button>
+                        <button type="button" class="btn-ingredient btn-spec-card" data-type="safe" data-val="$">
+                            <span>💲 달러 ( $ )</span>
+                            <span class="sub-label">마법 보석</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 지우기 및 초기화 버튼 -->
+                <div class="action-row">
+                    <button type="button" id="btn-backspace" class="btn-action">
+                        <span>⬅️</span>
+                        <span>한 글자 지우기</span>
+                    </button>
+                    <button type="button" id="btn-clear" class="btn-action btn-reset">
+                        <span>🔄</span>
+                        <span>처음부터 다시</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- [화면 4] 성공 축하 및 실천 서약 모달 -->
+    <div id="success-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cert-title">
+        <div class="certificate-modal">
+            <div class="cert-badge-icon">🏆🔒✨</div>
+            <div id="cert-title" class="cert-title">개인정보 수호대 임명장</div>
+            <p style="font-size: 22px; font-weight: 800; color: #334155;">
+                축하합니다! 해커가 절대 열 수 없는<br>
+                <strong style="color: #D97706;">100% 황금 자물쇠</strong>를 완성했어요!
+            </p>
+
+            <div class="cert-password-box">
+                <div class="cert-password-label">내가 완성한 무적 비밀번호</div>
+                <div id="final-password-display" class="cert-password-value">star77!@</div>
+            </div>
+
+            <div class="pledge-list">
+                <div style="font-size: 20px; font-weight: 800; color: #475569; text-align: center;">
+                    👇 약속 버튼을 터치해서 체크해 보세요!
+                </div>
+                <div class="pledge-item checked" onclick="togglePledge(this)">
+                    <div class="pledge-checkbox">✔</div>
+                    <span>약속 1: 내 비밀번호는 나만 알고 비밀로 하기!</span>
+                </div>
+                <div class="pledge-item checked" onclick="togglePledge(this)">
+                    <div class="pledge-checkbox">✔</div>
+                    <span>약속 2: 비밀번호는 주기적으로 바꾸기!</span>
+                </div>
+            </div>
+
+            <button type="button" id="btn-play-again" class="btn-restart-large">
+                🎉 약속 완료! 새로운 비밀번호 또 만들기
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ==============================================================
+           1. Web Audio API 신시사이저 효과음 모듈 (외부 음원 파일 없음)
+           ============================================================== */
+        class SoundSynth {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            // 첫 사용자 터치 시 AudioContext 초기화 및 잠금 해제
+            initContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            // 1) '뿅!' 경쾌한 버튼 터치음
+            playPop() {
+                if (!this.enabled) return;
+                this.initContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(760, now + 0.11);
+
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.12);
+            }
+
+            // 2) '삐-익!' 경고 버저음 (위험 카드 또는 금지 패턴)
+            playBuzzer() {
+                if (!this.enabled) return;
+                this.initContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.setValueAtTime(135, now + 0.16);
+
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.36);
+            }
+
+            // 3) '철컥! 딴따라~' 황금 자물쇠 완성 축하 팡파르
+            playSuccessFanfare() {
+                if (!this.enabled) return;
+                this.initContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+
+                // 먼저 '철컥!' 금속 잠금 효과음
+                const clickOsc = this.ctx.createOscillator();
+                const clickGain = this.ctx.createGain();
+                clickOsc.type = 'triangle';
+                clickOsc.frequency.setValueAtTime(180, now);
+                clickOsc.frequency.exponentialRampToValueAtTime(60, now + 0.09);
+                clickGain.gain.setValueAtTime(0.35, now);
+                clickGain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+                clickOsc.connect(clickGain);
+                clickGain.connect(this.ctx.destination);
+                clickOsc.start(now);
+                clickOsc.stop(now + 0.09);
+
+                // 이어서 '딴따라~' 메이저 아르페지오 팡파르 (도-미-솔-높은도)
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const startTime = now + 0.12 + idx * 0.11;
+                    const duration = idx === notes.length - 1 ? 0.55 : 0.15;
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.28, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(startTime);
+                    osc.stop(startTime + duration);
+                });
+            }
+        }
+
+        const sound = new SoundSynth();
+
+        /* ==============================================================
+           2. 상태 관리 및 DOM 요소 참조
+           ============================================================== */
+        const passwordInput = document.getElementById('password-input');
+        const charCounter = document.getElementById('char-counter');
+        const visualBlocksBar = document.getElementById('visual-blocks-bar');
+
+        const lockStageCard = document.getElementById('lock-stage-card');
+        const stageBadge = document.getElementById('stage-badge');
+        const stageIcon = document.getElementById('stage-icon');
+        const stageText = document.getElementById('stage-text');
+
+        const lockSvgWrapper = document.getElementById('lock-svg-wrapper');
+        const lockShackle = document.getElementById('lock-shackle');
+        const lockBody = document.getElementById('lock-body');
+        const rustMarks = document.getElementById('rust-marks');
+        const sparkleMarks = document.getElementById('sparkle-marks');
+        const lockMouth = document.getElementById('lock-mouth');
+
+        const gaugeFill = document.getElementById('gauge-fill');
+        const gaugePercentText = document.getElementById('gauge-percent-text');
+        const robotAvatar = document.getElementById('robot-avatar');
+        const robotSpeech = document.getElementById('robot-speech');
+
+        const ruleLength = document.getElementById('rule-length');
+        const ruleMix = document.getElementById('rule-mix');
+        const ruleSpecial = document.getElementById('rule-special');
+        const ruleWarning = document.getElementById('rule-warning');
+        const warningBannerText = document.getElementById('warning-banner-text');
+
+        const successModal = document.getElementById('success-modal');
+        const finalPasswordDisplay = document.getElementById('final-password-display');
+
+        let hasCelebrated = false;
+
+        /* ==============================================================
+           3. 비밀번호 강도 분석 및 UI 업데이트 로직
+           ============================================================== */
+        function evaluatePassword(pw, triggeredByDangerCard = false, dangerLabel = '') {
+            const length = pw.length;
+            const hasLetter = /[a-zA-Zㄱ-ㅎㅏ-ㅣ가-힣]/.test(pw);
+            const hasNumber = /[0-9]/.test(pw);
+            const hasSpecial = /[!@#$%^&*(),.?":{}|<>~`_\-+=/\\[\]]/.test(pw);
+
+            // 1. 안전 3원칙 달성 여부 확인
+            const isLengthOk = length >= 8;
+            const isMixOk = hasLetter && hasNumber;
+            const isSpecialOk = hasSpecial;
+
+            // 금지된 쉬운 패턴 검사 (1234, 0000, 1111, 010, 0315, birthday, name 등)
+            const weakPatternRegex = /(1234|0000|1111|010|0315|생일|이름|바보)/i;
+            const hasWeakPattern = weakPatternRegex.test(pw) || triggeredByDangerCard;
+
+            // 2. 점수 계산 (튼튼 게이지 0 ~ 100%)
+            let score = 0;
+
+            if (isLengthOk) {
+                score += 30;
+            } else if (length >= 4) {
+                score += 15; // 4~7자리는 부분 점수 부여하여 격려
+            }
+
+            if (isMixOk) {
+                score += 40;
+            } else if (hasLetter || hasNumber) {
+                score += 20; // 영어나 숫자 중 하나라도 넣으면 부분 점수
+            }
+
+            if (isSpecialOk) {
+                score += 30;
+            }
+
+            // 금지 패턴 포함 시 페널티 (-30점 및 100% 달성 불가)
+            if (hasWeakPattern && length > 0) {
+                score = Math.max(0, score - 30);
+                if (score >= 100) score = 70;
+            }
+
+            if (length === 0) score = 0;
+
+            // 3. 체크리스트 불 켜기 업데이트
+            ruleLength.classList.toggle('passed', isLengthOk);
+            ruleMix.classList.toggle('passed', isMixOk);
+            ruleSpecial.classList.toggle('passed', isSpecialOk);
+
+            if (hasWeakPattern && length > 0) {
+                ruleWarning.classList.add('violated');
+                warningBannerText.textContent = dangerLabel 
+                    ? `🚨 삐익! [${dangerLabel}] 같은 쉬운 정보는 해커가 금방 풀어요!` 
+                    : `🚨 삐익! '1234'나 '생일', '전화번호'가 들어있어서 위험해요!`;
+            } else {
+                ruleWarning.classList.remove('violated');
+                warningBannerText.textContent = `[주의] 1234, 이름, 생일, 전화번호는 절대 안 돼요!`;
+            }
+
+            // 4. 글자 수 카운터 및 시각 블록 업데이트
+            charCounter.textContent = `현재 ${length}글자`;
+            charCounter.classList.toggle('good', isLengthOk);
+            renderVisualChips(pw);
+
+            // 5. 게이지 바 및 자물쇠 단계 업데이트
+            updateLockAndGauge(score, {
+                length,
+                isLengthOk,
+                isMixOk,
+                isSpecialOk,
+                hasLetter,
+                hasNumber,
+                hasWeakPattern
+            });
+        }
+
+        function renderVisualChips(pw) {
+            visualBlocksBar.innerHTML = '';
+            if (!pw) {
+                visualBlocksBar.innerHTML = `<span style="color: #94A3B8; font-size: 18px; font-weight: 600;">여기에 비밀번호 재료 블록이 나타납니다</span>`;
+                return;
+            }
+
+            Array.from(pw).forEach(ch => {
+                const span = document.createElement('span');
+                span.className = 'char-chip';
+                if (/[0-9]/.test(ch)) {
+                    span.classList.add('chip-number');
+                } else if (/[!@#$%^&*(),.?":{}|<>~`_\-+=/\\[\]]/.test(ch)) {
+                    span.classList.add('chip-special');
+                } else {
+                    span.classList.add('chip-letter');
+                }
+                span.textContent = ch;
+                visualBlocksBar.appendChild(span);
+            });
+        }
+
+        function updateLockAndGauge(score, status) {
+            gaugeFill.style.width = `${score}%`;
+            gaugePercentText.textContent = `${score}%`;
+
+            // 단계별 분기 (1단계: 0~39%, 2단계: 40~99%, 3단계: 100%)
+            if (score < 40) {
+                // 1단계: 위험 (녹슨 은색 자물쇠)
+                lockStageCard.className = 'lock-stage-card stage-danger';
+                stageBadge.className = 'stage-badge badge-danger';
+                stageIcon.textContent = '🔓';
+                stageText.textContent = '1단계: 위험해요';
+
+                gaugeFill.style.backgroundColor = 'var(--color-danger)';
+                gaugePercentText.style.color = 'var(--color-danger)';
+
+                lockSvgWrapper.className = 'lock-svg-wrapper anim-weak';
+                lockShackle.setAttribute('class', 'shackle-open');
+                lockShackle.setAttribute('stroke', '#94A3B8');
+                lockBody.setAttribute('fill', 'url(#grad-danger)');
+                lockBody.setAttribute('stroke', '#475569');
+                rustMarks.setAttribute('opacity', '0.75');
+                sparkleMarks.setAttribute('opacity', '0');
+                // 걱정하는 입 모양
+                lockMouth.setAttribute('d', 'M 85 164 Q 100 148 115 164');
+
+            } else if (score < 100) {
+                // 2단계: 보통 (단단해지는 파란 자물쇠)
+                lockStageCard.className = 'lock-stage-card stage-normal';
+                stageBadge.className = 'stage-badge badge-normal';
+                stageIcon.textContent = '🔐';
+                stageText.textContent = '2단계: 조금 더 힘내요!';
+
+                gaugeFill.style.backgroundColor = 'var(--color-primary)';
+                gaugePercentText.style.color = 'var(--color-primary)';
+
+                lockSvgWrapper.className = 'lock-svg-wrapper';
+                lockShackle.setAttribute('class', 'shackle-half');
+                lockShackle.setAttribute('stroke', '#64748B');
+                lockBody.setAttribute('fill', 'url(#grad-normal)');
+                lockBody.setAttribute('stroke', '#1E40AF');
+                rustMarks.setAttribute('opacity', '0');
+                sparkleMarks.setAttribute('opacity', '0');
+                // 일자 또는 살짝 미소 짓는 입 모양
+                lockMouth.setAttribute('d', 'M 85 156 Q 100 162 115 156');
+
+            } else {
+                // 3단계: 안전 100% (반짝이는 황금 자물쇠 철컥 잠김!)
+                lockStageCard.className = 'lock-stage-card stage-safe';
+                stageBadge.className = 'stage-badge badge-safe';
+                stageIcon.textContent = '🔒';
+                stageText.textContent = '3단계: 완벽해요! 황금 자물쇠!';
+
+                gaugeFill.style.backgroundColor = 'var(--color-safe)';
+                gaugePercentText.style.color = 'var(--color-safe)';
+
+                lockSvgWrapper.className = 'lock-svg-wrapper anim-slam';
+                lockShackle.setAttribute('class', 'shackle-locked');
+                lockShackle.setAttribute('stroke', '#D97706');
+                lockBody.setAttribute('fill', 'url(#grad-safe)');
+                lockBody.setAttribute('stroke', '#B45309');
+                rustMarks.setAttribute('opacity', '0');
+                sparkleMarks.setAttribute('opacity', '1');
+                // 활짝 웃는 입 모양
+                lockMouth.setAttribute('d', 'M 80 150 Q 100 174 120 150');
+            }
+
+            // 로봇 캐릭터 가이드 말풍선 업데이트
+            updateRobotGuide(score, status);
+
+            // 100% 달성 시 축하 이벤트 실행
+            if (score === 100 && !hasCelebrated) {
+                hasCelebrated = true;
+                sound.playSuccessFanfare();
+                startConfetti();
+                setTimeout(() => {
+                    finalPasswordDisplay.textContent = passwordInput.value;
+                    successModal.classList.add('active');
+                }, 650);
+            } else if (score < 100) {
+                hasCelebrated = false;
+            }
+        }
+
+        function updateRobotGuide(score, status) {
+            if (status.length === 0) {
+                robotAvatar.textContent = '🤖';
+                robotSpeech.innerHTML = '지금은 <span style="color:#DC2626;">1초 만에 열려요! 위험해요!</span> 아래 카드를 눌러 자물쇠를 잠가 주세요!';
+                return;
+            }
+
+            if (status.hasWeakPattern) {
+                robotAvatar.textContent = '😱';
+                robotSpeech.innerHTML = '<span style="color:#DC2626;">삐-익! 1234나 생일, 전화번호는 위험해요!</span> [지우기] 버튼을 눌러 없애 주세요!';
+                return;
+            }
+
+            if (score === 100) {
+                robotAvatar.textContent = '🥳';
+                robotSpeech.innerHTML = '<span style="color:#16A34A;">철컥! 완벽해요!</span> 황금 자물쇠가 완성되어서 이제 아무도 못 열어요!';
+                return;
+            }
+
+            // 부족한 조건을 친절하게 하나씩 안내
+            robotAvatar.textContent = '💡';
+            const hints = [];
+            if (!status.hasLetter) hints.push('<strong style="color:#2563EB;">[영어 단어]</strong>');
+            if (!status.hasNumber) hints.push('<strong style="color:#16A34A;">[행운의 숫자]</strong>');
+            if (!status.isSpecialOk) hints.push('<strong style="color:#D97706;">[마법 특수문자]</strong>');
+            if (!status.isLengthOk) hints.push(`<strong>[8자리 이상(${8 - status.length}글자 더!)]</strong>`);
+
+            robotSpeech.innerHTML = `좋아요! 여기에 ${hints.join(', ')} 카드를 더 넣어볼까요?`;
+        }
+
+        /* ==============================================================
+           4. 사용자 인터랙션 이벤트 연결 (터치 & 키보드)
+           ============================================================== */
+        // 직접 키보드 타이핑 이벤트
+        passwordInput.addEventListener('input', () => {
+            sound.playPop();
+            evaluatePassword(passwordInput.value);
+        });
+
+        // 원터치 재료 카드 버튼 클릭 이벤트
+        const ingredientButtons = document.querySelectorAll('.btn-ingredient');
+        ingredientButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const type = btn.getAttribute('data-type');
+                const val = btn.getAttribute('data-val');
+                const label = btn.getAttribute('data-label') || '';
+
+                if (type === 'danger') {
+                    // 위험한 재료 터치 시 경고음 및 흔들림 피드백
+                    sound.playBuzzer();
+                    lockStageCard.classList.remove('anim-penalty');
+                    void lockStageCard.offsetWidth; // reflow
+                    lockStageCard.classList.add('anim-penalty');
+
+                    if (passwordInput.value.length + val.length <= 20) {
+                        passwordInput.value += val;
+                    }
+                    evaluatePassword(passwordInput.value, true, label);
+                } else {
+                    // 안전한 재료 터치 시 경쾌한 뿅! 소리
+                    sound.playPop();
+                    if (passwordInput.value.length + val.length <= 20) {
+                        passwordInput.value += val;
+                    }
+                    evaluatePassword(passwordInput.value);
+                }
+            });
+        });
+
+        // 한 글자 지우기 버튼
+        document.getElementById('btn-backspace').addEventListener('click', () => {
+            sound.playPop();
+            passwordInput.value = passwordInput.value.slice(0, -1);
+            evaluatePassword(passwordInput.value);
+        });
+
+        // 처음부터 다시하기 버튼
+        function resetGame() {
+            sound.playPop();
+            passwordInput.value = '';
+            hasCelebrated = false;
+            stopConfetti();
+            successModal.classList.remove('active');
+            evaluatePassword('');
+        }
+
+        document.getElementById('btn-clear').addEventListener('click', resetGame);
+        document.getElementById('btn-play-again').addEventListener('click', resetGame);
+
+        // 서약 체크박스 토글
+        window.togglePledge = function(el) {
+            sound.playPop();
+            el.classList.toggle('checked');
+        };
+
+        // 상단 효과음 켜기/끄기 버튼
+        const btnSoundToggle = document.getElementById('btn-sound-toggle');
+        const soundIcon = document.getElementById('sound-icon');
+        const soundText = document.getElementById('sound-text');
+
+        btnSoundToggle.addEventListener('click', () => {
+            sound.enabled = !sound.enabled;
+            if (sound.enabled) {
+                soundIcon.textContent = '🔊';
+                soundText.textContent = '효과음 켜짐';
+                sound.playPop();
+            } else {
+                soundIcon.textContent = '🔇';
+                soundText.textContent = '효과음 꺼짐';
+            }
+        });
+
+        /* ==============================================================
+           5. 순수 Vanilla JS Canvas 컨페티(색종이 폭죽) 구현
+           ============================================================== */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function startConfetti() {
+            stopConfetti();
+            const colors = ['#EF4444', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
+            confettiParticles = [];
+
+            for (let i = 0; i < 130; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 12 + 8,
+                    h: Math.random() * 16 + 8,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 4 + 2.5,
+                    speedX: Math.random() * 4 - 2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 8 - 4
+                });
+            }
+
+            function renderLoop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.y > canvas.height) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                confettiAnimId = requestAnimationFrame(renderLoop);
+            }
+
+            renderLoop();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // 초기 화면 렌더링
+        window.onload = () => {
+            evaluatePassword('');
+        };
+    </script>
+
+<!-- 잔물결 교실: 화면 크기 조절 + 첫 화면 버튼 -->
+<style>
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  #rp-tools { position: fixed; left: 12px; bottom: 12px; z-index: 9999; display: flex; gap: 6px; align-items: center;
+    background: rgba(255,255,255,.95); border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); font: 600 15px "Gowun Dodum", "Malgun Gothic", sans-serif; color: #1f3354; }
+  #rp-tools a, #rp-tools button { font: inherit; color: inherit; text-decoration: none; border: 0; background: #e4eef6;
+    border-radius: 999px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  #rp-tools button:hover, #rp-tools a:hover { background: #c9dcf5; }
+  #rp-pct { min-width: 52px; text-align: center; }
+  @media print { #rp-tools { display: none !important; } }
+</style>
+<div id="rp-tools" role="toolbar" aria-label="화면 도구">
+  <a href="../../../../../" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>
+  <button type="button" id="rp-minus" aria-label="화면 작게">−</button>
+  <span id="rp-pct">100%</span>
+  <button type="button" id="rp-plus" aria-label="화면 크게">+</button>
+  <button type="button" id="rp-reset" aria-label="원래 크기">↺</button>
+</div>
+<script>
+(function () {
+  var KEY = "rp-zoom:" + location.pathname, z = 1;
+  try { z = parseFloat(localStorage.getItem(KEY)) || 1; } catch (e) {}
+  var tools = document.getElementById("rp-tools"), pct = document.getElementById("rp-pct");
+  function apply() {
+    var main = document.body;
+    main.style.zoom = z; tools.style.zoom = 1 / z;
+    pct.textContent = Math.round(z * 100) + "%";
+    try { localStorage.setItem(KEY, z); } catch (e) {}
+  }
+  function step(d) { z = Math.min(2, Math.max(0.5, Math.round((z + d) * 10) / 10)); apply(); }
+  document.getElementById("rp-minus").onclick = function () { step(-0.1); };
+  document.getElementById("rp-plus").onclick = function () { step(0.1); };
+  document.getElementById("rp-reset").onclick = function () { z = 1; apply(); };
+  apply();
+})();
+</script>
+</body>
+</html>

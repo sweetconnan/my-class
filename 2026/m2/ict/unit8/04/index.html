@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>안전 누리집 회원가입 대모험</title>
+    <style>
+        /* =========================================
+           1. 기본 설정 및 특수교육 친화적 타이포그래피
+           ========================================= */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+            --card-bg: #ffffff;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --required-bg: #fee2e2;
+            --required-text: #dc2626;
+            --required-border: #f87171;
+            --optional-bg: #f1f5f9;
+            --optional-text: #475569;
+            --optional-border: #cbd5e1;
+            --success-color: #16a34a;
+            --success-bg: #dcfce7;
+            --warning-color: #d97706;
+            --warning-bg: #fef3c7;
+            --text-main: #1e293b;
+            --text-sub: #475569;
+            --border-radius-lg: 24px;
+            --border-radius-md: 16px;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px 16px 40px;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* =========================================
+           2. 레이아웃 컨테이너 및 상단 헤더
+           ========================================= */
+        .app-container {
+            width: 100%;
+            max-width: 760px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-soft);
+            padding: 24px;
+            border: 3px solid #bfdbfe;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px dashed #e2e8f0;
+        }
+
+        .header h1 {
+            font-size: clamp(24px, 4vw, 32px);
+            color: #1e3a8a;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
+
+        /* 단계 표시기 (Stepper) */
+        .stepper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .step-badge {
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 16px;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: #94a3b8;
+            transition: all 0.3s ease;
+        }
+
+        .step-badge.active {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transform: scale(1.05);
+        }
+
+        .step-badge.done {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        /* =========================================
+           3. 안내 로봇 캐릭터 & 말풍선 (피드백 영역)
+           ========================================= */
+        .robot-guide {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #eff6ff;
+            border: 3px solid #93c5fd;
+            border-radius: var(--border-radius-md);
+            padding: 16px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .robot-guide.warning {
+            background: var(--warning-bg);
+            border-color: #f59e0b;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .robot-guide.success {
+            background: var(--success-bg);
+            border-color: #22c55e;
+        }
+
+        .robot-avatar {
+            flex-shrink: 0;
+            width: 76px;
+            height: 76px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #3b82f6;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            position: relative;
+        }
+
+        .robot-speech {
+            font-size: clamp(18px, 2.5vw, 21px);
+            font-weight: 700;
+            color: #1e293b;
+            word-break: keep-all;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        /* =========================================
+           4. 단계별 화면 전환 및 공통 터치 컨트롤
+           ========================================= */
+        .step-section {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .step-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 대형 터치 버튼 기본 스타일 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 62px;
+            padding: 14px 24px;
+            font-size: 20px;
+            font-weight: 800;
+            border-radius: var(--border-radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            gap: 8px;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: #ffffff;
+            width: 100%;
+            box-shadow: 0 6px 0 #1e40af;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            box-shadow: 0 6px 0 #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #334155;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 4px 0 #cbd5e1;
+        }
+
+        .btn-group-bottom {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        /* =========================================
+           5. [1단계] 개인정보 이용 동의서 스타일
+           ========================================= */
+        .agree-all-box {
+            background: #f8fafc;
+            border: 3px solid #94a3b8;
+            border-radius: var(--border-radius-md);
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            min-height: 68px;
+            transition: all 0.2s;
+        }
+
+        .agree-all-box.checked {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .agree-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .agree-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px;
+            min-height: 68px;
+            border-radius: var(--border-radius-md);
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s;
+            gap: 12px;
+        }
+
+        .agree-item:hover {
+            border-color: #93c5fd;
+        }
+
+        .agree-item.is-required.checked {
+            background: #fff1f2;
+            border-color: var(--required-border);
+        }
+
+        .agree-item.is-optional.checked {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .agree-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+        }
+
+        /* 대형 커스텀 체크박스 */
+        .custom-checkbox {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 10px;
+            border: 3px solid #94a3b8;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            color: transparent;
+            transition: all 0.2s;
+        }
+
+        .checked .custom-checkbox {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .is-required.checked .custom-checkbox {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .badge-req {
+            background: var(--required-bg);
+            color: var(--required-text);
+            border: 2px solid var(--required-border);
+        }
+
+        .badge-opt {
+            background: var(--optional-bg);
+            color: var(--optional-text);
+            border: 2px solid var(--optional-border);
+        }
+
+        .agree-label {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-main);
+            word-break: keep-all;
+        }
+
+        /* =========================================
+           6. [2단계] 아이디 및 안전 비밀번호 만들기
+           ========================================= */
+        .form-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--border-radius-md);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-bottom: 12px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .large-input {
+            width: 100%;
+            min-height: 60px;
+            padding: 12px 18px;
+            font-size: 22px;
+            font-weight: 700;
+            border: 3px solid #93c5fd;
+            border-radius: 14px;
+            background: #ffffff;
+            color: #0f172a;
+            outline: none;
+        }
+
+        .large-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        }
+
+        .btn-clear {
+            min-height: 60px;
+            padding: 0 18px;
+            font-size: 18px;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* 원터치 추천 칩 및 블록 버튼 */
+        .chip-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chip-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #475569;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        .touch-chip {
+            min-height: 54px;
+            padding: 10px 18px;
+            font-size: 19px;
+            font-weight: 800;
+            border-radius: 14px;
+            border: 2px solid #3b82f6;
+            background: #ffffff;
+            color: #1d4ed8;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #93c5fd;
+            transition: all 0.15s;
+        }
+
+        .touch-chip:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #93c5fd;
+        }
+
+        .touch-chip.word { border-color: #3b82f6; color: #1d4ed8; }
+        .touch-chip.num { border-color: #8b5cf6; color: #6d28d9; box-shadow: 0 3px 0 #c4b5fd; }
+        .touch-chip.spec { border-color: #ec4899; color: #be185d; box-shadow: 0 3px 0 #f9a8d4; }
+
+        /* 안전 불빛 인디케이터 3종 */
+        .safety-lights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin: 16px 0 20px;
+        }
+
+        .light-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #64748b;
+            transition: all 0.3s ease;
+        }
+
+        .light-bulb {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .light-box.passed {
+            background: #f0fdf4;
+            border-color: #22c55e;
+            color: #15803d;
+        }
+
+        .light-box.passed .light-bulb {
+            background: #22c55e;
+            color: #ffffff;
+            box-shadow: 0 0 12px #4ade80;
+        }
+
+        /* =========================================
+           7. [3단계] 황금 회원증 모달 및 컨페티 캔버스
+           ========================================= */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .gold-card {
+            background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%);
+            border: 6px solid #f59e0b;
+            border-radius: 28px;
+            max-width: 560px;
+            width: 100%;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 0 20px rgba(255, 255, 255, 0.8);
+            position: relative;
+        }
+
+        .gold-card-header {
+            background: #b45309;
+            color: #ffffff;
+            display: inline-block;
+            padding: 8px 22px;
+            border-radius: 999px;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .gold-card h2 {
+            font-size: clamp(24px, 4vw, 30px);
+            color: #78350f;
+            font-weight: 900;
+            margin-bottom: 18px;
+        }
+
+        .id-card-body {
+            background: #ffffff;
+            border: 3px solid #fbbf24;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .student-nickname {
+            font-size: 26px;
+            font-weight: 900;
+            color: #1e3a8a;
+            background: #eff6ff;
+            padding: 8px 24px;
+            border-radius: 12px;
+            border: 2px dashed #3b82f6;
+        }
+
+        .praise-badge {
+            background: #dcfce7;
+            border: 2px solid #22c55e;
+            color: #15803d;
+            font-size: 19px;
+            font-weight: 800;
+            padding: 14px 18px;
+            border-radius: 16px;
+            line-height: 1.5;
+            word-break: keep-all;
+        }
+
+        /* 반응형 미세 조정 */
+        @media (max-width: 600px) {
+            .app-container { padding: 18px 14px; }
+            .robot-guide { flex-direction: column; text-align: center; }
+            .btn-group-bottom { flex-direction: column; }
+            .agree-label { font-size: 17px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 축하 색종이 꽃가루 캔버스 -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <main class="app-container">
+        <!-- 상단 타이틀 및 진행 단계 -->
+        <header class="header">
+            <h1>🛡️ 안전 누리집 회원가입 대모험</h1>
+            <div class="stepper" aria-label="진행 단계">
+                <span class="step-badge active" id="badge-step1">1단계: 약관 동의</span>
+                <span class="step-badge" id="badge-step2">2단계: 아이디·비밀번호</span>
+                <span class="step-badge" id="badge-step3">3단계: 회원증 발급</span>
+            </div>
+        </header>
+
+        <!-- 안내 로봇 피드백 영역 -->
+        <section class="robot-guide" id="robot-box" aria-live="polite">
+            <div class="robot-avatar" id="robot-avatar">
+                <!-- 로봇 SVG 아이콘 (기본 표정) -->
+                <svg id="robot-svg" width="52" height="52" viewBox="0 0 64 64" fill="none">
+                    <rect x="14" y="18" width="36" height="32" rx="10" fill="#3B82F6"/>
+                    <rect x="20" y="25" width="24" height="14" rx="5" fill="#EFF6FF"/>
+                    <circle cx="26" cy="32" r="3.5" fill="#1E3A8A"/>
+                    <circle cx="38" cy="32" r="3.5" fill="#1E3A8A"/>
+                    <path id="robot-mouth" d="M27 43 Q32 47 37 43" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <line x1="32" y1="10" x2="32" y2="18" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="32" cy="8" r="4" fill="#F59E0B"/>
+                    <!-- 땀방울 (경고 시 표시) -->
+                    <path id="robot-sweat" d="M54 20 C54 20 58 26 58 29 C58 31.2 56.2 33 54 33 C51.8 33 50 31.2 50 29 C50 26 54 20 54 20 Z" fill="#38BDF8" style="display:none;"/>
+                </svg>
+            </div>
+            <div class="robot-speech" id="robot-message">
+                꼭 필요한 <span style="color:#dc2626;">[필수]</span>만 체크하고, <span style="color:#475569;">[선택]</span>은 해제해서 소중한 개인정보를 지켜요!
+            </div>
+        </section>
+
+        <!-- =========================================
+             [1단계] 개인정보 이용 동의서
+             ========================================= -->
+        <section class="step-section active" id="step1">
+            <!-- 모두 동의하기 버튼 -->
+            <div class="agree-all-box" id="agree-all-btn" role="checkbox" aria-checked="false" tabindex="0">
+                <div class="agree-left">
+                    <div class="custom-checkbox">✓</div>
+                    <span class="agree-label" style="font-size: 21px;">모두 동의하기 (전체 선택)</span>
+                </div>
+            </div>
+
+            <!-- 개별 약관 목록 -->
+            <div class="agree-list">
+                <!-- 필수 1 -->
+                <div class="agree-item is-required" data-id="req1" data-type="required" role="checkbox" aria-checked="false" tabindex="0">
+                    <div class="agree-left">
+                        <div class="custom-checkbox">✓</div>
+                        <span class="badge badge-req">필수</span>
+                        <span class="agree-label">누리집 이용약관 동의</span>
+                    </div>
+                </div>
+
+                <!-- 필수 2 -->
+                <div class="agree-item is-required" data-id="req2" data-type="required" role="checkbox" aria-checked="false" tabindex="0">
+                    <div class="agree-left">
+                        <div class="custom-checkbox">✓</div>
+                        <span class="badge badge-req">필수</span>
+                        <span class="agree-label">개인정보 수집 및 이용 동의</span>
+                    </div>
+                </div>
+
+                <!-- 선택 1 -->
+                <div class="agree-item is-optional" data-id="opt1" data-type="optional" role="checkbox" aria-checked="false" tabindex="0">
+                    <div class="agree-left">
+                        <div class="custom-checkbox">✓</div>
+                        <span class="badge badge-opt">선택</span>
+                        <span class="agree-label">이벤트 및 광고 마케팅 문자 수신 동의</span>
+                    </div>
+                </div>
+
+                <!-- 선택 2 -->
+                <div class="agree-item is-optional" data-id="opt2" data-type="optional" role="checkbox" aria-checked="false" tabindex="0">
+                    <div class="agree-left">
+                        <div class="custom-checkbox">✓</div>
+                        <span class="badge badge-opt">선택</span>
+                        <span class="agree-label">내 위치 정보 제공 동의</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group-bottom">
+                <button type="button" class="btn btn-primary" id="btn-to-step2" disabled>
+                    다음 단계로 가기 ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================
+             [2단계] 가상 아이디와 안전 비밀번호 만들기
+             ========================================= -->
+        <section class="step-section" id="step2">
+            <!-- 아이디 입력 카드 -->
+            <div class="form-card">
+                <label class="form-label" for="input-userid">1. 나만의 멋진 가상 아이디 만들기</label>
+                <div class="input-wrapper">
+                    <input type="text" id="input-userid" class="large-input" placeholder="아이디를 입력하거나 아래 버튼을 누르세요" maxlength="16" autocomplete="off">
+                    <button type="button" class="btn-clear" id="btn-clear-id">지우기</button>
+                </div>
+                <div class="chip-container">
+                    <div class="chip-title">👆 터치 한 번으로 추천 가상 아이디 넣기:</div>
+                    <button type="button" class="touch-chip" data-id-chip="star2026">star2026</button>
+                    <button type="button" class="touch-chip" data-id-chip="happy_ai">happy_ai</button>
+                    <button type="button" class="touch-chip" data-id-chip="hero_robot">hero_robot</button>
+                </div>
+            </div>
+
+            <!-- 안전 비밀번호 입력 카드 -->
+            <div class="form-card">
+                <label class="form-label" for="input-password">2. 튼튼한 안전 비밀번호 만들기</label>
+                <div class="input-wrapper">
+                    <input type="text" id="input-password" class="large-input" placeholder="영문 + 숫자 + 특수문자 조합" maxlength="20" autocomplete="off">
+                    <button type="button" class="btn-clear" id="btn-clear-pw">지우기</button>
+                </div>
+
+                <!-- 3가지 안전 불빛 인디케이터 -->
+                <div class="safety-lights">
+                    <div class="light-box" id="light-length">
+                        <div class="light-bulb">💡</div>
+                        <span>8자리 이상인가요?</span>
+                    </div>
+                    <div class="light-box" id="light-alnum">
+                        <div class="light-bulb">💡</div>
+                        <span>영문과 숫자가 섞였나요?</span>
+                    </div>
+                    <div class="light-box" id="light-special">
+                        <div class="light-bulb">💡</div>
+                        <span>특수문자(!,@,#,$) 포함?</span>
+                    </div>
+                </div>
+
+                <!-- 원터치 비밀번호 조립 블록 버튼 -->
+                <div class="chip-container">
+                    <div class="chip-title">🧩 블록 버튼을 차례대로 눌러 비밀번호를 조립해 보세요:</div>
+                    <button type="button" class="touch-chip word" data-pw-block="love">영단어: love</button>
+                    <button type="button" class="touch-chip word" data-pw-block="safe">영단어: safe</button>
+                    <button type="button" class="touch-chip num" data-pw-block="77">숫자: 77</button>
+                    <button type="button" class="touch-chip num" data-pw-block="99">숫자: 99</button>
+                    <button type="button" class="touch-chip spec" data-pw-block="!">특수문자: !</button>
+                    <button type="button" class="touch-chip spec" data-pw-block="#">특수문자: #</button>
+                </div>
+            </div>
+
+            <div class="btn-group-bottom">
+                <button type="button" class="btn btn-secondary" id="btn-back-step1" style="flex: 1;">
+                    ⬅️ 이전
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-complete" style="flex: 2;" disabled>
+                    🎉 가입 완료하기
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================
+         [3단계] 슬기로운 누리집 회원증 모달 팝업
+         ========================================= -->
+    <div class="modal-overlay" id="certificate-modal" role="dialog" aria-modal="true" aria-labelledby="cert-title">
+        <div class="gold-card">
+            <div class="gold-card-header">🏅 개인정보 수호대 공식 인증</div>
+            <h2 id="cert-title">슬기로운 누리집 회원증</h2>
+            
+            <div class="id-card-body">
+                <!-- 수호대 배지 아이콘 -->
+                <svg width="72" height="72" viewBox="0 0 64 64" fill="none">
+                    <path d="M32 6L10 15V31C10 45.5 19.4 58.9 32 62C44.6 58.9 54 45.5 54 31V15L32 6Z" fill="#3B82F6" stroke="#1D4ED8" stroke-width="3"/>
+                    <path d="M23 32L29 38L42 25" stroke="#FDE047" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+
+                <div style="font-size: 18px; font-weight: 700; color: #475569;">안전 누리집 아이디</div>
+                <div class="student-nickname" id="cert-nickname">hero_robot</div>
+
+                <div class="praise-badge" id="cert-praise">
+                    🌟 참 잘했어요! 🌟<br>
+                    [필수] 항목만 쏙쏙 고르고, 특수문자로 안전하게 지킨 멋진 학생!
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btn-restart">
+                🔄 처음부터 다시 실습하기
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. Web Audio API 자체 효과음 합성기 (외부 음원 불필요)
+           ========================================================= */
+        const SoundFX = (() => {
+            let audioCtx = null;
+
+            function initContext() {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            // 경쾌한 버튼 클릭음 ('뿅!')
+            function playPop() {
+                try {
+                    initContext();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.09);
+
+                    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.09);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                } catch (e) {}
+            }
+
+            // 부드러운 주의/경고 알림음 ('띠링~')
+            function playWarning() {
+                try {
+                    initContext();
+                    const now = audioCtx.currentTime;
+                    [440, 349.23].forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+                        gain.gain.setValueAtTime(0.25, now + idx * 0.14);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.14 + 0.18);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.14);
+                        osc.stop(now + idx * 0.14 + 0.2);
+                    });
+                } catch (e) {}
+            }
+
+            // 화려한 가입 성공 팡파르 ('따다다~단!')
+            function playFanfare() {
+                try {
+                    initContext();
+                    const now = audioCtx.currentTime;
+                    const notes = [
+                        { freq: 523.25, time: 0.0, dur: 0.15 },   // 도
+                        { freq: 659.25, time: 0.14, dur: 0.15 },  // 미
+                        { freq: 783.99, time: 0.28, dur: 0.15 },  // 솔
+                        { freq: 1046.50, time: 0.44, dur: 0.55 }  // 높은 도
+                    ];
+
+                    notes.forEach(n => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(n.freq, now + n.time);
+
+                        gain.gain.setValueAtTime(0.3, now + n.time);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + n.time + n.dur);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + n.time);
+                        osc.stop(now + n.time + n.dur + 0.05);
+                    });
+                } catch (e) {}
+            }
+
+            return { playPop, playWarning, playFanfare };
+        })();
+
+        /* =========================================================
+           2. 안내 로봇 피드백 컨트롤러
+           ========================================================= */
+        const robotBox = document.getElementById('robot-box');
+        const robotMessage = document.getElementById('robot-message');
+        const robotMouth = document.getElementById('robot-mouth');
+        const robotSweat = document.getElementById('robot-sweat');
+
+        function setRobotFeedback(type, htmlText) {
+            robotBox.classList.remove('warning', 'success');
+            // 애니메이션 재트리거
+            void robotBox.offsetWidth;
+
+            if (type === 'warning') {
+                robotBox.classList.add('warning');
+                robotMouth.setAttribute('d', 'M27 46 Q32 41 37 46'); // 놀란 입
+                robotSweat.style.display = 'block'; // 땀방울 표시
+            } else if (type === 'success') {
+                robotBox.classList.add('success');
+                robotMouth.setAttribute('d', 'M26 42 Q32 49 38 42'); // 활짝 웃는 입
+                robotSweat.style.display = 'none';
+            } else {
+                robotMouth.setAttribute('d', 'M27 43 Q32 47 37 43'); // 기본 미소
+                robotSweat.style.display = 'none';
+            }
+            robotMessage.innerHTML = htmlText;
+        }
+
+        /* =========================================================
+           3. [1단계] 개인정보 이용 동의서 로직
+           ========================================================= */
+        const state = {
+            req1: false,
+            req2: false,
+            opt1: false,
+            opt2: false,
+            hadSelectedOptional: false // 학생이 선택 항목을 켰다가 껐는지 추적
+        };
+
+        const agreeAllBtn = document.getElementById('agree-all-btn');
+        const agreeItems = document.querySelectorAll('.agree-item');
+        const btnToStep2 = document.getElementById('btn-to-step2');
+
+        function updateStep1UI() {
+            // 개별 항목 UI 동기화
+            agreeItems.forEach(item => {
+                const id = item.dataset.id;
+                const isChecked = state[id];
+                item.classList.toggle('checked', isChecked);
+                item.setAttribute('aria-checked', isChecked);
+            });
+
+            // 모두 동의 버튼 UI 동기화
+            const allChecked = state.req1 && state.req2 && state.opt1 && state.opt2;
+            agreeAllBtn.classList.toggle('checked', allChecked);
+            agreeAllBtn.setAttribute('aria-checked', allChecked);
+
+            // 다음 단계 버튼 활성화 ([필수] 2개 모두 체크 시)
+            const requiredReady = state.req1 && state.req2;
+            btnToStep2.disabled = !requiredReady;
+        }
+
+        // [모두 동의하기] 클릭 이벤트
+        agreeAllBtn.addEventListener('click', () => {
+            const targetState = !(state.req1 && state.req2 && state.opt1 && state.opt2);
+            state.req1 = targetState;
+            state.req2 = targetState;
+            state.opt1 = targetState;
+            state.opt2 = targetState;
+
+            if (targetState) {
+                state.hadSelectedOptional = true;
+                SoundFX.playWarning();
+                setRobotFeedback(
+                    'warning',
+                    '앗! <span style="color:#d97706;">[선택]</span> 항목까지 동의하면 광고 연락이 올 수 있어요. [선택]을 끄는 연습을 해볼까요?'
+                );
+            } else {
+                SoundFX.playPop();
+                setRobotFeedback(
+                    'normal',
+                    '모두 해제되었어요! 이제 꼭 필요한 <span style="color:#dc2626;">[필수]</span> 2개만 골라볼까요?'
+                );
+            }
+            updateStep1UI();
+        });
+
+        // 개별 약관 클릭 이벤트
+        agreeItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const id = item.dataset.id;
+                const type = item.dataset.type;
+                state[id] = !state[id];
+
+                if (type === 'optional') {
+                    if (state[id]) {
+                        state.hadSelectedOptional = true;
+                        SoundFX.playWarning();
+                        setRobotFeedback(
+                            'warning',
+                            '잠깐! 이건 <span style="color:#475569;">[선택]</span> 항목이에요. 체크하지 않아도 회원가입을 할 수 있어요!'
+                        );
+                    } else {
+                        SoundFX.playPop();
+                        if (state.req1 && state.req2 && !state.opt1 && !state.opt2) {
+                            setRobotFeedback(
+                                'success',
+                                '참 잘했어요! 👏 <span style="color:#475569;">[선택]</span>을 해제하고 <span style="color:#dc2626;">[필수]</span>만 정확히 골랐어요!'
+                            );
+                        } else {
+                            setRobotFeedback(
+                                'success',
+                                '좋아요! 불필요한 <span style="color:#475569;">[선택]</span> 항목을 멋지게 해제했어요!'
+                            );
+                        }
+                    }
+                } else {
+                    // 필수 항목 클릭 시
+                    SoundFX.playPop();
+                    if (state.req1 && state.req2 && !state.opt1 && !state.opt2) {
+                        setRobotFeedback(
+                            'success',
+                            '완벽해요! 🎉 꼭 필요한 <span style="color:#dc2626;">[필수]</span> 2개만 선택했어요. [다음 단계로 가기]를 눌러요!'
+                        );
+                    } else if (state.req1 && state.req2 && (state.opt1 || state.opt2)) {
+                        setRobotFeedback(
+                            'warning',
+                            '[필수]는 잘 골랐지만, 아래 <span style="color:#475569;">[선택]</span> 항목도 체크되어 있어요. 해제해 볼까요?'
+                        );
+                    } else {
+                        setRobotFeedback(
+                            'normal',
+                            '좋아요! 나머지 <span style="color:#dc2626;">[필수]</span> 항목도 체크해 주세요.'
+                        );
+                    }
+                }
+                updateStep1UI();
+            });
+        });
+
+        /* =========================================================
+           4. 단계 전환 로직 (1단계 <-> 2단계)
+           ========================================================= */
+        const step1El = document.getElementById('step1');
+        const step2El = document.getElementById('step2');
+        const badgeStep1 = document.getElementById('badge-step1');
+        const badgeStep2 = document.getElementById('badge-step2');
+        const badgeStep3 = document.getElementById('badge-step3');
+
+        btnToStep2.addEventListener('click', () => {
+            SoundFX.playPop();
+            step1El.classList.remove('active');
+            step2El.classList.add('active');
+
+            badgeStep1.classList.remove('active');
+            badgeStep1.classList.add('done');
+            badgeStep2.classList.add('active');
+
+            setRobotFeedback(
+                'normal',
+                '가상 아이디를 고르고, <b>3가지 안전 불빛💡</b>이 모두 초록색이 되도록 비밀번호를 만들어 보세요!'
+            );
+            validateStep2();
+        });
+
+        document.getElementById('btn-back-step1').addEventListener('click', () => {
+            SoundFX.playPop();
+            step2El.classList.remove('active');
+            step1El.classList.add('active');
+
+            badgeStep2.classList.remove('active');
+            badgeStep1.classList.remove('done');
+            badgeStep1.classList.add('active');
+
+            setRobotFeedback(
+                'normal',
+                '약관 동의 화면으로 돌아왔어요. <span style="color:#dc2626;">[필수]</span> 항목을 확인해 보세요!'
+            );
+        });
+
+        /* =========================================================
+           5. [2단계] 아이디 및 안전 비밀번호 실습 로직
+           ========================================================= */
+        const inputUserId = document.getElementById('input-userid');
+        const inputPassword = document.getElementById('input-password');
+        const lightLength = document.getElementById('light-length');
+        const lightAlnum = document.getElementById('light-alnum');
+        const lightSpecial = document.getElementById('light-special');
+        const btnComplete = document.getElementById('btn-complete');
+
+        // 추천 가상 아이디 칩 클릭
+        document.querySelectorAll('[data-id-chip]').forEach(chip => {
+            chip.addEventListener('click', () => {
+                SoundFX.playPop();
+                inputUserId.value = chip.dataset.idChip;
+                validateStep2();
+            });
+        });
+
+        // 원터치 비밀번호 블록 버튼 클릭
+        document.querySelectorAll('[data-pw-block]').forEach(block => {
+            block.addEventListener('click', () => {
+                SoundFX.playPop();
+                if (inputPassword.value.length < 20) {
+                    inputPassword.value += block.dataset.pwBlock;
+                }
+                validateStep2();
+            });
+        });
+
+        // 지우기 버튼
+        document.getElementById('btn-clear-id').addEventListener('click', () => {
+            SoundFX.playPop();
+            inputUserId.value = '';
+            validateStep2();
+        });
+
+        document.getElementById('btn-clear-pw').addEventListener('click', () => {
+            SoundFX.playPop();
+            inputPassword.value = '';
+            validateStep2();
+        });
+
+        inputUserId.addEventListener('input', validateStep2);
+        inputPassword.addEventListener('input', validateStep2);
+
+        function validateStep2() {
+            const uid = inputUserId.value.trim();
+            const pw = inputPassword.value;
+
+            // 조건 1: 8자리 이상
+            const isLenOk = pw.length >= 8;
+            // 조건 2: 영문과 숫자 혼합
+            const isAlnumOk = /[a-zA-Z]/.test(pw) && /[0-9]/.test(pw);
+            // 조건 3: 특수문자(!, @, #, $ 등) 포함
+            const isSpecialOk = /[!@#$%^&*(),.?":{}|<>_\-+=]/.test(pw);
+
+            lightLength.classList.toggle('passed', isLenOk);
+            lightAlnum.classList.toggle('passed', isAlnumOk);
+            lightSpecial.classList.toggle('passed', isSpecialOk);
+
+            const allPwSafe = isLenOk && isAlnumOk && isSpecialOk;
+            const isReady = uid.length >= 2 && allPwSafe;
+
+            btnComplete.disabled = !isReady;
+
+            if (isReady && step2El.classList.contains('active')) {
+                setRobotFeedback(
+                    'success',
+                    '우와! 초록불 3개가 모두 켜졌어요! 💡💡💡 이제 <b>[가입 완료하기]</b> 버튼을 눌러 회원증을 받으세요!'
+                );
+            }
+        }
+
+        /* =========================================================
+           6. [3단계] 가입 완료, 컨페티 폭죽 & 회원증 발급
+           ========================================================= */
+        const modal = document.getElementById('certificate-modal');
+        const certNickname = document.getElementById('cert-nickname');
+        const certPraise = document.getElementById('cert-praise');
+
+        btnComplete.addEventListener('click', () => {
+            SoundFX.playFanfare();
+            badgeStep2.classList.remove('active');
+            badgeStep2.classList.add('done');
+            badgeStep3.classList.add('active', 'done');
+
+            // 회원증 내용 세팅
+            certNickname.textContent = inputUserId.value.trim();
+
+            if (!state.opt1 && !state.opt2) {
+                certPraise.innerHTML = '🌟 최고 등급: 완벽한 개인정보 수호대! 🌟<br>[필수] 항목만 쏙쏙 고르고, 특수문자로 안전하게 지킨 멋진 학생!';
+            } else {
+                certPraise.innerHTML = '🌟 안전 비밀번호 마스터! 🌟<br>8자리 이상 영문·숫자·특수문자로 튼튼한 비밀번호를 만든 멋진 학생!';
+            }
+
+            modal.classList.add('show');
+            startConfetti();
+        });
+
+        // 다시 실습하기 초기화
+        document.getElementById('btn-restart').addEventListener('click', () => {
+            SoundFX.playPop();
+            stopConfetti();
+            modal.classList.remove('show');
+
+            // 상태 초기화
+            state.req1 = false;
+            state.req2 = false;
+            state.opt1 = false;
+            state.opt2 = false;
+            state.hadSelectedOptional = false;
+
+            inputUserId.value = '';
+            inputPassword.value = '';
+
+            updateStep1UI();
+            validateStep2();
+
+            step2El.classList.remove('active');
+            step1El.classList.add('active');
+
+            badgeStep1.className = 'step-badge active';
+            badgeStep2.className = 'step-badge';
+            badgeStep3.className = 'step-badge';
+
+            setRobotFeedback(
+                'normal',
+                '다시 도전을 시작해요! 꼭 필요한 <span style="color:#dc2626;">[필수]</span>만 체크하고, <span style="color:#475569;">[선택]</span>은 해제해 보세요!'
+            );
+        });
+
+        /* =========================================================
+           7. 브라우저 Canvas 색종이 꽃가루(컨페티) 애니메이션
+           ========================================================= */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiPieces = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function startConfetti() {
+            confettiPieces = [];
+            const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+
+            for (let i = 0; i < 140; i++) {
+                confettiPieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 12 + 8,
+                    h: Math.random() * 8 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 4 + 2.5,
+                    speedX: Math.random() * 3 - 1.5,
+                    angle: Math.random() * 360,
+                    spin: Math.random() * 8 - 4
+                });
+            }
+
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            renderConfetti();
+        }
+
+        function renderConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiPieces.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.angle += p.spin;
+
+                if (p.y > canvas.height) {
+                    p.y = -20;
+                    p.x = Math.random() * canvas.width;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.angle * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            });
+
+            animationFrameId = requestAnimationFrame(renderConfetti);
+        }
+
+        function stopConfetti() {
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    </script>
+
+<!-- 잔물결 교실: 화면 크기 조절 + 첫 화면 버튼 -->
+<style>
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  #rp-tools { position: fixed; left: 12px; bottom: 12px; z-index: 9999; display: flex; gap: 6px; align-items: center;
+    background: rgba(255,255,255,.95); border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); font: 600 15px "Gowun Dodum", "Malgun Gothic", sans-serif; color: #1f3354; }
+  #rp-tools a, #rp-tools button { font: inherit; color: inherit; text-decoration: none; border: 0; background: #e4eef6;
+    border-radius: 999px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  #rp-tools button:hover, #rp-tools a:hover { background: #c9dcf5; }
+  #rp-pct { min-width: 52px; text-align: center; }
+  @media print { #rp-tools { display: none !important; } }
+</style>
+<div id="rp-tools" role="toolbar" aria-label="화면 도구">
+  <a href="../../../../../" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>
+  <button type="button" id="rp-minus" aria-label="화면 작게">−</button>
+  <span id="rp-pct">100%</span>
+  <button type="button" id="rp-plus" aria-label="화면 크게">+</button>
+  <button type="button" id="rp-reset" aria-label="원래 크기">↺</button>
+</div>
+<script>
+(function () {
+  var KEY = "rp-zoom:" + location.pathname, z = 1;
+  try { z = parseFloat(localStorage.getItem(KEY)) || 1; } catch (e) {}
+  var tools = document.getElementById("rp-tools"), pct = document.getElementById("rp-pct");
+  function apply() {
+    var main = document.body;
+    main.style.zoom = z; tools.style.zoom = 1 / z;
+    pct.textContent = Math.round(z * 100) + "%";
+    try { localStorage.setItem(KEY, z); } catch (e) {}
+  }
+  function step(d) { z = Math.min(2, Math.max(0.5, Math.round((z + d) * 10) / 10)); apply(); }
+  document.getElementById("rp-minus").onclick = function () { step(-0.1); };
+  document.getElementById("rp-plus").onclick = function () { step(0.1); };
+  document.getElementById("rp-reset").onclick = function () { z = 1; apply(); };
+  apply();
+})();
+</script>
+</body>
+</html>

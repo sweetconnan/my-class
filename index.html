@@ -253,7 +253,44 @@ const years = [
   {
     name: "중2 정보통신활용", icon: "💻",
     desc: "컴퓨터를 켜고, 누르고, 안전하게 써요",
-    units: []
+    units: [
+      { no: 7, name: "디지털 예절", apps: [
+        { group: "1. 디지털 공간과 예절" },
+        { title: "디지털 공간의 특징 알아보기", desc: "1차시 · 학습지와 그림 자료", icon: "🌐", link: "", sheet: "m2/ict/unit7/01/worksheet.pdf",
+          more: [ { label: "동물 가면", href: "m2/ict/unit7/01/image1.jpg" }, { label: "비교 사진", href: "m2/ict/unit7/01/image2.jpg" } ] },
+        { title: "디지털 예절 살펴보기", desc: "2차시 · 학습지와 색칠하기", icon: "🙇", link: "", sheet: "m2/ict/unit7/02/worksheet.pdf",
+          more: [ { label: "색칠하기", href: "m2/ict/unit7/02/coloring.jpg" } ] },
+        { group: "2. 디지털 예절 실천" },
+        { title: "스마트 기기 사용 예절 실천하기", desc: "3차시 · 학습지, 그림 카드, 색칠하기", icon: "📱", link: "", sheet: "m2/ict/unit7/03/worksheet.pdf",
+          more: [ { label: "그림 카드 1", href: "m2/ict/unit7/03/card1.jpg" }, { label: "그림 카드 2", href: "m2/ict/unit7/03/card2.jpg" }, { label: "색칠하기", href: "m2/ict/unit7/03/coloring.jpg" } ] },
+        { title: "사회관계망 서비스(SNS)에서 예절 실천하기", desc: "4차시 · 학습지와 그림 카드", icon: "💬", link: "", sheet: "m2/ict/unit7/04/worksheet.pdf",
+          more: [ { label: "그림 카드", href: "m2/ict/unit7/04/card.jpg" } ] },
+        { title: "디지털 공간에서 댓글 예절 실천하기", desc: "5차시 · 웹앱과 학습지", icon: "✍️", link: "m2/ict/unit7/05/", sheet: "m2/ict/unit7/05/worksheet.pdf" },
+        { title: "온라인 비대면에서 예절 실천하기", desc: "6차시 · 학습지", icon: "💻", link: "", sheet: "m2/ict/unit7/06/worksheet.pdf" }
+      ]},
+      { no: 8, name: "개인 정보 보호", apps: [
+        { group: "1. 개인 정보의 의미와 중요성" },
+        { title: "개인 정보의 의미·중요성·보호 방법 알아보기", desc: "1~3차시 · 학습지 2장, 그림 카드, 색칠하기", icon: "🔐", link: "", sheet: "",
+          more: [ { label: "학습지 1", href: "m2/ict/unit8/01-03/worksheet1.pdf" }, { label: "학습지 2", href: "m2/ict/unit8/01-03/worksheet2.pdf" }, { label: "그림 카드", href: "m2/ict/unit8/01-03/card.jpg" }, { label: "색칠하기", href: "m2/ict/unit8/01-03/coloring.jpg" } ] },
+        { group: "2. 개인 정보의 보호와 관리" },
+        { title: "안전한 개인 정보 이용 방법 알아보기", desc: "4차시 · 웹앱, 학습지, 색칠하기", icon: "🛡️", link: "m2/ict/unit8/04/", sheet: "m2/ict/unit8/04/worksheet.pdf",
+          more: [ { label: "색칠하기", href: "m2/ict/unit8/04/coloring.jpg" } ] },
+        { title: "비밀번호 설정 및 개인 정보 관리하기", desc: "5차시 · 웹앱과 학습지", icon: "🔑", link: "m2/ict/unit8/05/", sheet: "m2/ict/unit8/05/worksheet.pdf" },
+        { title: "개인 정보 보호 실천하기", desc: "6차시 · 학습지와 색칠하기", icon: "🤖", link: "", sheet: "m2/ict/unit8/06/worksheet.pdf",
+          more: [ { label: "색칠하기", href: "m2/ict/unit8/06/coloring.jpg" } ] }
+      ]},
+      { no: 9, name: "디지털 기술과 가정생활", apps: [
+        { group: "1. 디지털 기술과 가정생활" },
+        { title: "가정에 적용된 디지털 기술 알아보기", desc: "1차시 · 학습지 2장과 색칠하기", icon: "🏠", link: "", sheet: "",
+          more: [ { label: "학습지 1", href: "m2/ict/unit9/01/worksheet1.pdf" }, { label: "학습지 2", href: "m2/ict/unit9/01/worksheet2.pdf" }, { label: "색칠하기", href: "m2/ict/unit9/01/coloring.jpg" } ] },
+        { title: "스마트 가전제품의 종류와 기능 알아보기", desc: "2차시 · 학습지", icon: "🧺", link: "", sheet: "m2/ict/unit9/02/worksheet.pdf" },
+        { title: "가정에서 사용하는 사물 인터넷(IoT) 알아보기", desc: "3차시 · 학습지", icon: "📡", link: "", sheet: "m2/ict/unit9/03/worksheet.pdf" },
+        { group: "2. 디지털 기술을 활용한 가정생활" },
+        { title: "스마트 기기를 활용해 개인 일정 관리하기", desc: "4차시 · 웹앱과 학습지", icon: "⏰", link: "m2/ict/unit9/04/", sheet: "m2/ict/unit9/04/worksheet.pdf" },
+        { title: "스마트 기기를 활용해 건강 관리하기", desc: "5차시 · 웹앱과 학습지", icon: "💪", link: "m2/ict/unit9/05/", sheet: "m2/ict/unit9/05/worksheet.pdf" },
+        { title: "스마트 가전제품을 활용해 에너지 절약 실천하기", desc: "6차시 · 학습지", icon: "💡", link: "", sheet: "m2/ict/unit9/06/worksheet.pdf" }
+      ]}
+    ]
   },
   {
     name: "중3 정보통신활용", icon: "🖥️",

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 일정 관리 연습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 따뜻하고 또렷한 교실 활동지, 큰 글자와 큰 단추
+   IDEA: 책상 위 활동지 한 장과 연습용 휴대전화
+   PICTURE: 실제로 눌러 보는 휴대전화 화면이 주인공
+   COLOUR and TYPE: 흰 바탕, 파랑 주색, 붙임딱지 노랑, 앱마다 고유색. 제목 Jua, 본문 Noto Sans KR
+   LAYOUT: 왼쪽 활동 문제와 단계, 오른쪽 휴대전화. 좁으면 문제 위, 휴대전화 아래 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0f1623);--card:light-dark(#fff,#18212f);--ink:light-dark(#152033,#eef2f8);--soft:light-dark(#5b677a,#a9b4c6);--line:light-dark(#dfe5ee,#2b3647);--blue:#2463eb;--yel:#ffc727;--red:#ff6b4a;--grn:#13a36b;--sc:light-dark(#ffffff,#f7f8fb);--sink:#152033}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:24px max(4vw,16px) 8px;max-width:1240px;margin:auto}
+.top h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.top p{margin:0;color:var(--soft);font-size:16px}
+.wrap{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tab{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:18px;border:2px solid var(--line);background:var(--card);min-height:56px;font-weight:700}
+.tab[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.tab .ic{width:40px;height:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px)}
+.qn{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--soft);font-size:16px;font-weight:700}
+.qtext{font-size:clamp(26px,3.6vw,34px);line-height:1.25;margin:8px 0 16px;text-wrap:balance}
+.qtext b{color:var(--blue)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:2px solid transparent;font-size:19px}
+.steps .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:900;font-size:16px}
+.steps li.now{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);font-weight:700}
+.steps li.now .num{background:var(--blue);color:#fff}
+.steps li.ok{color:var(--soft)}
+.steps li.ok .num{background:var(--grn);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{min-height:48px;padding:8px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:17px}
+.btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.win{margin-top:18px;border-radius:20px;background:color-mix(in srgb,var(--yel) 28%,var(--card));border:2px solid var(--yel);padding:18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.win .star{width:76px;height:76px;flex:none;animation:pop .6s ease}
+.win h2{margin:0;font-size:30px;line-height:1.1}
+.win p{margin:2px 0 0;font-size:17px}
+.win .btn{margin-inline-start:auto;background:var(--blue);border-color:var(--blue);color:#fff}
+@keyframes pop{0%{transform:scale(.2) rotate(-40deg)}70%{transform:scale(1.15)}100%{transform:none}}
+.board{margin-top:18px}
+.board h2{font-size:24px;margin:0 0 8px}
+.brow{display:flex;align-items:center;gap:10px;padding:6px 0;flex-wrap:wrap}
+.brow span{width:7.5em;font-weight:700;font-size:16px}
+.brow svg{width:36px;height:36px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+</style>
+<header class="top">
+  <h1>스마트 기기로 내 일정 관리하기</h1>
+  <p>휴대전화 화면을 직접 눌러 알람 맞추기, 달력에 일정 넣기, 할 일 관리하기를 연습해요.</p>
+</header>
+<main class="wrap">
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div class="card">
+      <div class="qn"><span id="qnum"></span><span id="qapp"></span></div>
+      <div class="qtext jua" id="qtext"></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="tools">
+        <button class="btn" data-k="speak">읽어 주기</button>
+        <button class="btn" data-k="help" id="helpBtn">도움 켜기</button>
+        <button class="btn" data-k="redo">처음부터</button>
+        <button class="btn" data-k="prev">이전 문제</button>
+        <button class="btn" data-k="next">다음 문제</button>
+      </div>
+      <div id="win"></div>
+    </div>
+    <div class="card board">
+      <h2>붙임딱지판</h2>
+      <div id="board"></div>
+      <p class="note">도움을 켜면 다음에 누를 곳이 반짝여요. 붙임딱지판은 이 화면을 새로 열면 처음으로 돌아가요.</p>
+    </div>
+  </section>
+<style>
+.phone{width:min(360px,100%);margin:0 auto;background:#1b2230;border-radius:46px;padding:14px;box-shadow:0 24px 50px -20px rgba(10,20,40,.55),inset 0 0 0 2px #3a4456;position:sticky;top:16px}
+.scr{background:var(--sc);color:var(--sink);border-radius:34px;height:640px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.bar{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:14px;font-weight:700}
+.body{flex:1;overflow-y:auto;padding:8px 18px 12px}
+.homebar{display:flex;justify-content:center;padding:8px 0 12px}
+.homebar button{width:140px;height:44px;border-radius:22px;border:0;background:#e6eaf1;font-weight:700;font-size:15px;color:#3a4456}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.app{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;font-weight:700;padding:6px;border-radius:20px}
+.app .ic{width:72px;height:72px}
+.wall{margin-top:8px;border-radius:22px;padding:22px;color:#fff;background:linear-gradient(160deg,#2463eb,#5b8cff)}
+.wall .t{font-size:52px;line-height:1;font-family:Jua,sans-serif}
+.ah{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}
+.ah h3{margin:0;font-size:26px;font-family:Jua,sans-serif;font-weight:400}
+.plus{width:52px;height:52px;border-radius:50%;border:0;color:#fff;font-size:30px;line-height:1;display:grid;place-items:center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 4px;border-bottom:1px solid #e3e7ee}
+.row .tm{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .tm small{font-size:17px;margin-inline-end:4px}
+.row.off .tm{color:#a3acba}
+.sw{width:64px;height:38px;border-radius:19px;border:0;background:#c9d0db;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--red)}.sw.on::after{left:30px}
+.tp{display:grid;gap:12px;margin:8px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:52px;border-radius:14px;border:2px solid #d5dbe5;background:#fff;font-size:20px;font-weight:700}
+.seg button.on{background:var(--sink);border-color:var(--sink);color:#fff}
+.spins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spin{display:grid;justify-items:center;gap:4px;background:#f0f3f8;border-radius:18px;padding:8px}
+.spin button{width:100%;height:46px;border:0;border-radius:12px;background:#fff}
+.spin button svg{width:28px;height:28px;margin:auto;fill:none;stroke:#152033;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.spin b{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.spin span{font-size:15px;color:#5b677a;margin-top:-4px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.acts button{min-height:54px;border-radius:16px;border:0;font-size:19px;font-weight:700;background:#e6eaf1}
+.acts .save{color:#fff}
+.lbl{font-size:15px;font-weight:700;color:#5b677a;margin:8px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:6px 14px;border-radius:22px;border:2px solid #d5dbe5;background:#fff;font-size:17px;font-weight:700}
+.chips button.on{border-color:var(--blue);background:#e8efff;color:#1747b5}
+.inp{width:100%;font:inherit;font-size:18px;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid #d5dbe5;background:#fff;color:#152033;margin-top:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .w{font-size:13px;font-weight:700;color:#5b677a;padding:4px 0}
+.cal .w:first-child,.cal .d.sun{color:#e5484d}
+.d{aspect-ratio:1;border:0;border-radius:12px;background:#f0f3f8;font-size:17px;font-weight:700;position:relative;padding:0}
+.d.today{background:var(--sink);color:#fff}
+.d.has::after{content:"";position:absolute;left:50%;bottom:5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--blue)}
+.ev{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:#eef3ff;margin-bottom:8px;font-weight:700}
+.ev time{white-space:nowrap;color:#1747b5}
+.empty{color:#8a94a6;text-align:center;padding:26px 0}
+.todo{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #e3e7ee}
+.ck{width:44px;height:44px;flex:none;border-radius:12px;border:3px solid #b8c1cf;background:#fff;display:grid;place-items:center}
+.ck.on{background:var(--grn);border-color:var(--grn)}
+.ck svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.todo .tt{flex:1;font-size:20px;font-weight:700}
+.todo.done .tt{text-decoration:line-through;color:#a3acba}
+.del{min-height:44px;padding:4px 12px;border-radius:12px;border:0;background:#fde8e6;color:#c23a2b;font-weight:700;font-size:15px}
+.back{border:0;background:none;color:var(--blue);font-weight:700;font-size:17px;min-height:44px;padding:0}
+.toast{position:absolute;left:14px;right:14px;bottom:70px;background:#152033;color:#fff;border-radius:16px;padding:12px 14px;font-weight:700;font-size:16px;text-align:center}
+.hint{animation:glow 1.1s ease-in-out infinite;position:relative;z-index:2}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,199,39,.95)}50%{box-shadow:0 0 0 9px rgba(255,199,39,.6)}}
+</style>
+  <aside><div class="phone"><div class="scr"><div class="bar"><span id="clk"></span><span>배터리 80</span></div><div class="body" id="scr"></div><div id="toast"></div><div class="homebar"><button data-k="go-home">처음 화면</button></div></div></div></aside>
+</main>
+<script>
+{
+const I={
+ alarm:'<svg class="ic" viewBox="0 0 72 72"><rect width="72" height="72" rx="18" fill="#ff6b4a"/><circle cx="36" cy="38" r="20" fill="#fff"/><path d="M36 26v12l8 6" stroke="#152033" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="20" cy="17" r="6" fill="#fff"/><circle cx="52" cy="17" r="6" fill="#fff"/></svg>',
+ cal:'<svg class="ic" viewBox="0 0 72 72"><rect width="72" height="72" rx="18" fill="#2463eb"/><rect x="14" y="18" width="44" height="40" rx="6" fill="#fff"/><rect x="14" y="18" width="44" height="11" rx="5" fill="#ffc727"/><g fill="#2463eb"><circle cx="24" cy="38" r="3"/><circle cx="36" cy="38" r="3"/><circle cx="48" cy="38" r="3"/><circle cx="24" cy="49" r="3"/><circle cx="36" cy="49" r="3"/></g></svg>',
+ todo:'<svg class="ic" viewBox="0 0 72 72"><rect width="72" height="72" rx="18" fill="#13a36b"/><rect x="16" y="14" width="40" height="46" rx="6" fill="#fff"/><path d="M22 27l4 4 7-8M22 45l4 4 7-8" stroke="#13a36b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 28h12M38 46h12" stroke="#b8c1cf" stroke-width="4" stroke-linecap="round"/></svg>'};
+const UP='<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',DN='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',CK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+const star=f=>`<svg viewBox="0 0 40 40"><path d="M20 3l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6L20 29.6 9.6 35.1l2-11.6-8.5-8.2 11.7-1.7z" fill="${f?'#ffc727':'none'}" stroke="${f?'#d99a00':'#b8c1cf'}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+const NAME={alarm:'시계 앱',cal:'달력 앱',todo:'일정 관리 앱'};
+const M={
+ alarm:[{type:'add',ap:'오전',h:7,m:30,text:'아침 <b>오전 7시 30분</b>에 알람을 맞춰요'},
+  {type:'add',ap:'오전',h:6,m:50,text:'일찍 일어나는 날, <b>오전 6시 50분</b>에 알람을 맞춰요'},
+  {type:'add',ap:'오후',h:3,m:0,text:'학교 끝나는 <b>오후 3시</b>에 알람을 맞춰요'},
+  {type:'off',ap:'오전',h:6,m:0,text:'쉬는 날이에요. <b>오전 6시</b> 알람을 꺼요'}],
+ cal:[{d:15,t:'병원',ap:'오전',h:10,m:0,text:'<b>15일 오전 10시</b>에 <b>병원</b> 일정을 넣어요'},
+  {d:24,t:'생일 잔치',ap:'오후',h:5,m:0,text:'<b>24일 오후 5시</b>에 <b>생일 잔치</b> 일정을 넣어요'},
+  {d:9,t:'현장 체험 학습',ap:'오전',h:9,m:30,text:'<b>9일 오전 9시 30분</b>에 <b>현장 체험 학습</b> 일정을 넣어요'}],
+ todo:[{type:'add',t:'숙제하기',text:'할 일에 <b>숙제하기</b>를 써요'},
+  {type:'done',t:'양치하기',text:'양치를 다 했어요. <b>양치하기</b>에 표시해요'},
+  {type:'add',t:'가방 챙기기',text:'할 일에 <b>가방 챙기기</b>를 써요'},
+  {type:'del',t:'장난감 정리하기',text:'필요 없는 할 일 <b>장난감 정리하기</b>를 지워요'}]};
+const STEPS={
+ add:['시계 앱을 눌러요','더하기 단추를 눌러요','오전, 오후를 골라요','시를 맞춰요','분을 맞춰요','저장을 눌러요'],
+ off:['시계 앱을 눌러요','끌 알람을 찾아요','옆의 단추를 눌러 꺼요'],
+ cal:['달력 앱을 눌러요','날짜를 눌러요','일정 추가를 눌러요','일정 이름을 골라요','시간을 맞춰요','저장을 눌러요'],
+ tadd:['일정 관리 앱을 눌러요','더하기 단추를 눌러요','할 일을 고르거나 써요','저장을 눌러요'],
+ tdone:['일정 관리 앱을 눌러요','할 일을 찾아요','네모 칸을 눌러 표시해요'],
+ tdel:['일정 관리 앱을 눌러요','할 일을 찾아요','지우기 단추를 눌러요']};
+const CAL_W=['병원','생일 잔치','현장 체험 학습','수영','도서관','가족 외식'];
+const TODO_W=['숙제하기','양치하기','가방 챙기기','운동하기','방 정리하기','약 먹기'];
+const now=new Date(),Y=now.getFullYear(),MO=now.getMonth(),TD=now.getDate(),DAYS=['일','월','화','수','목','금','토'];
+const S={act:'alarm',mi:0,screen:'home',help:true,won:false,msg:'',tm:{ap:'오전',h:6,m:0},form:{t:''},day:null,done:{alarm:[],cal:[],todo:[]},alarms:[],events:{},todos:[]};
+const mis=()=>M[S.act][S.mi];
+const fmt=(ap,h,m)=>`${ap} ${h}시${m?' '+m+'분':''}`;
+const same=(a,b)=>a.ap===b.ap&&a.h===b.h&&a.m===b.m;
+function setup(){S.screen='home';S.won=false;S.msg='';S.day=null;
+ S.alarms=[{ap:'오전',h:6,m:0,on:true},{ap:'오후',h:9,m:0,on:false}];
+ S.events={20:[{t:'수영',ap:'오후',h:4,m:0}]};
+ S.todos=[{t:'양치하기',done:false},{t:'장난감 정리하기',done:false},{t:'물 마시기',done:true}];}
+function stepsOf(){const m=mis();if(S.act==='alarm')return STEPS[m.type];if(S.act==='cal')return STEPS.cal;return STEPS['t'+m.type]}
+function hint(){const m=mis(),sc=S.screen,app={alarm:'alarm',cal:'cal',todo:'todo'}[S.act];
+ if(S.won)return[null,99];
+ const inApp={alarm:['alarm','alarmEdit'],cal:['cal','calDay','calAdd'],todo:['todo','todoAdd']}[S.act];
+ if(!inApp.includes(sc))return[sc==='home'?'app-'+app:'go-home',0];
+ const tmH=(t,base)=>{if(S.tm.ap!==t.ap)return['ap-'+t.ap,base];if(S.tm.h!==t.h)return[S.tm.h<t.h?'h-up':'h-down',base+(S.act==='alarm'?1:0)];if(S.tm.m!==t.m)return[(S.tm.m<t.m?'m-up':'m-down'),base+(S.act==='alarm'?2:0)];return null};
+ if(S.act==='alarm'){if(m.type==='off'){const i=S.alarms.findIndex(a=>same(a,m));return['tog-'+i,2]}
+  if(sc==='alarm')return['add',1];return tmH(m,2)||['save',5]}
+ if(S.act==='cal'){if(sc==='cal')return['d-'+m.d,1];if(sc==='calDay')return S.day===m.d?['cal-add',2]:['back',1];
+  if(S.form.t!==m.t)return['c-'+m.t,3];return tmH(m,4)||['save',5]}
+ if(m.type==='add'){if(sc==='todo')return['todo-add',1];return S.form.t!==m.t?['t-'+m.t,2]:['save',3]}
+ const i=S.todos.findIndex(x=>x.t===m.t);return[(m.type==='done'?'chk-':'del-')+i,2]}
+function timeEd(){const t=S.tm;return`<div class="tp"><div class="seg">${['오전','오후'].map(a=>`<button data-k="ap-${a}" class="${t.ap===a?'on':''}">${a}</button>`).join('')}</div>
+ <div class="spins"><div class="spin"><button data-k="h-up" aria-label="시 올리기">${UP}</button><b>${t.h}</b><span>시</span><button data-k="h-down" aria-label="시 내리기">${DN}</button></div>
+ <div class="spin"><button data-k="m-up" aria-label="분 올리기">${UP}</button><b>${String(t.m).padStart(2,'0')}</b><span>분</span><button data-k="m-down" aria-label="분 내리기">${DN}</button></div></div></div>`}
+const acts=c=>`<div class="acts"><button data-k="cancel">취소</button><button data-k="save" class="save" style="background:${c}">저장</button></div>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function screen(){const sc=S.screen;
+ if(sc==='home')return`<div class="wall"><div class="t">${now.getHours()%12||12}:${String(now.getMinutes()).padStart(2,'0')}</div><div>${MO+1}월 ${TD}일 ${DAYS[now.getDay()]}요일</div></div>
+  <div class="apps">${['alarm','cal','todo'].map(a=>`<button class="app" data-k="app-${a}">${I[a]}${NAME[a].replace(' 앱','')}</button>`).join('')}</div>`;
+ if(sc==='alarm')return`<div class="ah"><h3>알람</h3><button class="plus" data-k="add" style="background:var(--red)" aria-label="알람 더하기">+</button></div>
+  ${S.alarms.map((a,i)=>`<div class="row ${a.on?'':'off'}"><span class="tm"><small>${a.ap}</small>${a.h}:${String(a.m).padStart(2,'0')}</span><button class="sw ${a.on?'on':''}" data-k="tog-${i}" aria-label="${fmt(a.ap,a.h,a.m)} 알람 ${a.on?'끄기':'켜기'}"></button></div>`).join('')}`;
+ if(sc==='alarmEdit')return`<div class="ah"><h3>알람 맞추기</h3></div>${timeEd()}${acts('var(--red)')}`;
+ if(sc==='cal'){const f=new Date(Y,MO,1).getDay(),n=new Date(Y,MO+1,0).getDate();let c=DAYS.map(d=>`<div class="w">${d}</div>`).join('')+'<div></div>'.repeat(f);
+  for(let d=1;d<=n;d++)c+=`<button class="d ${d===TD?'today':''} ${S.events[d]?.length?'has':''} ${(f+d-1)%7===0&&d!==TD?'sun':''}" data-k="d-${d}">${d}</button>`;
+  return`<div class="ah"><h3>${Y}년 ${MO+1}월</h3></div><div class="cal">${c}</div><p style="font-size:14px;color:#5b677a">파란 점이 있는 날은 일정이 있어요.</p>`}
+ if(sc==='calDay'){const ev=S.events[S.day]||[];return`<button class="back" data-k="back">달력으로</button><div class="ah"><h3>${MO+1}월 ${S.day}일 ${DAYS[new Date(Y,MO,S.day).getDay()]}요일</h3></div>
+  ${ev.length?ev.map(e=>`<div class="ev"><time>${fmt(e.ap,e.h,e.m)}</time><span>${esc(e.t)}</span></div>`).join(''):'<div class="empty">아직 일정이 없어요</div>'}
+  <div class="acts" style="grid-template-columns:1fr"><button data-k="cal-add" class="save" style="background:var(--blue)">일정 추가</button></div>`}
+ if(sc==='calAdd')return`<div class="ah"><h3>${MO+1}월 ${S.day}일 일정</h3></div><div class="lbl">일정 이름</div><div class="chips">${CAL_W.map(w=>`<button data-k="c-${w}" class="${S.form.t===w?'on':''}">${w}</button>`).join('')}</div>
+  <input class="inp" id="fin" placeholder="직접 쓰기" value="${esc(S.form.t)}"><div class="lbl">시간</div>${timeEd()}${acts('var(--blue)')}`;
+ if(sc==='todo')return`<div class="ah"><h3>오늘 할 일</h3><button class="plus" data-k="todo-add" style="background:var(--grn)" aria-label="할 일 더하기">+</button></div>
+  ${S.todos.length?S.todos.map((x,i)=>`<div class="todo ${x.done?'done':''}"><button class="ck ${x.done?'on':''}" data-k="chk-${i}" aria-label="${esc(x.t)} 표시">${x.done?CK:''}</button><span class="tt">${esc(x.t)}</span><button class="del" data-k="del-${i}">지우기</button></div>`).join(''):'<div class="empty">할 일이 없어요</div>'}`;
+ if(sc==='todoAdd')return`<div class="ah"><h3>할 일 쓰기</h3></div><div class="lbl">할 일 고르기</div><div class="chips">${TODO_W.map(w=>`<button data-k="t-${w}" class="${S.form.t===w?'on':''}">${w}</button>`).join('')}</div>
+  <input class="inp" id="fin" placeholder="직접 쓰기" value="${esc(S.form.t)}">${acts('var(--grn)')}`}
+function render(){
+ document.getElementById('tabs').innerHTML=['alarm','cal','todo'].map(a=>`<button class="tab" data-k="tab-${a}" aria-pressed="${S.act===a}">${I[a]}${NAME[a]}</button>`).join('');
+ const m=mis(),[hk,hs]=hint(),st=stepsOf();
+ document.getElementById('qnum').textContent=`문제 ${S.mi+1} / ${M[S.act].length}`;
+ document.getElementById('qapp').textContent=NAME[S.act];
+ document.getElementById('qtext').innerHTML=m.text;
+ document.getElementById('steps').innerHTML=st.map((s,i)=>`<li class="${i<hs?'ok':i===hs?'now':''}"><span class="num">${i<hs?'':i+1}</span>${s}</li>`).join('');
+ document.getElementById('helpBtn').textContent=S.help?'도움 끄기':'도움 켜기';
+ document.getElementById('helpBtn').classList.toggle('on',S.help);
+ document.getElementById('win').innerHTML=S.won?`<div class="win"><div class="star">${star(1)}</div><div><h2>참 잘했어요</h2><p>붙임딱지를 받았어요.</p></div><button class="btn" data-k="next">다음 문제</button></div>`:'';
+ document.getElementById('board').innerHTML=['alarm','cal','todo'].map(a=>`<div class="brow"><span>${NAME[a]}</span>${M[a].map((_,i)=>star(S.done[a][i])).join('')}</div>`).join('');
+ document.getElementById('scr').innerHTML=screen();
+ document.getElementById('toast').innerHTML=S.msg?`<div class="toast">${S.msg}</div>`:'';
+ document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
+ if(S.help&&hk){const e=document.querySelector(`.scr [data-k="${CSS.escape(hk)}"]`);if(e)e.classList.add('hint')}
+ const fin=document.getElementById('fin');if(fin)fin.oninput=()=>{S.form.t=fin.value.trim()}}
+function win(){S.won=true;S.done[S.act][S.mi]=true;speak('참 잘했어요. 붙임딱지를 받았어요.')}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function act(k){const m=mis();S.msg='';
+ if(k.startsWith('tab-')){S.act=k.slice(4);S.mi=0;setup()}
+ else if(k==='next'||k==='prev'){const n=M[S.act].length;S.mi=(S.mi+(k==='next'?1:n-1))%n;setup()}
+ else if(k==='redo')setup();
+ else if(k==='help')S.help=!S.help;
+ else if(k==='speak'){const tmp=document.createElement('div');tmp.innerHTML=m.text;const [,hs]=hint();speak(tmp.textContent+'. '+(stepsOf()[hs]||''));return}
+ else if(k==='go-home')S.screen='home';
+ else if(k.startsWith('app-'))S.screen=k.slice(4);
+ else if(k==='add'){S.tm={ap:'오전',h:6,m:0};S.screen='alarmEdit'}
+ else if(k.startsWith('tog-')){const a=S.alarms[+k.slice(4)];if(!a)return;a.on=!a.on;
+  if(S.act==='alarm'&&m.type==='off'&&!S.won){if(same(a,m)&&!a.on)win();else if(!a.on)S.msg='다른 알람을 껐어요. 문제의 시간을 다시 봐요.'}}
+ else if(k.startsWith('ap-'))S.tm.ap=k.slice(3);
+ else if(k==='h-up')S.tm.h=S.tm.h%12+1;else if(k==='h-down')S.tm.h=(S.tm.h+10)%12+1;
+ else if(k==='m-up')S.tm.m=(S.tm.m+5)%60;else if(k==='m-down')S.tm.m=(S.tm.m+55)%60;
+ else if(k==='cancel')S.screen={alarmEdit:'alarm',calAdd:'calDay',todoAdd:'todo'}[S.screen]||'home';
+ else if(k==='back')S.screen='cal';
+ else if(k.startsWith('d-')){S.day=+k.slice(2);S.screen='calDay'}
+ else if(k==='cal-add'){S.form={t:''};S.tm={ap:'오전',h:9,m:0};S.screen='calAdd'}
+ else if(k.startsWith('c-')||k.startsWith('t-'))S.form.t=k.slice(2);
+ else if(k==='todo-add'){S.form={t:''};S.screen='todoAdd'}
+ else if(k.startsWith('chk-')){const x=S.todos[+k.slice(4)];if(!x)return;x.done=!x.done;
+  if(S.act==='todo'&&m.type==='done'&&!S.won){if(x.t===m.t&&x.done)win();else if(x.done)S.msg='다른 할 일에 표시했어요. 다시 찾아봐요.'}}
+ else if(k.startsWith('del-')){const i=+k.slice(4),x=S.todos[i];if(!x)return;S.todos.splice(i,1);
+  if(S.act==='todo'&&m.type==='del'&&!S.won){if(x.t===m.t)win();else S.msg='다른 할 일을 지웠어요. 처음부터를 눌러 다시 해 봐요.'}}
+ else if(k==='save'){
+  if(S.screen==='alarmEdit'){const a={...S.tm,on:true};S.alarms.push(a);S.alarms.sort((x,y)=>(x.ap>y.ap?1:x.ap<y.ap?-1:0)||(x.h%12-y.h%12)||(x.m-y.m));S.screen='alarm';
+   if(S.act==='alarm'&&m.type==='add'&&!S.won){if(same(a,m))win();else S.msg=`${fmt(a.ap,a.h,a.m)} 알람이 생겼어요. 문제의 시간과 달라요.`}}
+  else if(S.screen==='calAdd'){if(!S.form.t){S.msg='일정 이름을 골라 주세요';render();return}
+   const e={t:S.form.t,...S.tm};(S.events[S.day]||(S.events[S.day]=[])).push(e);S.screen='calDay';
+   if(S.act==='cal'&&!S.won){if(S.day===m.d&&e.t===m.t&&same(e,m))win();else S.msg='일정이 저장되었어요. 날짜, 이름, 시간을 문제와 비교해 봐요.'}}
+  else if(S.screen==='todoAdd'){if(!S.form.t){S.msg='할 일을 골라 주세요';render();return}
+   S.todos.push({t:S.form.t,done:false});S.screen='todo';
+   if(S.act==='todo'&&m.type==='add'&&!S.won){if(S.form.t===m.t)win();else S.msg='할 일이 저장되었어요. 문제의 할 일과 달라요.'}}}
+ render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)act(b.dataset.k)});
+const tick=()=>{const d=new Date();document.getElementById('clk').textContent=`${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
+tick();const timer=setInterval(tick,30000);
+setup();render();
+}
+</script>
+
+<!-- 잔물결 교실: 화면 크기 조절 + 첫 화면 버튼 -->
+<style>
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  #rp-tools { position: fixed; left: 12px; bottom: 12px; z-index: 9999; display: flex; gap: 6px; align-items: center;
+    background: rgba(255,255,255,.95); border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); font: 600 15px "Gowun Dodum", "Malgun Gothic", sans-serif; color: #1f3354; }
+  #rp-tools a, #rp-tools button { font: inherit; color: inherit; text-decoration: none; border: 0; background: #e4eef6;
+    border-radius: 999px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  #rp-tools button:hover, #rp-tools a:hover { background: #c9dcf5; }
+  #rp-pct { min-width: 52px; text-align: center; }
+  @media print { #rp-tools { display: none !important; } }
+</style>
+<div id="rp-tools" role="toolbar" aria-label="화면 도구">
+  <a href="../../../../../" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>
+  <button type="button" id="rp-minus" aria-label="화면 작게">−</button>
+  <span id="rp-pct">100%</span>
+  <button type="button" id="rp-plus" aria-label="화면 크게">+</button>
+  <button type="button" id="rp-reset" aria-label="원래 크기">↺</button>
+</div>
+<script>
+(function () {
+  var KEY = "rp-zoom:" + location.pathname, z = 1;
+  try { z = parseFloat(localStorage.getItem(KEY)) || 1; } catch (e) {}
+  var tools = document.getElementById("rp-tools"), pct = document.getElementById("rp-pct");
+  function apply() {
+    var main = document.body;
+    main.style.zoom = z; tools.style.zoom = 1 / z;
+    pct.textContent = Math.round(z * 100) + "%";
+    try { localStorage.setItem(KEY, z); } catch (e) {}
+  }
+  function step(d) { z = Math.min(2, Math.max(0.5, Math.round((z + d) * 10) / 10)); apply(); }
+  document.getElementById("rp-minus").onclick = function () { step(-0.1); };
+  document.getElementById("rp-plus").onclick = function () { step(0.1); };
+  document.getElementById("rp-reset").onclick = function () { z = 1; apply(); };
+  apply();
+})();
+</script>
+</body>
+</html>

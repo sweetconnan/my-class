@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>함께 만드는 선플 뉴스 게시판</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- 다중 기기 실시간 웹소켓 통신 라이브러리 (Netlify 다중 기기 즉시 연동용) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.3.5/mqtt.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap');
+    body {
+      font-family: 'Pretendard', sans-serif;
+      touch-action: manipulation; /* 10인치 태블릿 터치 반응성 최적화 */
+    }
+    /* 부드러운 스크롤 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: #CBD5E0;
+      border-radius: 9999px;
+    }
+    /* 통통 튀는 애니메이션 */
+    @keyframes pulse-gentle {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-gentle {
+      animation: pulse-gentle 2.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-2.5 sm:space-x-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-100 flex-shrink-0">
+          <i class="fa-solid fa-heart-circle-check text-lg sm:text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">선플 드림 뉴스</h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium line-clamp-1">따뜻한 말 한마디로 친구에게 용기와 행복을 전해요!</p>
+        </div>
+      </div>
+
+      <!-- 상단 탭: 기사 보기 vs 인스타 스토리 (10인치 태블릿 터치 편의 확대) -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200 flex-shrink-0">
+        <button id="tab-btn-news" onclick="switchMainTab('news')" class="flex items-center space-x-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition shadow-sm bg-white text-indigo-700 border border-slate-200">
+          <i class="fa-regular fa-newspaper"></i>
+          <span>뉴스 기사</span>
+        </button>
+        <button id="tab-btn-story" onclick="switchMainTab('story')" class="flex items-center space-x-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 hover:text-slate-800">
+          <i class="fa-brands fa-instagram text-rose-500 text-sm"></i>
+          <span>인스타 스토리</span>
+          <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping ml-0.5"></span>
+        </button>
+      </div>
+
+      <!-- 선플 사랑의 온도계 & 교사용 메뉴 -->
+      <div class="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
+        <!-- 실시간 다중 기기 연동 표시 배지 -->
+        <button onclick="openModal('cloud-config-modal')" id="cloud-sync-badge" class="flex items-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs transition active:scale-95" title="실시간 다중 기기 연결 상태">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="cloud-sync-text">실시간 연동 중</span>
+          <i class="fa-solid fa-gear text-[10px] text-emerald-500 ml-0.5"></i>
+        </button>
+
+        <div class="hidden sm:flex items-center space-x-1.5 bg-rose-50 border border-rose-200 rounded-full px-3 py-1.5 shadow-inner">
+          <i class="fa-solid fa-temperature-full text-rose-500 text-base animate-bounce"></i>
+          <span class="text-xs font-bold text-rose-700">우리 반 온도:</span>
+          <span id="temp-display" class="text-xs font-black text-rose-600">36.5℃</span>
+          <div class="w-16 sm:w-20 bg-rose-200 rounded-full h-2 overflow-hidden ml-1">
+            <div id="temp-bar" class="bg-gradient-to-r from-rose-400 to-red-500 h-2 rounded-full transition-all duration-700" style="width: 36%;"></div>
+          </div>
+        </div>
+
+        <button id="header-action-btn" onclick="openModal('news-selector-modal')" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl border border-slate-300 transition flex items-center space-x-1.5 shadow-sm active:scale-95">
+          <i class="fa-regular fa-newspaper text-indigo-600"></i>
+          <span>기사 바꾸기</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. 뉴스 기사 모드 메인 뷰 (10인치 태블릿 md 해상도에서 2열 배치 최적화) -->
+  <main id="view-news" class="max-w-7xl mx-auto px-3 sm:px-4 py-4 flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 w-full">
+    
+    <!-- 좌측: 기사 본문 영역 (10인치 태블릿 5단) -->
+    <section class="md:col-span-5 flex flex-col space-y-3">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col h-full">
+        <!-- 기사 태그 및 날짜 -->
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-2.5 pb-2.5 border-b border-slate-100">
+          <div class="flex items-center space-x-2">
+            <span id="article-badge" class="px-2.5 py-1 rounded-lg font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs">
+              <i class="fa-solid fa-school mr-1"></i> 우리 학교 미담
+            </span>
+            <span id="article-category" class="font-semibold text-slate-500 text-xs">정보통신 나눔</span>
+          </div>
+          <span id="article-date">2026.09.28</span>
+        </div>
+
+        <!-- 기사 제목 -->
+        <h2 id="article-title" class="text-lg sm:text-xl font-black text-slate-900 leading-snug mb-3 tracking-tight">
+          "포기하지 않는 마음" 체육대회 마지막 주자로 끝까지 달린 민우 학생
+        </h2>
+
+        <!-- 기사 대표 이미지/일러스트 (태블릿에 적당한 높이 유지) -->
+        <div id="article-img-box" class="w-full h-40 sm:h-44 rounded-2xl bg-gradient-to-br from-amber-100 via-orange-50 to-amber-200 border border-amber-200 flex flex-col items-center justify-center p-3 relative overflow-hidden mb-3 shadow-inner">
+          <div class="text-5xl mb-1.5 animate-gentle">🏃‍♂️💨🏅</div>
+          <span class="text-xs font-bold text-amber-800 bg-white/85 px-3 py-1 rounded-full shadow-sm backdrop-blur-sm">
+            함께 응원하며 만든 감동의 완주
+          </span>
+        </div>
+
+        <!-- 기사 내용 -->
+        <div class="flex-1 overflow-y-auto custom-scroll pr-1 max-h-56 sm:max-h-64 md:max-h-none">
+          <p id="article-body" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2 whitespace-pre-line font-medium">
+            지난 25일 교내 가을 체육대회 계주 경기에서 발목을 살짝 삔 2학년 민우 학생이 끝까지 포기하지 않고 결승선을 통과해 큰 감동을 주었습니다.
+            
+            넘어질 뻔한 위기 속에서도 "끝까지 해보겠다"며 일어난 민우 군을 향해 친구들은 힘찬 박수와 함성을 보냈습니다. 결승선 앞에서 기다리던 같은 반 친구들은 민우를 따뜻하게 안아주었습니다.
+            
+            민우 군은 "친구들이 옆에서 목이 터져라 외쳐준 응원 덕분에 끝까지 달릴 수 있었다"며 밝은 미소를 지었습니다.
+          </p>
+        </div>
+
+        <!-- 기사 낭독 및 칭찬 버튼 -->
+        <div class="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between">
+          <button onclick="readArticleTTS()" class="text-xs font-bold text-slate-600 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 px-3 py-2 rounded-xl transition flex items-center space-x-1.5 border border-slate-200 active:scale-95">
+            <i class="fa-solid fa-volume-high text-indigo-500"></i>
+            <span>기사 소리 내어 읽기</span>
+          </button>
+          <button onclick="addArticleCheer()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-2 rounded-xl transition flex items-center space-x-1.5 border border-rose-200 shadow-sm active:scale-95">
+            <i class="fa-solid fa-heart text-rose-500 animate-pulse"></i>
+            <span id="article-cheer-count">응원해요 48</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 우측: 선플 작성 및 함께 보는 댓글 피드 (10인치 태블릿 7단) -->
+    <section class="md:col-span-7 flex flex-col space-y-3">
+      
+      <!-- 선플 입력 카드 -->
+      <div class="bg-white rounded-3xl border border-indigo-200 shadow-sm p-4 sm:p-5 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full blur-2xl -z-0 pointer-events-none"></div>
+
+        <div class="flex items-center justify-between mb-2.5 relative z-10">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">예쁜 선플 남기기</h3>
+          </div>
+          <!-- 학생 캐릭터/이름 선택 (터치 크기 확보) -->
+          <div class="flex items-center space-x-2">
+            <button onclick="cycleAvatar()" id="avatar-btn" class="w-9 h-9 rounded-full bg-indigo-100 border border-indigo-300 flex items-center justify-center text-base shadow-sm active:scale-95" title="캐릭터 바꾸기">
+              🐰
+            </button>
+            <input type="text" id="author-name" value="행복한 토끼" maxlength="8" class="text-xs font-bold bg-slate-100 border border-slate-300 rounded-xl px-2.5 py-1.5 w-24 text-center focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          </div>
+        </div>
+
+        <!-- 1. 원클릭 추천 선플 칩 (태블릿 터치 친화적 패딩) -->
+        <div class="mb-2.5 relative z-10">
+          <p class="text-[11px] font-bold text-slate-500 mb-1.5 flex items-center">
+            <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> 누르면 바로 달리는 추천 선플:
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="quickSubmit('끝까지 포기하지 않은 민우야, 정말 멋있었어! 최고야! 👍')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-full px-3 py-1.5 font-semibold transition active:scale-95">
+              👏 끝까지 달린 민우야 멋있었어!
+            </button>
+            <button onclick="quickSubmit('너의 용기 있는 모습에 나도 큰 힘을 얻었어! 항상 응원해! 💖')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 rounded-full px-3 py-1.5 font-semibold transition active:scale-95">
+              💖 너의 용기에 큰 힘을 얻었어!
+            </button>
+            <button onclick="quickSubmit('친구를 꼭 안아준 친구들의 마음도 너무 따뜻해요! 🥰')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-full px-3 py-1.5 font-semibold transition active:scale-95">
+              🥰 안아준 친구들 마음도 감동이야!
+            </button>
+            <button onclick="quickSubmit('발목 얼른 낫고, 다음에도 다치지 말고 함께 달리자! 🌸')" class="text-xs bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 rounded-full px-3 py-1.5 font-semibold transition active:scale-95">
+              🌸 발목 얼른 낫길 바랄게!
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 키워드 조각 조합 버튼 (문장 완성형) -->
+        <div class="mb-2.5 bg-slate-50 p-2.5 rounded-2xl border border-slate-200 relative z-10">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-indigo-700 flex items-center">
+              <i class="fa-solid fa-puzzle-piece mr-1 text-indigo-500"></i> 단어를 콕콕 눌러 문장 만들기:
+            </span>
+            <button onclick="clearInput()" class="text-[11px] text-slate-400 hover:text-slate-600 underline">지우기</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="appendKeyword('너의 노력이 ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">너의 노력이</button>
+            <button onclick="appendKeyword('정말 자랑스러워! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">정말 자랑스러워!</button>
+            <button onclick="appendKeyword('언제나 널 ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">언제나 널</button>
+            <button onclick="appendKeyword('온 마음으로 응원할게! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">온 마음으로 응원할게!</button>
+            <button onclick="appendKeyword('힘내자 친구야! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">힘내자 친구야!</button>
+            <button onclick="appendKeyword('따뜻한 마음에 감동받았어! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">따뜻한 마음에 감동받았어!</button>
+            <button onclick="appendKeyword('💖 ')" class="text-sm bg-white hover:bg-rose-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">💖</button>
+            <button onclick="appendKeyword('👍 ')" class="text-sm bg-white hover:bg-amber-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">👍</button>
+            <button onclick="appendKeyword('👏 ')" class="text-sm bg-white hover:bg-indigo-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">👏</button>
+            <button onclick="appendKeyword('✨ ')" class="text-sm bg-white hover:bg-yellow-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">✨</button>
+          </div>
+        </div>
+
+        <!-- 3. 직접 입력 텍스트창 및 전송 (10인치 태블릿 터치 높이 확보) -->
+        <div class="flex items-center space-x-2 relative z-10">
+          <div class="relative flex-1">
+            <input type="text" id="comment-input" placeholder="키워드를 누르거나 직접 따뜻한 선플을 입력하세요..." class="w-full bg-slate-100 border border-slate-300 rounded-2xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition pr-10">
+            <button onclick="readCurrentInputTTS()" class="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600 transition" title="내가 쓴 글 미리 듣기">
+              <i class="fa-solid fa-volume-low"></i>
+            </button>
+          </div>
+          <button onclick="submitComment()" class="bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-2xl shadow-md shadow-indigo-200 transition transform active:scale-95 flex items-center space-x-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>선플 달기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 다 함께 보는 선플 모음 피드 -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col flex-1">
+        <div class="flex items-center justify-between mb-2.5 pb-2.5 border-b border-slate-100">
+          <div class="flex items-center space-x-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">함께 보는 우리 반 선플 피드</h3>
+            <span id="comment-total-badge" class="bg-indigo-100 text-indigo-700 font-extrabold text-xs px-2 py-0.5 rounded-full">5개</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="toggleVoiceAutoPlay()" id="voice-toggle-btn" class="text-xs bg-slate-100 text-slate-600 hover:text-indigo-600 px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold transition flex items-center space-x-1 active:scale-95">
+              <i class="fa-solid fa-volume-xmark" id="voice-icon"></i>
+              <span id="voice-status-text">음성 자동읽기 끔</span>
+            </button>
+            <button onclick="readAllComments()" class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg border border-indigo-200 font-bold transition flex items-center space-x-1 active:scale-95">
+              <i class="fa-solid fa-play"></i>
+              <span>모두 듣기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 댓글 목록 리스트 (10인치 태블릿 화면에 맞춘 높이 조정) -->
+        <div id="comment-list" class="space-y-2.5 overflow-y-auto max-h-[300px] sm:max-h-[360px] md:max-h-[420px] custom-scroll pr-1 flex-1">
+          <!-- JS로 동적 렌더링 -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 2. 인스타 스토리 모드 메인 뷰 (10인치 태블릿 md 해상도 최적화) -->
+  <main id="view-story" class="max-w-7xl mx-auto px-3 sm:px-4 py-4 flex-1 hidden flex-col w-full space-y-4">
+    
+    <!-- 인스타 스토리 링 아바타 바 -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-2.5 sm:p-3 shadow-sm flex items-center space-x-3 overflow-x-auto custom-scroll">
+      <span class="text-xs font-black text-slate-400 px-2 flex items-center whitespace-nowrap">
+        <i class="fa-brands fa-instagram text-rose-500 mr-1.5 text-sm"></i>
+        스토리 목록:
+      </span>
+      <div id="story-avatars-list" class="flex items-center space-x-3">
+        <!-- JS로 스토리 원형 목록 렌더링 -->
+      </div>
+    </div>
+
+    <!-- 스토리 메인 뷰어 그리드 -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-start">
+      
+      <!-- 좌측: 모바일 인스타그램 스토리 화면 프레임 (10인치 태블릿 5단) -->
+      <section class="md:col-span-5 flex justify-center">
+        <div class="w-full max-w-sm rounded-[34px] bg-slate-900 p-3 sm:p-3.5 shadow-xl border-4 border-slate-800 relative overflow-hidden">
+          
+          <!-- 스마트폰 화면 내부 컨테이너 -->
+          <div id="story-screen" class="relative rounded-[26px] h-[500px] sm:h-[530px] flex flex-col justify-between overflow-hidden p-4 select-none transition-all duration-500 bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-white">
+            
+            <!-- 1. 상단 프로그레스 바 리스트 -->
+            <div id="story-progress-bars" class="flex items-center space-x-1.5 z-20 pt-1">
+              <!-- JS로 진행 게이지 바 렌더링 -->
+            </div>
+
+            <!-- 2. 스토리 작성자 정보 헤더 -->
+            <div class="flex items-center justify-between z-20 mt-2">
+              <div class="flex items-center space-x-2.5">
+                <div id="story-author-avatar" class="w-9 h-9 rounded-full bg-white/20 border-2 border-white flex items-center justify-center text-lg backdrop-blur-md">
+                  🏃
+                </div>
+                <div>
+                  <div class="flex items-center space-x-1.5">
+                    <span id="story-author-name" class="text-xs font-black tracking-tight text-white drop-shadow">minwoo_run</span>
+                    <span id="story-time" class="text-[10px] text-white/70">2시간 전</span>
+                  </div>
+                  <span id="story-location" class="text-[10px] text-white/80 font-medium flex items-center drop-shadow">
+                    <i class="fa-solid fa-location-dot text-[9px] mr-1 text-rose-400"></i>
+                    학교 대운동장
+                  </span>
+                </div>
+              </div>
+
+              <!-- 스토리 음성 듣기 & 일시정지 버튼 -->
+              <div class="flex items-center space-x-1.5">
+                <button onclick="readStoryTTS()" class="w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-xs text-white backdrop-blur-md transition active:scale-90" title="스토리 소리 내어 읽기">
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+                <button onclick="toggleStoryPlay()" id="story-play-btn" class="w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-xs text-white backdrop-blur-md transition active:scale-90" title="일시정지/재생">
+                  <i class="fa-solid fa-pause"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. 스토리 메인 콘텐츠 (중앙) -->
+            <div class="flex-1 flex flex-col items-center justify-center text-center px-3 z-20 py-3 relative">
+              <!-- 좌/우 터치 영역 (스토리 넘기기) -->
+              <div onclick="prevStory()" class="absolute left-0 top-0 w-1/3 h-full z-10 cursor-pointer" title="이전 스토리"></div>
+              <div onclick="nextStory()" class="absolute right-0 top-0 w-1/3 h-full z-10 cursor-pointer" title="다음 스토리"></div>
+
+              <!-- 스토리 대표 이모지 및 애니메이션 -->
+              <div id="story-big-emoji" class="text-6xl sm:text-7xl mb-3 animate-gentle drop-shadow-2xl">
+                🏃‍♂️💨🏅
+              </div>
+
+              <!-- 스토리 텍스트 오버레이 카드 -->
+              <div class="bg-black/50 backdrop-blur-md border border-white/20 rounded-2xl p-3.5 shadow-xl max-w-xs">
+                <h3 id="story-title" class="text-sm sm:text-base font-black leading-snug mb-1 text-white">
+                  끝까지 포기하지 않고 완주 성공!
+                </h3>
+                <p id="story-body" class="text-xs text-white/90 leading-relaxed font-medium">
+                  친구들의 뜨거운 응원 덕분에 결승선까지 달릴 수 있었어! 우리 반 모두 고마워 💖
+                </p>
+              </div>
+
+              <!-- 스토리 참여형 스티커 배지 -->
+              <div id="story-sticker-badge" class="mt-3 bg-white/90 text-slate-900 font-extrabold text-xs px-3 py-1.5 rounded-full shadow-lg border border-white/50 backdrop-blur-md flex items-center space-x-1.5 animate-pulse">
+                <span>💬 따뜻한 응원 한마디 남겨줘!</span>
+              </div>
+            </div>
+
+            <!-- 4. 스토리 하단 빠른 하트 & 이전/다음 화살표 (태블릿 터치 개선) -->
+            <div class="flex items-center justify-between z-20 pt-2 border-t border-white/10">
+              <button onclick="prevStory()" class="text-xs text-white/80 hover:text-white flex items-center space-x-1 bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-full transition active:scale-95">
+                <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                <span>이전</span>
+              </button>
+              
+              <div class="flex items-center space-x-2 sm:space-x-3">
+                <button onclick="sendStoryReaction('❤️')" class="text-lg hover:scale-125 transition transform active:scale-95" title="하트 보내기">❤️</button>
+                <button onclick="sendStoryReaction('👏')" class="text-lg hover:scale-125 transition transform active:scale-95" title="박수 보내기">👏</button>
+                <button onclick="sendStoryReaction('🔥')" class="text-lg hover:scale-125 transition transform active:scale-95" title="불꽃 응원">🔥</button>
+                <button onclick="sendStoryReaction('🥳')" class="text-lg hover:scale-125 transition transform active:scale-95" title="축하">🥳</button>
+              </div>
+
+              <button onclick="nextStory()" class="text-xs text-white/80 hover:text-white flex items-center space-x-1 bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-full transition active:scale-95">
+                <span>다음</span>
+                <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </button>
+            </div>
+
+            <!-- 감성 배경 블러 원 -->
+            <div class="absolute -top-12 -left-12 w-48 h-48 bg-rose-500/30 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-12 -right-12 w-48 h-48 bg-indigo-500/30 rounded-full blur-3xl pointer-events-none"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측: 스토리에 선플 달기 & 실시간 응원 메시지 피드 (10인치 태블릿 7단) -->
+      <section class="md:col-span-7 flex flex-col space-y-3">
+        
+        <!-- 스토리 전용 답장 카드 -->
+        <div class="bg-white rounded-3xl border border-rose-200 shadow-sm p-4 sm:p-5 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-rose-50 rounded-full blur-2xl -z-0 pointer-events-none"></div>
+
+          <div class="flex items-center justify-between mb-2.5 relative z-10">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
+                <span id="reply-target-name" class="text-rose-600">민우</span>의 스토리에 답장하기
+              </h3>
+            </div>
+            <!-- 내 아바타 -->
+            <div class="flex items-center space-x-2">
+              <button onclick="cycleStoryAvatar()" id="story-my-avatar-btn" class="w-9 h-9 rounded-full bg-rose-50 border border-rose-300 flex items-center justify-center text-base shadow-sm active:scale-95" title="캐릭터 바꾸기">
+                🐰
+              </button>
+              <input type="text" id="story-author-input" value="행복한 토끼" maxlength="8" class="text-xs font-bold bg-slate-100 border border-slate-300 rounded-xl px-2.5 py-1.5 w-24 text-center focus:outline-none focus:ring-2 focus:ring-rose-400">
+            </div>
+          </div>
+
+          <!-- 1. 원클릭 추천 스토리 답장 칩 -->
+          <div class="mb-2.5 relative z-10">
+            <p class="text-[11px] font-bold text-slate-500 mb-1.5 flex items-center">
+              <i class="fa-solid fa-bolt text-rose-500 mr-1"></i> 누르면 바로 전송되는 추천 선플 답장:
+            </p>
+            <div id="story-quick-chips" class="flex flex-wrap gap-1.5">
+              <!-- JS로 스토리별 추천 칩 동적 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 2. 단어 조각 조합기 -->
+          <div class="mb-2.5 bg-slate-50 p-2.5 rounded-2xl border border-slate-200 relative z-10">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold text-rose-700 flex items-center">
+                <i class="fa-solid fa-puzzle-piece mr-1 text-rose-500"></i> 단어를 콕콕 눌러 답장 만들기:
+              </span>
+              <button onclick="clearStoryInput()" class="text-[11px] text-slate-400 hover:text-slate-600 underline">지우기</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="appendStoryKeyword('스토리 보니까 ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">스토리 보니까</button>
+              <button onclick="appendStoryKeyword('정말 멋져! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">정말 멋져!</button>
+              <button onclick="appendStoryKeyword('항상 힘내자! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">항상 힘내자!</button>
+              <button onclick="appendStoryKeyword('오늘 하루 최고였어! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">오늘 하루 최고였어!</button>
+              <button onclick="appendStoryKeyword('완전 감동이야! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">완전 감동이야!</button>
+              <button onclick="appendStoryKeyword('💖 ')" class="text-sm bg-white hover:bg-rose-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">💖</button>
+              <button onclick="appendStoryKeyword('🔥 ')" class="text-sm bg-white hover:bg-orange-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">🔥</button>
+              <button onclick="appendStoryKeyword('👏 ')" class="text-sm bg-white hover:bg-amber-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">👏</button>
+            </div>
+          </div>
+
+          <!-- 3. 직접 입력창 & 전송 (10인치 태블릿 터치 높이 확보) -->
+          <div class="flex items-center space-x-2 relative z-10">
+            <div class="relative flex-1">
+              <input type="text" id="story-comment-input" placeholder="스토리에 보낼 따뜻한 응원을 남겨보세요..." class="w-full bg-slate-100 border border-slate-300 rounded-2xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition pr-10">
+              <button onclick="readStoryCurrentInputTTS()" class="absolute right-3 top-2.5 text-slate-400 hover:text-rose-600 transition" title="내가 쓴 글 미리 듣기">
+                <i class="fa-solid fa-volume-low"></i>
+              </button>
+            </div>
+            <button onclick="submitStoryComment()" class="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-2xl shadow-md shadow-rose-200 transition transform active:scale-95 flex items-center space-x-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>답장 보내기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 스토리 실시간 응원 답장 피드 -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col flex-1">
+          <div class="flex items-center justify-between mb-2.5 pb-2.5 border-b border-slate-100">
+            <div class="flex items-center space-x-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">이 스토리에 도착한 선플 답장</h3>
+              <span id="story-comment-total-badge" class="bg-rose-100 text-rose-700 font-extrabold text-xs px-2 py-0.5 rounded-full">3개</span>
+            </div>
+            <button onclick="readAllStoryComments()" class="text-xs bg-rose-50 text-rose-700 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg border border-rose-200 font-bold transition flex items-center space-x-1 active:scale-95">
+              <i class="fa-solid fa-play"></i>
+              <span>답장 모두 듣기</span>
+            </button>
+          </div>
+
+          <!-- 스토리 댓글 리스트 (10인치 태블릿 높이 최적화) -->
+          <div id="story-comment-list" class="space-y-2.5 overflow-y-auto max-h-[300px] sm:max-h-[360px] md:max-h-[420px] custom-scroll pr-1 flex-1">
+            <!-- JS로 동적 렌더링 -->
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="news-selector-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center space-x-2">
+          <i class="fa-regular fa-newspaper text-indigo-600"></i>
+          <span>수업할 기사 선택하기</span>
+        </h3>
+        <button onclick="closeModal('news-selector-modal')" class="text-slate-400 hover:text-slate-600 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 mb-5 max-h-80 overflow-y-auto custom-scroll pr-1">
+        <!-- 기사 1 -->
+        <div onclick="switchArticle(0)" class="p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 cursor-pointer transition flex items-start space-x-3">
+          <span class="text-2xl p-2 bg-amber-50 rounded-xl border border-amber-200">🏃‍♂️</span>
+          <div class="flex-1">
+            <h4 class="text-sm font-bold text-slate-900">체육대회 계주 민우 학생의 완주</h4>
+            <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">넘어질 뻔한 위기 속에서도 끝까지 포기하지 않고 달린 감동 이야기</p>
+          </div>
+        </div>
+        <!-- 기사 2 -->
+        <div onclick="switchArticle(1)" class="p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 cursor-pointer transition flex items-start space-x-3">
+          <span class="text-2xl p-2 bg-emerald-50 rounded-xl border border-emerald-200">🎨</span>
+          <div class="flex-1">
+            <h4 class="text-sm font-bold text-slate-900">도서관 벽화를 함께 완성한 미술 동아리</h4>
+            <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">친구들과 힘을 모아 칙칙했던 도서관 벽을 밝은 무지개 동산으로 바꾼 이야기</p>
+          </div>
+        </div>
+        <!-- 기사 3 -->
+        <div onclick="switchArticle(2)" class="p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 cursor-pointer transition flex items-start space-x-3">
+          <span class="text-2xl p-2 bg-sky-50 rounded-xl border border-sky-200">🐕</span>
+          <div class="flex-1">
+            <h4 class="text-sm font-bold text-slate-900">길 잃은 아기 강아지를 가족 품에 돌려보낸 학생들</h4>
+            <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">하굣길에 발견한 강아지를 보살피고 주인을 찾아준 훈훈한 소식</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeModal('news-selector-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2 rounded-xl transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notice-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
+      <div id="notice-icon" class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-3xl mb-3 bg-amber-100 text-amber-600">
+        💡
+      </div>
+      <h4 id="notice-title" class="text-base font-extrabold text-slate-900 mb-1">안내</h4>
+      <p id="notice-msg" class="text-xs text-slate-600 mb-5 leading-relaxed font-medium">내용</p>
+      <button onclick="closeModal('notice-modal')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-xl shadow transition">
+        확인
+      </button>
+    </div>
+  </div>
+
+  <!-- 실시간 클라우드 연동 상태 및 설정 모달 -->
+  <div id="cloud-config-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
+        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center space-x-2">
+          <i class="fa-solid fa-tower-broadcast text-indigo-600"></i>
+          <span>실시간 다중 기기 연동 안내</span>
+        </h3>
+        <button onclick="closeModal('cloud-config-modal')" class="text-slate-400 hover:text-slate-600 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600 leading-relaxed mb-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+          <p class="font-extrabold text-emerald-800 flex items-center mb-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+            현재 <span id="current-channel-name" class="font-mono text-indigo-700 mx-1">silver-kashata</span> 채널 실시간 활성화됨
+          </p>
+          <p class="text-[11px] text-emerald-700">
+            교실의 모든 10인치 태블릿에서 동일한 Netlify 주소로 접속하면 댓글, 답장, 좋아요, 온도가 0.1초 만에 자동으로 공유됩니다.
+          </p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <p class="font-bold text-slate-800 mb-1">💡 다른 기기에서 실시간 동기화 확인 방법</p>
+          <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-600">
+            <li>학생 태블릿과 교사용 기기에서 <strong>silver-kashata-0b1658.netlify.app</strong> 접속</li>
+            <li>한 기기에서 추천 선플 버튼 클릭 또는 댓글 등록</li>
+            <li>다른 기기 화면에서 댓글과 온도가 즉시 갱신되는지 확인!</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeModal('cloud-config-modal')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-xl shadow transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, collection, onSnapshot, addDoc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* 기사 데이터 모음 */
+    const ARTICLES = [
+      {
+        id: 0,
+        badge: "우리 학교 미담",
+        category: "스포츠 & 우정",
+        date: "2026.09.28",
+        title: '"포기하지 않는 마음" 체육대회 마지막 주자로 끝까지 달린 민우 학생',
+        emoji: "🏃‍♂️💨🏅",
+        imgBg: "from-amber-100 via-orange-50 to-amber-200",
+        imgText: "함께 응원하며 만든 감동의 완주",
+        body: `지난 25일 교내 가을 체육대회 계주 경기에서 발목을 살짝 삔 2학년 민우 학생이 끝까지 포기하지 않고 결승선을 통과해 큰 감동을 주었습니다.
+        
+넘어질 뻔한 위기 속에서도 "끝까지 해보겠다"며 일어난 민우 군을 향해 친구들은 힘찬 박수와 함성을 보냈습니다. 결승선 앞에서 기다리던 같은 반 친구들은 민우를 따뜻하게 안아주었습니다.
+
+민우 군은 "친구들이 옆에서 목이 터져라 외쳐준 응원 덕분에 끝까지 달릴 수 있었다"며 밝은 미소를 지었습니다.`
+      },
+      {
+        id: 1,
+        badge: "동아리 나눔",
+        category: "예술 & 봉사",
+        date: "2026.09.27",
+        title: '도서관 벽을 무지개빛 희망으로 채운 2학년 미술 동아리 친구들',
+        emoji: "🎨🌈📚",
+        imgBg: "from-emerald-100 via-teal-50 to-emerald-200",
+        imgText: "친구들의 손길로 다시 태어난 밝은 도서관",
+        body: `우리 학교 미술 동아리 학생들이 주말을 반납하고 어둡고 낡았던 도서관 입구 벽면을 화사한 동화 속 무지개 동산 벽화로 새롭게 단장했습니다.
+
+그림 솜씨가 조금 서툰 친구들도 붓을 나눠 쥐며 서로 물감을 묻혀주고 도와주는 따뜻한 풍경이 이어졌습니다. 벽화 아래에는 "책 속에서 날아오를 너의 꿈을 응원해"라는 문구도 새겨졌습니다.
+
+도서관을 찾은 학생들은 "학교에 올 때마다 마음이 환해진다"며 엄지를 치켜세웠습니다.`
+      },
+      {
+        id: 2,
+        badge: "따뜻한 생명",
+        category: "동물 사랑",
+        date: "2026.09.26",
+        title: '하굣길 풀숲에 떨고 있던 아기 강아지, 지혜롭게 가족 품으로 돌려보내',
+        emoji: "🐕🏡💖",
+        imgBg: "from-sky-100 via-blue-50 to-indigo-100",
+        imgText: "작은 생명을 소중히 아끼는 착한 마음",
+        body: `하굣길 비를 피해 풀숲에서 떨고 있던 유기견 아기 강아지를 발견한 2학년 학생들이 차분하게 임시 보호하고 동네 게시판에 글을 올려 반나절 만에 주인을 찾아주었습니다.
+
+학생들은 강아지가 다치지 않도록 체온을 유지해주고 안전한 장소로 옮긴 후 담임 선생님께 곧바로 연락을 취하는 지혜를 발휘했습니다.
+
+강아지를 되찾은 동네 주민 할머니께서는 학생들의 손을 꼭 잡으시며 연신 고마움의 눈물을 흘리셨습니다.`
+      }
+    ];
+
+    /* 아바타 목록 */
+    const AVATARS = ["🐰", "🐻", "🐯", "🐶", "🐱", "🐼", "🦊", "🐨"];
+    const DEFAULT_NICKNAMES = ["행복한 토끼", "듬직한 곰", "용감한 호랑이", "다정한 강아지", "빛나는 고양이", "귀여운 판다", "영리한 여우", "포근한 코알라"];
+    let currentAvatarIndex = 0;
+
+    let currentArticleIndex = 0;
+    let articleCheers = 48;
+    let currentTemperature = 36.5;
+
+    /* 새롭게 개편된 인스타그램 스토리 데이터 */
+    const STORIES = [
+      {
+        id: 0,
+        author: "fresh_bakery_2",
+        authorName: "제과제빵_은서",
+        avatar: "🥐",
+        time: "1시간 전",
+        location: "가사실습실 제과제빵 코너",
+        gradient: "from-amber-600 via-orange-600 to-yellow-700",
+        emoji: "🥐✨🧈",
+        title: "오늘 처음으로 소금빵 굽기 성공!",
+        body: "온도 조절이 어려워서 매번 탔었는데, 오늘 드디어 노릇노릇하고 겉바속촉한 소금빵이 완성됐어요! 갓 구운 고소한 버터 냄새 대박 😋",
+        sticker: "🧈 따뜻할 때 친구들이랑 나눠먹자!",
+        chips: [
+          "우와! 진짜 맛있어 보여! 빵집 차려도 되겠어 🥐",
+          "포기하지 않고 끝까지 연습해서 성공했네! 대단해 ✨",
+          "나도 한 입만 주면 안 돼? 냄새 여기까지 나는 것 같아 😋",
+          "은서야 노력하는 모습이 제일 멋있어! 최고! 👍"
+        ]
+      },
+      {
+        id: 1,
+        author: "badminton_jun",
+        authorName: "배드민턴_준우",
+        avatar: "🏸",
+        time: "2시간 전",
+        location: "체육관 2코트",
+        gradient: "from-emerald-600 via-teal-600 to-cyan-800",
+        emoji: "🏸🔥🏅",
+        title: "방과 후 배드민턴 랠리 10회 연속 성공!",
+        body: "맨날 세 번 만에 셔틀콕 떨어뜨렸는데, 오늘 짝꿍 지호랑 땀 뻘뻘 흘리며 집중했더니 연속 12번 성공했어요! 너무 뿌듯해요 😆",
+        sticker: "🔥 다음 목표는 20회 연속 랠리!",
+        chips: [
+          "12번 연속이라니 완전 국가대표급이다! 🏸",
+          "매일 방과 후에 땀 흘리더니 결실을 맺었네! 멋져 🔥",
+          "짝꿍이랑 호흡 맞추는 모습 보기 좋았어! 파이팅 👏",
+          "다음 20회 도전도 내가 옆에서 열심히 응원할게! 💖"
+        ]
+      },
+      {
+        id: 2,
+        author: "tomato_farm_class",
+        authorName: "생태텃밭_지민",
+        avatar: "🍅",
+        time: "3시간 전",
+        location: "우리 반 창가 햇살 텃밭",
+        gradient: "from-rose-600 via-red-600 to-pink-700",
+        emoji: "🍅🌱☀️",
+        title: "우리 반 방울토마토에 첫 빨간 열매가!",
+        body: "매일 아침마다 물 주고 말 걸어줬는데, 초록색 꼬마 열매가 드디어 새빨갛고 예쁘게 익었어요! 너무 기특하고 신기해요 🍅✨",
+        sticker: "🌱 작은 생명을 소중히 가꿔요",
+        chips: [
+          "지민이가 매일 아침 정성껏 물 주더니 해냈네! 🍅",
+          "빨갛게 익은 게 보석처럼 너무 예쁘다 ✨",
+          "생명을 사랑하는 지민이 마음이 더 예뻐요 🥰",
+          "다 같이 맛있게 나눠 먹는 날 기대할게! 🌱"
+        ]
+      },
+      {
+        id: 3,
+        author: "chorus_harmony",
+        authorName: "축제합창_다온",
+        avatar: "🎶",
+        time: "오늘 점심",
+        location: "음악실 피아노 앞",
+        gradient: "from-indigo-600 via-purple-600 to-pink-700",
+        emoji: "🎶🎤✨",
+        title: "축제 합창 3부 화음 처음으로 딱 맞았어요!",
+        body: "알토랑 소프라노 음정이 안 맞아서 힘들었는데, 오늘 점심시간 마지막 연습 때 화음이 환상적으로 어우러졌어요! 온몸에 감동 소름 돋음 😭",
+        sticker: "🎤 하나가 된 우리 반 목소리!",
+        chips: [
+          "음악실 지나가다 들었는데 진짜 천사의 목소리 같았어 🎶",
+          "점심시간마다 모여서 연습하더니 정말 감동이야 👏",
+          "축제 때 우리 반 무대 1등 할 것 같아! 파이팅 ✨",
+          "다온이랑 합창단 친구들 모두 진심으로 응원해 💖"
+        ]
+      }
+    ];
+
+    /* 기본 오프라인 댓글 데이터 (초기 표시 및 폴백) */
+    let localNewsComments = [
+      { id: 101, articleId: 0, author: "다정한 강아지", avatar: "🐶", text: "끝까지 달린 민우야, 포기하지 않는 모습이 정말 멋있었어! 💖", likes: 12, time: "10분 전", createdAt: Date.now() - 600000 },
+      { id: 102, articleId: 0, author: "빛나는 고양이", avatar: "🐱", text: "넘어져도 툭툭 털고 일어난 네가 우리 반의 진정한 영웅이야 👍", likes: 8, time: "25분 전", createdAt: Date.now() - 1500000 }
+    ];
+
+    let localStoryComments = [
+      { id: 201, storyId: 0, author: "빛나는 고양이", avatar: "🐱", text: "갓 구운 소금빵 냄새 여기까지 나는 것 같아! 최고야 은서야 🥐", likes: 5, time: "30분 전", createdAt: Date.now() - 1800000 },
+      { id: 202, storyId: 1, author: "듬직한 곰", avatar: "🐻", text: "랠리 10번 넘은 거 대단하다! 다음엔 나랑도 한판 치자 🏸🔥", likes: 4, time: "40분 전", createdAt: Date.now() - 2400000 },
+      { id: 203, storyId: 2, author: "행복한 토끼", avatar: "🐰", text: "방울토마토 진짜 싱싱하고 탐스러워요! 물 준 정성 가득 🍅", likes: 6, time: "1시간 전", createdAt: Date.now() - 3600000 },
+      { id: 204, storyId: 3, author: "영리한 여우", avatar: "🦊", text: "음악실 앞에서 들었는데 화음 진짜 전율이었어! 축제 기대할게 🎶", likes: 7, time: "오늘", createdAt: Date.now() - 7200000 }
+    ];
+
+    let currentStoryIndex = 0;
+    let isStoryPlaying = true;
+    let currentMainTab = 'news';
+    let isAutoSpeechEnabled = false;
+
+    /* Netlify 및 플랫폼 환경 실시간 동기화 설정 */
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'silver-kashata-0b1658';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let db = null;
+    let auth = null;
+    let isCloudReady = false;
+    let mqttClient = null;
+    const realtimeChannel = 'school/seonple/silver-kashata-0b1658';
+    const myClientId = 'tab_' + Math.random().toString(36).substring(2, 9);
+
+    /* 1. 실시간 웹소켓 통신 초기화 (Netlify 배포 시 즉시 연동) */
+    function initRealtimeSync() {
+      if (typeof mqtt === 'undefined') {
+        renderCurrentView();
+        return;
+      }
+
+      try {
+        // 공용 안전 웹소켓 브로커 연결 (WSS 8084)
+        mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+          clientId: myClientId,
+          clean: true,
+          connectTimeout: 5000,
+          reconnectPeriod: 3000
+        });
+
+        mqttClient.on('connect', () => {
+          console.log('[Realtime] Connected to room:', realtimeChannel);
+          updateSyncBadge(true, '실시간 연동 중');
+          mqttClient.subscribe(realtimeChannel, { qos: 0 });
+
+          // 접속 직후 기존 다른 기기들에 최신 데이터 요청
+          broadcastMessage({
+            type: 'REQUEST_SYNC_DATA',
+            sender: myClientId
+          });
+        });
+
+        mqttClient.on('message', (topic, message) => {
+          try {
+            const payload = JSON.parse(message.toString());
+            if (!payload || payload.sender === myClientId) return;
+
+            handleIncomingRealtimeMessage(payload);
+          } catch (e) {
+            console.debug('Realtime message parse error', e);
+          }
+        });
+
+        mqttClient.on('error', (err) => {
+          console.debug('[Realtime] MQTT Error', err);
+        });
+
+        mqttClient.on('offline', () => {
+          updateSyncBadge(false, '재연결 시도 중');
+        });
+      } catch (err) {
+        console.debug('[Realtime] Init failed', err);
+      }
+    }
+
+    function broadcastMessage(data) {
+      if (mqttClient && mqttClient.connected) {
+        mqttClient.publish(realtimeChannel, JSON.stringify({ ...data, sender: myClientId }));
+      }
+    }
+
+    function handleIncomingRealtimeMessage(payload) {
+      switch (payload.type) {
+        case 'NEW_NEWS_COMMENT':
+          if (!localNewsComments.some(c => c.id === payload.comment.id)) {
+            localNewsComments.unshift(payload.comment);
+            if (currentMainTab === 'news') renderComments();
+            triggerMiniHeart();
+          }
+          break;
+
+        case 'NEW_STORY_COMMENT':
+          if (!localStoryComments.some(c => c.id === payload.reply.id)) {
+            localStoryComments.unshift(payload.reply);
+            if (currentMainTab === 'story') renderStoryComments();
+            triggerMiniHeart();
+          }
+          break;
+
+        case 'LIKE_NEWS_COMMENT':
+          const targetNews = localNewsComments.find(c => c.id === payload.id);
+          if (targetNews) {
+            targetNews.likes = (targetNews.likes || 1) + 1;
+            if (currentMainTab === 'news') renderComments();
+          }
+          break;
+
+        case 'LIKE_STORY_COMMENT':
+          const targetStory = localStoryComments.find(c => c.id === payload.id);
+          if (targetStory) {
+            targetStory.likes = (targetStory.likes || 1) + 1;
+            if (currentMainTab === 'story') renderStoryComments();
+          }
+          break;
+
+        case 'TEMP_UPDATE':
+          if (typeof payload.temperature === 'number') {
+            currentTemperature = payload.temperature;
+            updateTemperatureDisplay(currentTemperature);
+          }
+          if (typeof payload.articleCheers === 'number') {
+            articleCheers = payload.articleCheers;
+            const cheerCountElem = document.getElementById('article-cheer-count');
+            if (cheerCountElem) cheerCountElem.textContent = `응원해요 ${articleCheers}`;
+          }
+          break;
+
+        case 'REQUEST_SYNC_DATA':
+          // 내 기기에 데이터가 있으면 새로 들어온 기기에게 동기화 데이터 전송
+          if (localNewsComments.length > 2 || localStoryComments.length > 4 || currentTemperature > 36.5) {
+            broadcastMessage({
+              type: 'SYNC_STATE_RESPONSE',
+              newsComments: localNewsComments,
+              storyComments: localStoryComments,
+              temperature: currentTemperature,
+              articleCheers: articleCheers
+            });
+          }
+          break;
+
+        case 'SYNC_STATE_RESPONSE':
+          if (Array.isArray(payload.newsComments) && payload.newsComments.length > localNewsComments.length) {
+            localNewsComments = payload.newsComments;
+          }
+          if (Array.isArray(payload.storyComments) && payload.storyComments.length > localStoryComments.length) {
+            localStoryComments = payload.storyComments;
+          }
+          if (typeof payload.temperature === 'number' && payload.temperature > currentTemperature) {
+            currentTemperature = payload.temperature;
+            updateTemperatureDisplay(currentTemperature);
+          }
+          if (typeof payload.articleCheers === 'number' && payload.articleCheers > articleCheers) {
+            articleCheers = payload.articleCheers;
+            const cheerCountElem = document.getElementById('article-cheer-count');
+            if (cheerCountElem) cheerCountElem.textContent = `응원해요 ${articleCheers}`;
+          }
+          renderCurrentView();
+          break;
+      }
+    }
+
+    function updateSyncBadge(isConnected, text) {
+      const badgeText = document.getElementById('cloud-sync-text');
+      if (badgeText) badgeText.textContent = text;
+    }
+
+    /* 2. 플랫폼 내부 Firebase Firestore 초기화 (환경 변수 지원 시) */
+    async function initCloudSync() {
+      initRealtimeSync();
+
+      if (!firebaseConfig) {
+        renderCurrentView();
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Rule 3: 인증 완료 후 쿼리 수행
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const user = auth.currentUser;
+        if (!user) return;
+
+        isCloudReady = true;
+
+        // Rule 1 & 2: 뉴스 댓글 실시간 구독
+        const newsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'news_comments');
+        onSnapshot(newsColRef, (snapshot) => {
+          if (!snapshot.empty) {
+            const list = [];
+            snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            localNewsComments = list;
+            if (currentMainTab === 'news') renderComments();
+          }
+        }, (err) => console.debug("News sync error", err));
+
+        // Rule 1 & 2: 스토리 댓글 실시간 구독
+        const storyColRef = collection(db, 'artifacts', appId, 'public', 'data', 'story_comments');
+        onSnapshot(storyColRef, (snapshot) => {
+          if (!snapshot.empty) {
+            const list = [];
+            snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            localStoryComments = list;
+            if (currentMainTab === 'story') renderStoryComments();
+          }
+        }, (err) => console.debug("Story sync error", err));
+
+        // 전체 통계(선플 온도) 실시간 구독
+        const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'board_stats');
+        onSnapshot(statsDocRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data.temperature) {
+              currentTemperature = Math.min(100, Math.max(36.5, data.temperature));
+              updateTemperatureDisplay(currentTemperature);
+            }
+          }
+        }, (err) => console.debug("Stats sync error", err));
+
+      } catch (err) {
+        console.debug("Cloud sync fallback to realtime channel mode", err);
+      }
+
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      if (currentMainTab === 'news') {
+        renderArticle();
+        renderComments();
+      } else {
+        renderStory();
+        renderStoryComments();
+      }
+    }
+
+    /* 뉴스 기사 렌더링 */
+    function renderArticle() {
+      const art = ARTICLES[currentArticleIndex];
+      document.getElementById('article-badge').innerHTML = `<i class="fa-solid fa-school mr-1"></i> ${escapeHtml(art.badge)}`;
+      document.getElementById('article-category').textContent = art.category;
+      document.getElementById('article-date').textContent = art.date;
+      document.getElementById('article-title').textContent = art.title;
+      document.getElementById('article-body').textContent = art.body;
+      document.getElementById('article-cheer-count').textContent = `응원해요 ${articleCheers}`;
+
+      const imgBox = document.getElementById('article-img-box');
+      imgBox.className = `w-full h-52 rounded-2xl bg-gradient-to-br ${art.imgBg} border border-amber-200 flex flex-col items-center justify-center p-4 relative overflow-hidden mb-4 shadow-inner`;
+      imgBox.innerHTML = `
+        <div class="text-6xl mb-2 animate-gentle">${art.emoji}</div>
+        <span class="text-xs font-bold text-amber-900 bg-white/85 px-3 py-1 rounded-full shadow-sm backdrop-blur-sm">
+          ${escapeHtml(art.imgText)}
+        </span>
+      `;
+    }
+
+    /* 뉴스 댓글 피드 렌더링 */
+    function renderComments() {
+      const list = document.getElementById('comment-list');
+      const filtered = localNewsComments.filter(c => c.articleId === currentArticleIndex);
+      document.getElementById('comment-total-badge').textContent = `${filtered.length}개`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10 text-slate-400">
+            <div class="text-4xl mb-2">💬</div>
+            <p class="text-xs font-bold">아직 등록된 선플이 없어요.</p>
+            <p class="text-[11px] text-slate-400 mt-1">추천 선플 버튼을 눌러 친구에게 첫 번째 용기를 선물해보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => `
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 hover:shadow-md transition flex items-start space-x-3">
+          <div class="w-10 h-10 rounded-2xl bg-white border border-indigo-200 flex items-center justify-center text-xl shadow-sm flex-shrink-0">
+            ${c.avatar}
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">${escapeHtml(c.author)}</span>
+              <span class="text-[10px] text-slate-400">${c.time || '방금 전'}</span>
+            </div>
+            <p class="text-xs md:text-sm text-slate-700 font-semibold mt-1 leading-relaxed">
+              ${escapeHtml(c.text)}
+            </p>
+            <div class="mt-2 flex items-center justify-between">
+              <button onclick="speakText('${escapeQuotes(c.text)}')" class="text-[11px] font-bold text-slate-500 hover:text-indigo-600 transition flex items-center space-x-1">
+                <i class="fa-solid fa-volume-high text-indigo-400"></i>
+                <span>듣기</span>
+              </button>
+              <button onclick="likeNewsComment('${c.id}')" class="text-xs font-bold text-rose-500 hover:text-rose-600 bg-white border border-rose-200 px-2.5 py-1 rounded-full shadow-xs flex items-center space-x-1 transition active:scale-95">
+                <i class="fa-solid fa-heart"></i>
+                <span>${c.likes || 1}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* 스토리 프로필 바 렌더링 */
+    function renderStoryAvatars() {
+      const container = document.getElementById('story-avatars-list');
+      container.innerHTML = STORIES.map((s, idx) => `
+        <div onclick="selectStory(${idx})" class="flex flex-col items-center space-y-1 cursor-pointer flex-shrink-0 group">
+          <div class="w-13 h-13 p-0.5 rounded-full ${idx === currentStoryIndex ? 'bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 ring-2 ring-rose-400' : 'bg-slate-200 hover:bg-slate-300'} transition transform group-hover:scale-105">
+            <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-xl shadow-inner border border-white">
+              ${s.avatar}
+            </div>
+          </div>
+          <span class="text-[11px] font-bold ${idx === currentStoryIndex ? 'text-rose-600 font-black' : 'text-slate-600'} truncate max-w-[76px] text-center">
+            ${s.authorName}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    /* 스토리 본문 렌더링 */
+    function renderStory() {
+      const story = STORIES[currentStoryIndex];
+      const screen = document.getElementById('story-screen');
+      screen.className = `relative rounded-[28px] h-[550px] flex flex-col justify-between overflow-hidden p-4 select-none transition-all duration-500 bg-gradient-to-br ${story.gradient} text-white shadow-inner`;
+
+      // 프로그레스 바 렌더링
+      const pBars = document.getElementById('story-progress-bars');
+      pBars.innerHTML = STORIES.map((_, idx) => `
+        <div class="h-1.5 flex-1 bg-white/30 rounded-full overflow-hidden">
+          <div class="h-full bg-white transition-all duration-300 ${idx < currentStoryIndex ? 'w-full' : (idx === currentStoryIndex ? 'w-full animate-pulse' : 'w-0')}"></div>
+        </div>
+      `).join('');
+
+      document.getElementById('story-author-avatar').textContent = story.avatar;
+      document.getElementById('story-author-name').textContent = story.author;
+      document.getElementById('story-time').textContent = story.time;
+      document.getElementById('story-location').innerHTML = `<i class="fa-solid fa-location-dot text-[9px] mr-1 text-rose-300"></i> ${story.location}`;
+      document.getElementById('story-big-emoji').textContent = story.emoji;
+      document.getElementById('story-title').textContent = story.title;
+      document.getElementById('story-body').textContent = story.body;
+      document.getElementById('story-sticker-badge').innerHTML = `<span>${story.sticker}</span>`;
+      document.getElementById('reply-target-name').textContent = story.authorName;
+
+      // 추천 칩 렌더링
+      const chipsBox = document.getElementById('story-quick-chips');
+      chipsBox.innerHTML = story.chips.map(chip => `
+        <button onclick="quickStorySubmit('${escapeQuotes(chip)}')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 rounded-full px-3 py-1 font-semibold transition active:scale-95">
+          ${chip}
+        </button>
+      `).join('');
+
+      renderStoryAvatars();
+      renderStoryComments();
+    }
+
+    /* 스토리 댓글 피드 렌더링 */
+    function renderStoryComments() {
+      const list = document.getElementById('story-comment-list');
+      const filtered = localStoryComments.filter(c => c.storyId === currentStoryIndex);
+      document.getElementById('story-comment-total-badge').textContent = `${filtered.length}개`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10 text-slate-400">
+            <div class="text-4xl mb-2">📸</div>
+            <p class="text-xs font-bold">아직 이 스토리에 남겨진 응원이 없어요.</p>
+            <p class="text-[11px] text-slate-400 mt-1">친구의 멋진 순간에 첫 번째 따뜻한 답장을 보내보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => `
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 hover:shadow-md transition flex items-start space-x-3">
+          <div class="w-10 h-10 rounded-2xl bg-white border border-rose-200 flex items-center justify-center text-xl shadow-sm flex-shrink-0">
+            ${c.avatar}
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">${escapeHtml(c.author)}</span>
+              <span class="text-[10px] text-slate-400">${c.time || '방금 전'}</span>
+            </div>
+            <p class="text-xs md:text-sm text-slate-700 font-semibold mt-1 leading-relaxed">
+              ${escapeHtml(c.text)}
+            </p>
+            <div class="mt-2 flex items-center justify-between">
+              <button onclick="speakText('${escapeQuotes(c.text)}')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition flex items-center space-x-1">
+                <i class="fa-solid fa-volume-high text-rose-400"></i>
+                <span>듣기</span>
+              </button>
+              <button onclick="likeStoryComment('${c.id}')" class="text-xs font-bold text-rose-500 hover:text-rose-600 bg-white border border-rose-200 px-2.5 py-1 rounded-full shadow-xs flex items-center space-x-1 transition active:scale-95">
+                <i class="fa-solid fa-heart"></i>
+                <span>${c.likes || 1}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* 뉴스 선플 등록 */
+    async function submitComment() {
+      const input = document.getElementById('comment-input');
+      const text = input.value.trim();
+      const author = document.getElementById('author-name').value.trim() || DEFAULT_NICKNAMES[currentAvatarIndex];
+      const avatar = AVATARS[currentAvatarIndex];
+
+      if (!text) {
+        showNotice("💡 선플을 적어주세요", "추천 선플 버튼을 누르거나 따뜻한 말을 작성해 보세요!");
+        return;
+      }
+
+      if (checkBadWords(text)) {
+        showNotice("⚠️ 고운 말을 써요", "친구의 마음에 상처를 줄 수 있는 말이 포함되어 있어요. 응원의 말로 바꿔볼까요?");
+        return;
+      }
+
+      const commentId = 'com_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+      const newComment = {
+        id: commentId,
+        articleId: currentArticleIndex,
+        author: author,
+        avatar: avatar,
+        text: text,
+        likes: 1,
+        time: "방금 전",
+        createdAt: Date.now()
+      };
+
+      input.value = '';
+      triggerConfetti();
+      increaseTemperature(1.5);
+
+      if (isAutoSpeechEnabled) speakText(text);
+
+      // 1. 다중 기기 실시간 브로드캐스트 전송 (Netlify 환경 즉시 동기화)
+      broadcastMessage({
+        type: 'NEW_NEWS_COMMENT',
+        comment: newComment
+      });
+
+      // 2. 플랫폼 클라우드 동기화 (지원 시)
+      if (isCloudReady && auth?.currentUser) {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'news_comments');
+          await addDoc(colRef, newComment);
+        } catch (e) {
+          localNewsComments.unshift(newComment);
+          renderComments();
+        }
+      } else {
+        localNewsComments.unshift(newComment);
+        renderComments();
+      }
+    }
+
+    /* 스토리 답장 등록 */
+    async function submitStoryComment() {
+      const input = document.getElementById('story-comment-input');
+      const text = input.value.trim();
+      const author = document.getElementById('story-author-input').value.trim() || DEFAULT_NICKNAMES[currentAvatarIndex];
+      const avatar = AVATARS[currentAvatarIndex];
+
+      if (!text) {
+        showNotice("💡 응원 답장을 적어주세요", "추천 선플이나 키워드를 눌러 스토리에 따뜻한 마음을 보내보세요!");
+        return;
+      }
+
+      if (checkBadWords(text)) {
+        showNotice("⚠️ 고운 말을 사용해요", "친구의 마음에 상처를 줄 수 있는 말이 포함되어 있어요. 응원의 말로 바꾸어볼까요?");
+        return;
+      }
+
+      const replyId = 'reply_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+      const newReply = {
+        id: replyId,
+        storyId: currentStoryIndex,
+        author: author,
+        avatar: avatar,
+        text: text,
+        likes: 1,
+        time: "방금 전",
+        createdAt: Date.now()
+      };
+
+      input.value = '';
+      triggerConfetti();
+      increaseTemperature(1.5);
+
+      if (isAutoSpeechEnabled) speakText(text);
+
+      // 1. 다중 기기 실시간 브로드캐스트 전송 (Netlify 환경 즉시 동기화)
+      broadcastMessage({
+        type: 'NEW_STORY_COMMENT',
+        reply: newReply
+      });
+
+      // 2. 플랫폼 클라우드 동기화 (지원 시)
+      if (isCloudReady && auth?.currentUser) {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'story_comments');
+          await addDoc(colRef, newReply);
+        } catch (e) {
+          localStoryComments.unshift(newReply);
+          renderStoryComments();
+        }
+      } else {
+        localStoryComments.unshift(newReply);
+        renderStoryComments();
+      }
+    }
+
+    /* 좋아요 처리 */
+    async function likeNewsComment(id) {
+      triggerMiniHeart();
+      increaseTemperature(0.5);
+
+      const target = localNewsComments.find(c => c.id === id);
+      if (target) {
+        target.likes = (target.likes || 1) + 1;
+        renderComments();
+
+        // 실시간 전송
+        broadcastMessage({
+          type: 'LIKE_NEWS_COMMENT',
+          id: id
+        });
+
+        if (isCloudReady && auth?.currentUser && !String(id).startsWith('com_')) {
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'news_comments', id);
+            await updateDoc(docRef, { likes: target.likes });
+          } catch(e) {}
+        }
+      }
+    }
+
+    async function likeStoryComment(id) {
+      triggerMiniHeart();
+      increaseTemperature(0.5);
+
+      const target = localStoryComments.find(c => c.id === id);
+      if (target) {
+        target.likes = (target.likes || 1) + 1;
+        renderStoryComments();
+
+        // 실시간 전송
+        broadcastMessage({
+          type: 'LIKE_STORY_COMMENT',
+          id: id
+        });
+
+        if (isCloudReady && auth?.currentUser && !String(id).startsWith('reply_')) {
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'story_comments', id);
+            await updateDoc(docRef, { likes: target.likes });
+          } catch(e) {}
+        }
+      }
+    }
+
+    /* 온도계 업데이트 */
+    function increaseTemperature(amount) {
+      currentTemperature = Math.min(100, Math.round((currentTemperature + amount) * 10) / 10);
+      updateTemperatureDisplay(currentTemperature);
+
+      // 다중 기기 실시간 전송
+      broadcastMessage({
+        type: 'TEMP_UPDATE',
+        temperature: currentTemperature,
+        articleCheers: articleCheers
+      });
+
+      if (isCloudReady && auth?.currentUser) {
+        try {
+          const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'board_stats');
+          setDoc(statsDocRef, { temperature: currentTemperature }, { merge: true });
+        } catch(e) {}
+      }
+    }
+
+    function updateTemperatureDisplay(temp) {
+      const display = document.getElementById('temp-display');
+      const bar = document.getElementById('temp-bar');
+      if (display) display.textContent = `${temp.toFixed(1)}℃`;
+      if (bar) bar.style.width = `${Math.min(100, Math.max(10, temp))}%`;
+    }
+
+    /* 음성 낭독 (TTS) */
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 0.95;
+      utter.pitch = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
+
+    /* 비속어 필터링 */
+    function checkBadWords(text) {
+      const badList = ["바보", "멍청이", "짜증", "꺼져", "싫어", "못생", "바보야", "죽어"];
+      return badList.some(w => text.includes(w));
+    }
+
+    /* 파티클 효과 */
+    function triggerConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 50,
+          spread: 60,
+          origin: { y: 0.7 }
+        });
+      }
+    }
+
+    function triggerMiniHeart() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 15,
+          scalar: 0.9,
+          shapes: ['circle'],
+          colors: ['#f43f5e', '#ec4899', '#fb7185'],
+          origin: { x: 0.8, y: 0.6 }
+        });
+      }
+    }
+
+    /* 전역 바인딩 */
+    window.switchMainTab = function(tab) {
+      currentMainTab = tab;
+      const newsView = document.getElementById('view-news');
+      const storyView = document.getElementById('view-story');
+      const newsBtn = document.getElementById('tab-btn-news');
+      const storyBtn = document.getElementById('tab-btn-story');
+      const headerActionBtn = document.getElementById('header-action-btn');
+
+      if (tab === 'news') {
+        newsView.classList.remove('hidden');
+        storyView.classList.add('hidden');
+        newsBtn.className = "flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition shadow-sm bg-white text-indigo-700 border border-slate-200";
+        storyBtn.className = "flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-500 hover:text-slate-800";
+        headerActionBtn.innerHTML = '<i class="fa-regular fa-newspaper text-indigo-600"></i><span>기사 바꾸기</span>';
+        headerActionBtn.onclick = () => openModal('news-selector-modal');
+        renderArticle();
+        renderComments();
+      } else {
+        newsView.classList.add('hidden');
+        storyView.classList.remove('hidden');
+        storyBtn.className = "flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition shadow-sm bg-white text-rose-600 border border-slate-200";
+        newsBtn.className = "flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-500 hover:text-slate-800";
+        headerActionBtn.innerHTML = '<i class="fa-brands fa-instagram text-rose-500"></i><span>다음 스토리 ⏭️</span>';
+        headerActionBtn.onclick = () => nextStory();
+        renderStoryAvatars();
+        renderStory();
+        renderStoryComments();
+      }
+    };
+
+    window.submitComment = submitComment;
+    window.submitStoryComment = submitStoryComment;
+    window.likeNewsComment = likeNewsComment;
+    window.likeStoryComment = likeStoryComment;
+    window.speakText = speakText;
+
+    window.selectStory = function(idx) {
+      currentStoryIndex = idx;
+      renderStory();
+    };
+
+    window.nextStory = function() {
+      currentStoryIndex = (currentStoryIndex + 1) % STORIES.length;
+      renderStory();
+      triggerMiniHeart();
+    };
+
+    window.prevStory = function() {
+      currentStoryIndex = (currentStoryIndex - 1 + STORIES.length) % STORIES.length;
+      renderStory();
+    };
+
+    window.toggleStoryPlay = function() {
+      isStoryPlaying = !isStoryPlaying;
+      const btn = document.getElementById('story-play-btn');
+      if (btn) btn.innerHTML = isStoryPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+    };
+
+    window.quickSubmit = function(text) {
+      document.getElementById('comment-input').value = text;
+      submitComment();
+    };
+
+    window.quickStorySubmit = function(text) {
+      document.getElementById('story-comment-input').value = text;
+      submitStoryComment();
+    };
+
+    window.appendKeyword = function(word) {
+      const input = document.getElementById('comment-input');
+      input.value += word;
+      input.focus();
+    };
+
+    window.appendStoryKeyword = function(word) {
+      const input = document.getElementById('story-comment-input');
+      input.value += word;
+      input.focus();
+    };
+
+    window.clearInput = function() {
+      document.getElementById('comment-input').value = '';
+    };
+
+    window.clearStoryInput = function() {
+      document.getElementById('story-comment-input').value = '';
+    };
+
+    window.cycleAvatar = function() {
+      currentAvatarIndex = (currentAvatarIndex + 1) % AVATARS.length;
+      document.getElementById('avatar-btn').textContent = AVATARS[currentAvatarIndex];
+      document.getElementById('author-name').value = DEFAULT_NICKNAMES[currentAvatarIndex];
+    };
+
+    window.cycleStoryAvatar = function() {
+      window.cycleAvatar();
+      document.getElementById('story-my-avatar-btn').textContent = AVATARS[currentAvatarIndex];
+      document.getElementById('story-author-input').value = DEFAULT_NICKNAMES[currentAvatarIndex];
+    };
+
+    window.sendStoryReaction = function(emoji) {
+      window.quickStorySubmit(`${emoji} 친구야 스토리 완전 멋져! 항상 응원해!`);
+      triggerMiniHeart();
+    };
+
+    window.readArticleTTS = function() {
+      const art = ARTICLES[currentArticleIndex];
+      speakText(`${art.title}. ${art.body}`);
+    };
+
+    window.readStoryTTS = function() {
+      const story = STORIES[currentStoryIndex];
+      speakText(`${story.authorName} 학생의 인스타 스토리입니다. ${story.title}. ${story.body}`);
+    };
+
+    window.readCurrentInputTTS = function() {
+      const text = document.getElementById('comment-input').value.trim();
+      if (!text) return showNotice("미리 듣기", "입력창에 글을 작성한 후 눌러보세요!");
+      speakText(text);
+    };
+
+    window.readStoryCurrentInputTTS = function() {
+      const text = document.getElementById('story-comment-input').value.trim();
+      if (!text) return showNotice("미리 듣기", "답장 입력창에 글을 작성한 후 눌러보세요!");
+      speakText(text);
+    };
+
+    window.readAllComments = function() {
+      const filtered = localNewsComments.filter(c => c.articleId === currentArticleIndex);
+      if (filtered.length === 0) return speakText("아직 등록된 선플이 없습니다.");
+      speakText(filtered.map(c => `${c.author} 학생의 선플입니다. ${c.text}`).join(". "));
+    };
+
+    window.readAllStoryComments = function() {
+      const filtered = localStoryComments.filter(c => c.storyId === currentStoryIndex);
+      if (filtered.length === 0) return speakText("아직 등록된 답장이 없습니다.");
+      speakText(filtered.map(c => `${c.author} 학생의 답장입니다. ${c.text}`).join(". "));
+    };
+
+    window.toggleVoiceAutoPlay = function() {
+      isAutoSpeechEnabled = !isAutoSpeechEnabled;
+      const btn = document.getElementById('voice-toggle-btn');
+      const icon = document.getElementById('voice-icon');
+      const text = document.getElementById('voice-status-text');
+
+      if (isAutoSpeechEnabled) {
+        icon.className = "fa-solid fa-volume-high text-indigo-600";
+        text.textContent = "음성 자동읽기 켬";
+        btn.className = "text-xs bg-indigo-100 text-indigo-700 px-2.5 py-1.5 rounded-lg border border-indigo-300 font-bold transition flex items-center space-x-1";
+        speakText("새로운 선플이 등록되면 자동으로 읽어줍니다.");
+      } else {
+        icon.className = "fa-solid fa-volume-xmark";
+        text.textContent = "음성 자동읽기 끔";
+        btn.className = "text-xs bg-slate-100 text-slate-600 hover:text-indigo-600 px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold transition flex items-center space-x-1";
+        window.speechSynthesis.cancel();
+      }
+    };
+
+    window.addArticleCheer = function() {
+      articleCheers += 1;
+      document.getElementById('article-cheer-count').textContent = `응원해요 ${articleCheers}`;
+      triggerMiniHeart();
+      increaseTemperature(0.5);
+
+      broadcastMessage({
+        type: 'TEMP_UPDATE',
+        temperature: currentTemperature,
+        articleCheers: articleCheers
+      });
+    };
+
+    window.switchArticle = function(index) {
+      currentArticleIndex = index;
+      renderArticle();
+      renderComments();
+      closeModal('news-selector-modal');
+    };
+
+    window.openModal = function(id) {
+      document.getElementById(id).classList.remove('hidden');
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    window.showNotice = function(title, msg) {
+      document.getElementById('notice-title').textContent = title;
+      document.getElementById('notice-msg').textContent = msg;
+      window.openModal('notice-modal');
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    function escapeQuotes(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '\\"');
+    }
+
+    // 초기 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      initCloudSync();
+    });
+  </script>
+
+<!-- 잔물결 교실: 화면 크기 조절 + 첫 화면 버튼 -->
+<style>
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  #rp-tools { position: fixed; left: 12px; bottom: 12px; z-index: 9999; display: flex; gap: 6px; align-items: center;
+    background: rgba(255,255,255,.95); border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); font: 600 15px "Gowun Dodum", "Malgun Gothic", sans-serif; color: #1f3354; }
+  #rp-tools a, #rp-tools button { font: inherit; color: inherit; text-decoration: none; border: 0; background: #e4eef6;
+    border-radius: 999px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  #rp-tools button:hover, #rp-tools a:hover { background: #c9dcf5; }
+  #rp-pct { min-width: 52px; text-align: center; }
+  @media print { #rp-tools { display: none !important; } }
+</style>
+<div id="rp-tools" role="toolbar" aria-label="화면 도구">
+  <a href="../../../../../" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>
+  <button type="button" id="rp-minus" aria-label="화면 작게">−</button>
+  <span id="rp-pct">100%</span>
+  <button type="button" id="rp-plus" aria-label="화면 크게">+</button>
+  <button type="button" id="rp-reset" aria-label="원래 크기">↺</button>
+</div>
+<script>
+(function () {
+  var KEY = "rp-zoom:" + location.pathname, z = 1;
+  try { z = parseFloat(localStorage.getItem(KEY)) || 1; } catch (e) {}
+  var tools = document.getElementById("rp-tools"), pct = document.getElementById("rp-pct");
+  function apply() {
+    var main = document.body;
+    main.style.zoom = z; tools.style.zoom = 1 / z;
+    pct.textContent = Math.round(z * 100) + "%";
+    try { localStorage.setItem(KEY, z); } catch (e) {}
+  }
+  function step(d) { z = Math.min(2, Math.max(0.5, Math.round((z + d) * 10) / 10)); apply(); }
+  document.getElementById("rp-minus").onclick = function () { step(-0.1); };
+  document.getElementById("rp-plus").onclick = function () { step(0.1); };
+  document.getElementById("rp-reset").onclick = function () { z = 1; apply(); };
+  apply();
+})();
+</script>
+</body>
+</html>
