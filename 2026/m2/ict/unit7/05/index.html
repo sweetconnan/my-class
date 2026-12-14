@@ -170,20 +170,7 @@
           <p class="text-[11px] font-bold text-slate-500 mb-1.5 flex items-center">
             <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> 누르면 바로 달리는 추천 선플:
           </p>
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="quickSubmit('끝까지 포기하지 않은 민우야, 정말 멋있었어! 최고야! 👍')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-full px-3 py-1.5 font-semibold transition active:scale-95">
-              👏 끝까지 달린 민우야 멋있었어!
-            </button>
-            <button onclick="quickSubmit('너의 용기 있는 모습에 나도 큰 힘을 얻었어! 항상 응원해! 💖')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 rounded-full px-3 py-1.5 font-semibold transition active:scale-95">
-              💖 너의 용기에 큰 힘을 얻었어!
-            </button>
-            <button onclick="quickSubmit('친구를 꼭 안아준 친구들의 마음도 너무 따뜻해요! 🥰')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-full px-3 py-1.5 font-semibold transition active:scale-95">
-              🥰 안아준 친구들 마음도 감동이야!
-            </button>
-            <button onclick="quickSubmit('발목 얼른 낫고, 다음에도 다치지 말고 함께 달리자! 🌸')" class="text-xs bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 rounded-full px-3 py-1.5 font-semibold transition active:scale-95">
-              🌸 발목 얼른 낫길 바랄게!
-            </button>
-          </div>
+          <div id="news-quick-chips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <!-- 2. 키워드 조각 조합 버튼 (문장 완성형) -->
@@ -194,18 +181,7 @@
             </span>
             <button onclick="clearInput()" class="text-[11px] text-slate-400 hover:text-slate-600 underline">지우기</button>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="appendKeyword('너의 노력이 ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">너의 노력이</button>
-            <button onclick="appendKeyword('정말 자랑스러워! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">정말 자랑스러워!</button>
-            <button onclick="appendKeyword('언제나 널 ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">언제나 널</button>
-            <button onclick="appendKeyword('온 마음으로 응원할게! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">온 마음으로 응원할게!</button>
-            <button onclick="appendKeyword('힘내자 친구야! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">힘내자 친구야!</button>
-            <button onclick="appendKeyword('따뜻한 마음에 감동받았어! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">따뜻한 마음에 감동받았어!</button>
-            <button onclick="appendKeyword('💖 ')" class="text-sm bg-white hover:bg-rose-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">💖</button>
-            <button onclick="appendKeyword('👍 ')" class="text-sm bg-white hover:bg-amber-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">👍</button>
-            <button onclick="appendKeyword('👏 ')" class="text-sm bg-white hover:bg-indigo-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">👏</button>
-            <button onclick="appendKeyword('✨ ')" class="text-sm bg-white hover:bg-yellow-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">✨</button>
-          </div>
+          <div id="news-word-chips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <!-- 3. 직접 입력 텍스트창 및 전송 (10인치 태블릿 터치 높이 확보) -->
@@ -403,16 +379,7 @@
               </span>
               <button onclick="clearStoryInput()" class="text-[11px] text-slate-400 hover:text-slate-600 underline">지우기</button>
             </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="appendStoryKeyword('스토리 보니까 ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">스토리 보니까</button>
-              <button onclick="appendStoryKeyword('정말 멋져! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">정말 멋져!</button>
-              <button onclick="appendStoryKeyword('항상 힘내자! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">항상 힘내자!</button>
-              <button onclick="appendStoryKeyword('오늘 하루 최고였어! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">오늘 하루 최고였어!</button>
-              <button onclick="appendStoryKeyword('완전 감동이야! ')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1 font-medium transition active:scale-95">완전 감동이야!</button>
-              <button onclick="appendStoryKeyword('💖 ')" class="text-sm bg-white hover:bg-rose-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">💖</button>
-              <button onclick="appendStoryKeyword('🔥 ')" class="text-sm bg-white hover:bg-orange-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">🔥</button>
-              <button onclick="appendStoryKeyword('👏 ')" class="text-sm bg-white hover:bg-amber-50 border border-slate-300 rounded-lg px-2.5 py-0.5 transition active:scale-95">👏</button>
-            </div>
+            <div id="story-word-chips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
           <!-- 3. 직접 입력창 & 전송 (10인치 태블릿 터치 높이 확보) -->
@@ -563,6 +530,8 @@
     const ARTICLES = [
       {
         id: 0,
+        chips: [["👏 끝까지 달린 민우야 멋있었어!", "끝까지 포기하지 않은 민우야, 정말 멋있었어! 최고야! 👍"], ["💖 너의 용기에 큰 힘을 얻었어!", "너의 용기 있는 모습에 나도 큰 힘을 얻었어! 항상 응원해! 💖"], ["🥰 안아준 친구들 마음도 감동이야!", "친구를 꼭 안아준 친구들의 마음도 너무 따뜻해요! 🥰"], ["🌸 발목 얼른 낫길 바랄게!", "발목 얼른 낫고, 다음에도 다치지 말고 함께 달리자! 🌸"]],
+        words: ["민우야 ", "끝까지 달린 ", "포기하지 않는 마음이 ", "정말 멋있었어! ", "응원한 친구들도 ", "발목 얼른 나아! ", "👏 ", "💪 ", "🏅 ", "💖 "],
         badge: "우리 학교 미담",
         category: "스포츠 & 우정",
         date: "2026.09.28",
@@ -578,6 +547,8 @@
       },
       {
         id: 1,
+        chips: [["🌈 벽화가 정말 아름다워요!", "무지개 벽화 덕분에 도서관이 정말 환해졌어요! 🌈"], ["🎨 주말에도 애써 줘서 고마워!", "주말까지 반납하고 벽화를 그려 줘서 정말 고마워! 🎨"], ["🤝 서로 도와준 모습이 멋져!", "서툰 친구를 도와 함께 그린 모습이 정말 멋져요! 🤝"], ["📚 도서관 가는 길이 즐거워졌어!", "이제 도서관 갈 때마다 기분이 좋아질 것 같아! 📚"]],
+        words: ["미술 동아리 친구들 ", "무지개 벽화가 ", "정말 아름다워요! ", "도서관이 환해졌어! ", "함께 그린 마음이 ", "고마워요! ", "🌈 ", "🎨 ", "📚 ", "✨ "],
         badge: "동아리 나눔",
         category: "예술 & 봉사",
         date: "2026.09.27",
@@ -593,6 +564,8 @@
       },
       {
         id: 2,
+        chips: [["🐶 강아지를 구해 줘서 고마워!", "떨고 있던 아기 강아지를 구해 줘서 정말 고마워! 🐶"], ["💡 침착하게 행동한 게 멋져!", "선생님께 바로 알리고 침착하게 행동한 모습이 멋져요! 💡"], ["🏡 가족을 찾아서 다행이야!", "강아지가 가족 품으로 돌아가서 정말 다행이야! 🏡"], ["💖 생명을 아끼는 마음이 예뻐!", "작은 생명을 소중히 아끼는 마음이 너무 예뻐요! 💖"]],
+        words: ["아기 강아지를 ", "구해 줘서 ", "정말 고마워! ", "침착한 행동이 ", "생명을 아끼는 마음이 ", "멋져요! ", "🐶 ", "🏡 ", "💖 ", "👍 "],
         badge: "따뜻한 생명",
         category: "동물 사랑",
         date: "2026.09.26",
@@ -621,6 +594,7 @@
     const STORIES = [
       {
         id: 0,
+        words: ["은서야 ", "소금빵이 ", "정말 맛있어 보여! ", "끝까지 연습해서 ", "드디어 성공했구나! ", "나도 먹어 보고 싶어! ", "🥐 ", "😋 ", "👏 "],
         author: "fresh_bakery_2",
         authorName: "제과제빵_은서",
         avatar: "🥐",
@@ -640,6 +614,7 @@
       },
       {
         id: 1,
+        words: ["준우야 ", "랠리 12번 연속 ", "정말 대단해! ", "짝꿍이랑 호흡이 ", "척척 맞았네! ", "다음 20회도 응원할게! ", "🏸 ", "🔥 ", "👏 "],
         author: "badminton_jun",
         authorName: "배드민턴_준우",
         avatar: "🏸",
@@ -659,6 +634,7 @@
       },
       {
         id: 2,
+        words: ["지민아 ", "방울토마토가 ", "빨갛게 익었구나! ", "매일 물 준 정성이 ", "정말 대단해! ", "같이 먹는 날 기대돼! ", "🍅 ", "🌱 ", "💖 "],
         author: "tomato_farm_class",
         authorName: "생태텃밭_지민",
         avatar: "🍅",
@@ -678,6 +654,7 @@
       },
       {
         id: 3,
+        words: ["다온아 ", "합창 화음이 ", "정말 아름다웠어! ", "점심마다 연습한 ", "노력이 멋져! ", "축제 무대 응원할게! ", "🎶 ", "🎤 ", "👏 "],
         author: "chorus_harmony",
         authorName: "축제합창_다온",
         avatar: "🎶",
@@ -947,9 +924,21 @@
       }
     }
 
+    /* 기사·스토리마다 다른 단어 조각 버튼 */
+    function wordButtons(words, fn) {
+      return words.map(w => {
+        const emojiOnly = !/[가-힣A-Za-z0-9]/.test(w);
+        return `<button onclick="${fn}('${escapeQuotes(w)}')" class="${emojiOnly ? 'text-sm px-2.5 py-0.5' : 'text-xs px-2.5 py-1 font-medium text-slate-700'} bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition active:scale-95">${escapeHtml(w.trim())}</button>`;
+      }).join('');
+    }
+    const CHIP_COLORS = ["bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200", "bg-rose-50 hover:bg-rose-100 text-rose-900 border-rose-200", "bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200", "bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200"];
+
     /* 뉴스 기사 렌더링 */
     function renderArticle() {
       const art = ARTICLES[currentArticleIndex];
+      document.getElementById('news-quick-chips').innerHTML = art.chips.map((c, i) => `
+        <button onclick="quickSubmit('${escapeQuotes(c[1])}')" class="text-xs ${CHIP_COLORS[i % 4]} border rounded-full px-3 py-1.5 font-semibold transition active:scale-95">${escapeHtml(c[0])}</button>`).join('');
+      document.getElementById('news-word-chips').innerHTML = wordButtons(art.words, 'appendKeyword');
       document.getElementById('article-badge').innerHTML = `<i class="fa-solid fa-school mr-1"></i> ${escapeHtml(art.badge)}`;
       document.getElementById('article-category').textContent = art.category;
       document.getElementById('article-date').textContent = art.date;
@@ -1060,6 +1049,8 @@
           ${chip}
         </button>
       `).join('');
+
+      document.getElementById('story-word-chips').innerHTML = wordButtons(story.words, 'appendStoryKeyword');
 
       renderStoryAvatars();
       renderStoryComments();
