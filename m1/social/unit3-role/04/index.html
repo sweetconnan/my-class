@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 집안일 효도 쿠폰북</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Gowun Dodum', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .font-gaegu {
+            font-family: 'Gaegu', cursive;
+        }
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+        @media print {
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                background-color: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .a4-page {
+                box-shadow: none !important;
+                margin: 0 !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: 100% !important;
+                padding: 4mm !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+        .coupon-dashed {
+            border: 2px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center">
+
+    <!-- 상단 컨트롤 버튼 (인쇄 시 숨김) -->
+    <div class="no-print mb-6 flex gap-4 bg-white p-4 rounded-xl shadow-md border border-gray-200 text-center">
+        <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow transition flex items-center gap-2">
+            🖨️ 쿠폰북 인쇄하기 (A4)
+        </button>
+        <span class="text-sm text-gray-500 border-l pl-4 flex items-center text-gray-600">
+            💡 TIP: 인쇄 설정에서 '배경 그래픽'을 체크해주시고, '여백: 없음 또는 기본'으로 설정해주세요.
+        </span>
+    </div>
+
+    <!-- A4 쿠폰북 용지 -->
+    <div class="a4-page bg-white w-[210mm] min-h-[297mm] p-5 rounded-lg shadow-xl border border-gray-300 grid grid-cols-2 gap-3 content-start">
+
+        <!-- 표지 -->
+        <div class="coupon-dashed relative p-3 rounded-2xl bg-amber-50 flex flex-col justify-between h-[84mm]">
+            <span class="absolute top-2 right-2 text-[10px] text-gray-400">✂️ 자르는 선</span>
+            <div class="text-center pt-1">
+                <div class="inline-block bg-amber-200 text-amber-900 font-bold px-2.5 py-0.5 rounded-full text-[11px] mb-1">
+                    우리가족 행복 지킴이
+                </div>
+                <h1 class="text-2xl font-bold font-gaegu text-amber-800 tracking-wide leading-tight">
+                    나의 집안일<br/>효도 쿠폰북 💌
+                </h1>
+            </div>
+            
+            <div class="my-1 text-center bg-white p-2 rounded-xl border border-amber-200 shadow-sm">
+                <p class="text-[10px] text-gray-500 mb-0.5">쿠폰 주인 (학생 이름)</p>
+                <div class="text-base font-bold text-gray-800 border-b-2 border-dashed border-gray-300 pb-0.5">
+                    ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )
+                </div>
+                <p class="text-[11px] text-amber-700 mt-1 font-medium">
+                    "내가 맡은 집안일을 스스로 척척 실천해요!"
+                </p>
+            </div>
+
+            <div class="text-[10px] text-gray-500 border-t border-amber-200 pt-1 text-center leading-tight">
+                <p>사용 방법: 부모님께 쿠폰을 드리고</p>
+                <p>집안일을 마친 뒤 확인 도장을 받아요!</p>
+            </div>
+        </div>
+
+        <!-- 쿠폰 1: 신발 정리 -->
+        <div class="coupon-dashed relative p-3 rounded-2xl bg-blue-50 flex flex-col justify-between h-[84mm]">
+            <span class="absolute top-2 right-2 text-[10px] text-gray-400">✂️ 자르는 선</span>
+            <div>
+                <div class="flex justify-between items-center mb-1">
+                    <span class="bg-blue-200 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded">쿠폰 01</span>
+                    <span class="text-[10px] text-gray-400 pr-12">유효기간: 언제나</span>
+                </div>
+                <h2 class="text-xl font-bold font-gaegu text-blue-900 text-center my-0.5">
+                    👞 현관 신발 가지런히 정리하기
+                </h2>
+                <p class="text-[11px] text-gray-600 text-center leading-tight">
+                    어질러진 현관 신발을 줄 맞추어 예쁘게 정리해 드립니다!
+                </p>
+            </div>
+
+            <div class="text-center my-0.5 text-2xl">👟✨</div>
+
+            <div class="bg-white p-1.5 rounded-xl border border-blue-200 flex justify-between items-center">
+                <div class="text-[11px] text-gray-600 pl-1 leading-tight">
+                    <p>실천한 날짜:</p>
+                    <p class="mt-0.5">202 &nbsp;년 &nbsp;&nbsp;월 &nbsp;&nbsp;일</p>
+                </div>
+                <div class="w-11 h-11 border-2 border-dashed border-blue-300 rounded-lg flex flex-col items-center justify-center text-[9px] text-blue-400 bg-blue-50/50 leading-tight">
+                    <span>부모님</span>
+                    <span>확인 도장</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 쿠폰 2: 식사 준비 & 식탁 닦기 -->
+        <div class="coupon-dashed relative p-3 rounded-2xl bg-emerald-50 flex flex-col justify-between h-[84mm]">
+            <span class="absolute top-2 right-2 text-[10px] text-gray-400">✂️ 자르는 선</span>
+            <div>
+                <div class="flex justify-between items-center mb-1">
+                    <span class="bg-emerald-200 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">쿠폰 02</span>
+                    <span class="text-[10px] text-gray-400 pr-12">유효기간: 언제나</span>
+                </div>
+                <h2 class="text-xl font-bold font-gaegu text-emerald-900 text-center my-0.5">
+                    🍽️ 수저 놓기 & 식탁 닦기
+                </h2>
+                <p class="text-[11px] text-gray-600 text-center leading-tight">
+                    맛있는 식사 전 수저를 놓고, 식사 후 식탁을 깨끗이 닦아요!
+                </p>
+            </div>
+
+            <div class="text-center my-0.5 text-2xl">🥢🧽</div>
+
+            <div class="bg-white p-1.5 rounded-xl border border-emerald-200 flex justify-between items-center">
+                <div class="text-[11px] text-gray-600 pl-1 leading-tight">
+                    <p>실천한 날짜:</p>
+                    <p class="mt-0.5">202 &nbsp;년 &nbsp;&nbsp;월 &nbsp;&nbsp;일</p>
+                </div>
+                <div class="w-11 h-11 border-2 border-dashed border-emerald-300 rounded-lg flex flex-col items-center justify-center text-[9px] text-emerald-400 bg-emerald-50/50 leading-tight">
+                    <span>부모님</span>
+                    <span>확인 도장</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 쿠폰 3: 쓰레기 올바른 분리배출 돕기 -->
+        <div class="coupon-dashed relative p-3 rounded-2xl bg-teal-50 flex flex-col justify-between h-[84mm]">
+            <span class="absolute top-2 right-2 text-[10px] text-gray-400">✂️ 자르는 선</span>
+            <div>
+                <div class="flex justify-between items-center mb-1">
+                    <span class="bg-teal-200 text-teal-800 text-[10px] font-bold px-2 py-0.5 rounded">쿠폰 03</span>
+                    <span class="text-[10px] text-gray-400 pr-12">유효기간: 언제나</span>
+                </div>
+                <h2 class="text-xl font-bold font-gaegu text-teal-900 text-center my-0.5">
+                    ♻️ 올바른 분리배출 돕기
+                </h2>
+                <p class="text-[11px] text-gray-600 text-center leading-tight">
+                    페트병 라벨 떼기, 종이 상자 접기 등 분리배출을 도와요!
+                </p>
+            </div>
+
+            <div class="text-center my-0.5 text-2xl">📦📦</div>
+
+            <div class="bg-white p-1.5 rounded-xl border border-teal-200 flex justify-between items-center">
+                <div class="text-[11px] text-gray-600 pl-1 leading-tight">
+                    <p>실천한 날짜:</p>
+                    <p class="mt-0.5">202 &nbsp;년 &nbsp;&nbsp;월 &nbsp;&nbsp;일</p>
+                </div>
+                <div class="w-11 h-11 border-2 border-dashed border-teal-300 rounded-lg flex flex-col items-center justify-center text-[9px] text-teal-400 bg-teal-50/50 leading-tight">
+                    <span>부모님</span>
+                    <span>확인 도장</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 쿠폰 4: 빨래 널기 및 접기 -->
+        <div class="coupon-dashed relative p-3 rounded-2xl bg-purple-50 flex flex-col justify-between h-[84mm]">
+            <span class="absolute top-2 right-2 text-[10px] text-gray-400">✂️ 자르는 선</span>
+            <div>
+                <div class="flex justify-between items-center mb-1">
+                    <span class="bg-purple-200 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">쿠폰 04</span>
+                    <span class="text-[10px] text-gray-400 pr-12">유효기간: 언제나</span>
+                </div>
+                <h2 class="text-xl font-bold font-gaegu text-purple-900 text-center my-0.5">
+                    🧺 빨래 널기 & 수건 접기
+                </h2>
+                <p class="text-[11px] text-gray-600 text-center leading-tight">
+                    깨끗하게 빤 빨래를 건조대에 널거나 수건을 예쁘게 접어요!
+                </p>
+            </div>
+
+            <div class="text-center my-0.5 text-2xl">👕🧺</div>
+
+            <div class="bg-white p-1.5 rounded-xl border border-purple-200 flex justify-between items-center">
+                <div class="text-[11px] text-gray-600 pl-1 leading-tight">
+                    <p>실천한 날짜:</p>
+                    <p class="mt-0.5">202 &nbsp;년 &nbsp;&nbsp;월 &nbsp;&nbsp;일</p>
+                </div>
+                <div class="w-11 h-11 border-2 border-dashed border-purple-300 rounded-lg flex flex-col items-center justify-center text-[9px] text-purple-400 bg-purple-50/50 leading-tight">
+                    <span>부모님</span>
+                    <span>확인 도장</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 쿠폰 5: 자유 집안일 쿠폰 (직접 작성) -->
+        <div class="coupon-dashed relative p-3 rounded-2xl bg-rose-50 flex flex-col justify-between h-[84mm]">
+            <span class="absolute top-2 right-2 text-[10px] text-gray-400">✂️ 자르는 선</span>
+            <div>
+                <div class="flex justify-between items-center mb-1">
+                    <span class="bg-rose-200 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">쿠폰 05</span>
+                    <span class="text-[10px] text-gray-400 pr-12">자유 쿠폰</span>
+                </div>
+                <h2 class="text-xl font-bold font-gaegu text-rose-900 text-center my-0.5">
+                    🌟 내가 정하는 자유 쿠폰
+                </h2>
+                <div class="mt-1 bg-white p-1.5 rounded-lg border border-rose-200">
+                    <p class="text-[10px] text-gray-400 mb-0.5 text-center">내가 할 집안일을 써보세요!</p>
+                    <div class="border-b border-gray-300 h-4"></div>
+                </div>
+            </div>
+
+            <div class="text-center my-0.5 text-2xl">🎁💖</div>
+
+            <div class="bg-white p-1.5 rounded-xl border border-rose-200 flex justify-between items-center">
+                <div class="text-[11px] text-gray-600 pl-1 leading-tight">
+                    <p>실천한 날짜:</p>
+                    <p class="mt-0.5">202 &nbsp;년 &nbsp;&nbsp;월 &nbsp;&nbsp;일</p>
+                </div>
+                <div class="w-11 h-11 border-2 border-dashed border-rose-300 rounded-lg flex flex-col items-center justify-center text-[9px] text-rose-400 bg-rose-50/50 leading-tight">
+                    <span>부모님</span>
+                    <span>확인 도장</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+<!-- 잔물결 교실: 화면 크기 조절 + 첫 화면 버튼 -->
+<style>
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  #rp-tools { position: fixed; left: 12px; bottom: 12px; z-index: 9999; display: flex; gap: 6px; align-items: center;
+    background: rgba(255,255,255,.95); border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); font: 600 15px "Gowun Dodum", "Malgun Gothic", sans-serif; color: #1f3354; }
+  #rp-tools a, #rp-tools button { font: inherit; color: inherit; text-decoration: none; border: 0; background: #e4eef6;
+    border-radius: 999px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  #rp-tools button:hover, #rp-tools a:hover { background: #c9dcf5; }
+  #rp-pct { min-width: 52px; text-align: center; }
+  @media print { #rp-tools { display: none !important; } }
+</style>
+<div id="rp-tools" role="toolbar" aria-label="화면 도구">
+  <a href="../../../../" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>
+  <button type="button" id="rp-minus" aria-label="화면 작게">−</button>
+  <span id="rp-pct">100%</span>
+  <button type="button" id="rp-plus" aria-label="화면 크게">+</button>
+  <button type="button" id="rp-reset" aria-label="원래 크기">↺</button>
+</div>
+<script>
+(function () {
+  var KEY = "rp-zoom:" + location.pathname, z = 1;
+  try { z = parseFloat(localStorage.getItem(KEY)) || 1; } catch (e) {}
+  var tools = document.getElementById("rp-tools"), pct = document.getElementById("rp-pct");
+  function apply() {
+    var main = document.body;
+    main.style.zoom = z; tools.style.zoom = 1 / z;
+    pct.textContent = Math.round(z * 100) + "%";
+    try { localStorage.setItem(KEY, z); } catch (e) {}
+  }
+  function step(d) { z = Math.min(2, Math.max(0.5, Math.round((z + d) * 10) / 10)); apply(); }
+  document.getElementById("rp-minus").onclick = function () { step(-0.1); };
+  document.getElementById("rp-plus").onclick = function () { step(0.1); };
+  document.getElementById("rp-reset").onclick = function () { z = 1; apply(); };
+  apply();
+})();
+</script>
+</body>
+</html>

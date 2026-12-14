@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서로 도움을 주고받는 활동</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icon Library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                        dodum: ['Gowun Dodum', 'sans-serif']
+                    },
+                    colors: {
+                        skyBrand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Drag & Drop Effect styles */
+        .card-dragging {
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+        .drag-over-active {
+            border-color: #0284c7 !important;
+            background-color: #f0f9ff !important;
+            box-shadow: inset 0 0 12px rgba(14, 165, 233, 0.2);
+        }
+        .selected-touch-card {
+            ring: 3px;
+            ring-color: #0284c7;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #reportModal {
+                position: static !important;
+                background: transparent !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            .print-page {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-sky-100 selection:text-sky-800">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center shadow-md shadow-sky-200">
+                    <i class="fa-solid fa-handshake-angle text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                        서로 도움을 주고받는 활동
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">알맞은 예시 카드를 끌어다 상자에 채워보세요</p>
+                </div>
+            </div>
+            
+            <!-- Controls / Actions -->
+            <div class="flex items-center gap-2 ml-auto">
+                <button onclick="resetActivity()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-rotate-left text-slate-500"></i>
+                    <span>초기화</span>
+                </button>
+                <button onclick="openCustomModal()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-plus text-emerald-600"></i>
+                    <span>나만의 카드</span>
+                </button>
+                <button onclick="openReportModal()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold rounded-lg shadow-md shadow-sky-200 transition-all flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-file-export"></i>
+                    <span>결과지 완성</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 no-print">
+
+        <!-- User Info & Avatar Customization Section -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm no-print">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- Left: My Info -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-sky-50/60 rounded-xl border border-sky-100">
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <span class="text-xs font-bold text-sky-800 bg-sky-200 px-2.5 py-1 rounded-md shrink-0">나 (학생)</span>
+                        <input type="text" id="studentName" value="" onchange="updateProfileNames()" placeholder="이름 입력" 
+                               class="bg-white border border-sky-200 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 w-28 sm:w-32 shadow-sm">
+                    </div>
+                    <div class="flex items-center gap-1.5 overflow-x-auto w-full pt-1 sm:pt-0">
+                        <span class="text-xs font-medium text-slate-500 shrink-0">캐릭터:</span>
+                        <div id="studentAvatarPicker" class="flex gap-1.5">
+                            <!-- Avatar Buttons injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Partner Info -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-amber-50/60 rounded-xl border border-amber-100">
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <span class="text-xs font-bold text-amber-800 bg-amber-200 px-2.5 py-1 rounded-md shrink-0">함께하는 상대</span>
+                        <input type="text" id="partnerName" value="" onchange="updateProfileNames()" placeholder="상대 이름" 
+                               class="bg-white border border-amber-200 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 w-32 sm:w-36 shadow-sm">
+                    </div>
+                    <div class="flex items-center gap-1.5 overflow-x-auto w-full pt-1 sm:pt-0">
+                        <span class="text-xs font-medium text-slate-500 shrink-0">캐릭터:</span>
+                        <div id="partnerAvatarPicker" class="flex gap-1.5">
+                            <!-- Avatar Buttons injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Textbook Exchange Activity Board (Interlocking Arrows Layout) -->
+        <section class="bg-white rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200 shadow-md relative overflow-hidden">
+            <!-- Decorative Subtle Pattern Background -->
+            <div class="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#0284c7_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+
+            <div class="relative z-10 space-y-6">
+                <!-- Instruction Header -->
+                <div class="text-center space-y-1">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-bold mb-1">
+                        <i class="fa-solid fa-arrows-split-up-and-left text-sky-500"></i> 서로 주고받는 마음 연결하기
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight font-dodum">
+                        아래 예시 카드를 드래그해서 각 영역에 놓아보세요
+                    </h2>
+                </div>
+
+                <!-- Main Grid Layout: Left Zone | Arrow Middle | Right Zone -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                    <!-- LEFT ZONE: What I give to Partner -->
+                    <div class="lg:col-span-5 bg-gradient-to-b from-sky-50/90 to-white rounded-2xl border-2 border-sky-300 p-4 sm:p-5 shadow-sm flex flex-col justify-between transition-all hover:border-sky-400">
+                        
+                        <!-- Header Label -->
+                        <div class="flex items-center justify-between border-b border-sky-100 pb-3 mb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 text-white rounded-lg text-xs font-bold shadow-sm">
+                                <i class="fa-solid fa-hand-holding-heart"></i> 내가 주는 도움
+                            </span>
+                            <span class="text-xs font-semibold text-sky-700 bg-sky-100/80 px-2.5 py-0.5 rounded-full" id="leftCountBadge">0개 선택됨</span>
+                        </div>
+
+                        <!-- Content Layout: Big Character Avatar (Left) + Dropzone Cards (Right) -->
+                        <div class="flex-1 flex flex-col sm:flex-row gap-4">
+                            <!-- BIG AVATAR BOX (LEFT SIDE) -->
+                            <div class="sm:w-36 flex sm:flex-col items-center justify-center p-3 bg-white/80 border border-sky-200 rounded-xl shadow-inner shrink-0 text-center gap-2">
+                                <div id="leftBigAvatarDisplay" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-sky-100 flex items-center justify-center text-4xl sm:text-5xl shadow-sm border border-sky-200">
+                                    👦
+                                </div>
+                                <div class="text-center">
+                                    <p id="leftBigAvatarName" class="font-bold text-slate-800 text-sm sm:text-base leading-tight">나</p>
+                                    <p class="text-[11px] text-sky-600 font-medium">의 따뜻한 손길</p>
+                                </div>
+                            </div>
+
+                            <!-- DROP ZONE AREA (RIGHT SIDE) -->
+                            <div id="dropzoneLeft" 
+                                 ondragover="handleDragOver(event)" 
+                                 ondragleave="handleDragLeave(event)" 
+                                 ondrop="handleDrop(event, 'left')"
+                                 onclick="handleZoneClick('left')"
+                                 class="flex-1 min-h-[180px] bg-sky-50/30 border-2 border-dashed border-sky-200 rounded-xl p-3 transition-all flex flex-col gap-2.5 custom-scrollbar overflow-y-auto max-h-[360px] cursor-pointer hover:bg-sky-50/60">
+                                <!-- Cards dropped here -->
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-sky-500 text-center mt-3 font-medium">
+                            <i class="fa-solid fa-circle-info mr-1"></i> 카드를 끌어놓거나 클릭하여 이동하세요
+                        </p>
+                    </div>
+
+                    <!-- CENTER ZONE: Exchange Arrows & Dynamic Indicator -->
+                    <div class="lg:col-span-2 flex flex-col items-center justify-center gap-3 py-2">
+                        <div class="hidden lg:flex flex-col items-center gap-4 text-sky-400">
+                            <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 shadow-sm">
+                                <i class="fa-solid fa-arrow-right text-sky-500 text-lg animate-pulse"></i>
+                                <span class="text-xs font-bold text-slate-600">도움 주기</span>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-sky-500 to-amber-500 text-white flex items-center justify-center text-xl shadow-md font-bold">
+                                🤝
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 shadow-sm">
+                                <span class="text-xs font-bold text-slate-600">도움 받기</span>
+                                <i class="fa-solid fa-arrow-left text-amber-500 text-lg animate-pulse"></i>
+                            </div>
+                        </div>
+
+                        <!-- Mobile View Arrow Indicator -->
+                        <div class="flex lg:hidden items-center justify-center gap-3 text-sm font-bold text-slate-600 bg-slate-100 py-2 px-4 rounded-xl">
+                            <i class="fa-solid fa-arrow-down text-sky-500"></i>
+                            <span>함께 나누는 기쁨</span>
+                            <i class="fa-solid fa-arrow-up text-amber-500"></i>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT ZONE: What Partner gives to Me -->
+                    <div class="lg:col-span-5 bg-gradient-to-b from-amber-50/90 to-white rounded-2xl border-2 border-amber-300 p-4 sm:p-5 shadow-sm flex flex-col justify-between transition-all hover:border-amber-400">
+                        
+                        <!-- Header Label -->
+                        <div class="flex items-center justify-between border-b border-amber-100 pb-3 mb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-600 text-white rounded-lg text-xs font-bold shadow-sm">
+                                <i class="fa-solid fa-heart-circle-check"></i> 상대가 주는 도움
+                            </span>
+                            <span class="text-xs font-semibold text-amber-700 bg-amber-100/80 px-2.5 py-0.5 rounded-full" id="rightCountBadge">0개 선택됨</span>
+                        </div>
+
+                        <!-- Content Layout: Big Character Avatar (Left) + Dropzone Cards (Right) -->
+                        <div class="flex-1 flex flex-col sm:flex-row gap-4">
+                            <!-- BIG AVATAR BOX (LEFT SIDE) -->
+                            <div class="sm:w-36 flex sm:flex-col items-center justify-center p-3 bg-white/80 border border-amber-200 rounded-xl shadow-inner shrink-0 text-center gap-2">
+                                <div id="rightBigAvatarDisplay" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-amber-100 flex items-center justify-center text-4xl sm:text-5xl shadow-sm border border-amber-200">
+                                    👧
+                                </div>
+                                <div class="text-center">
+                                    <p id="rightBigAvatarName" class="font-bold text-slate-800 text-sm sm:text-base leading-tight">친구</p>
+                                    <p class="text-[11px] text-amber-600 font-medium">의 고마운 도움</p>
+                                </div>
+                            </div>
+
+                            <!-- DROP ZONE AREA (RIGHT SIDE) -->
+                            <div id="dropzoneRight" 
+                                 ondragover="handleDragOver(event)" 
+                                 ondragleave="handleDragLeave(event)" 
+                                 ondrop="handleDrop(event, 'right')"
+                                 onclick="handleZoneClick('right')"
+                                 class="flex-1 min-h-[180px] bg-amber-50/30 border-2 border-dashed border-amber-200 rounded-xl p-3 transition-all flex flex-col gap-2.5 custom-scrollbar overflow-y-auto max-h-[360px] cursor-pointer hover:bg-amber-50/60">
+                                <!-- Cards dropped here -->
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-amber-500 text-center mt-3 font-medium">
+                            <i class="fa-solid fa-circle-info mr-1"></i> 카드를 끌어놓거나 클릭하여 이동하세요
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Example Cards Bank & Custom Card Trigger -->
+        <section class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4 no-print">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 bg-sky-500 rounded-full animate-ping"></span>
+                    <h3 class="font-bold text-slate-800 text-base">알맞은 예시 카드를 골라보세요</h3>
+                    <span class="text-xs text-slate-500 font-normal">(총 <span id="cardBankCount">0</span>개 사용 가능)</span>
+                </div>
+
+                <!-- Category Filters -->
+                <div id="categoryTabs" class="flex flex-wrap gap-1 text-xs font-semibold">
+                    <button onclick="filterCategory('all')" class="cat-tab active px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-sm transition-all" data-cat="all">전체</button>
+                    <button onclick="filterCategory('school')" class="cat-tab px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all" data-cat="school">🏫 학교 생활</button>
+                    <button onclick="filterCategory('home')" class="cat-tab px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all" data-cat="home">🏠 가정/일상</button>
+                    <button onclick="filterCategory('mind')" class="cat-tab px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all" data-cat="mind">❤️ 배려/우정</button>
+                </div>
+            </div>
+
+            <!-- Card Palette Container -->
+            <div id="cardBank" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 min-h-[120px] p-2 bg-slate-50 rounded-xl border border-slate-200/80">
+                <!-- Preset Cards Rendered Here by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: Add Custom Card -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100 animate-in fade-in zoom-in duration-200">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-emerald-500"></i>
+                    나만의 도움 예시 만들기
+                </h3>
+                <button onclick="closeCustomModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">도움 내용 입력</label>
+                    <input type="text" id="customCardText" placeholder="예: 친구에게 맛있는 급식 반찬 양보하기" 
+                           class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">카테고리 및 아이콘 선택</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="selectCustomIcon('🏫', 'school')" class="icon-opt p-2 border rounded-lg text-center text-xl hover:bg-sky-50 border-sky-500 bg-sky-50">🏫</button>
+                        <button type="button" onclick="selectCustomIcon('🧹', 'school')" class="icon-opt p-2 border rounded-lg text-center text-xl hover:bg-sky-50">🧹</button>
+                        <button type="button" onclick="selectCustomIcon('🏠', 'home')" class="icon-opt p-2 border rounded-lg text-center text-xl hover:bg-sky-50">🏠</button>
+                        <button type="button" onclick="selectCustomIcon('❤️', 'mind')" class="icon-opt p-2 border rounded-lg text-center text-xl hover:bg-sky-50">❤️</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t">
+                <button onclick="closeCustomModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg">취소</button>
+                <button onclick="saveCustomCard()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm">카드 추가하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Activity Summary & Print Modal -->
+    <div id="reportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl space-y-6 border border-slate-100 max-h-[90vh] overflow-y-auto custom-scrollbar print-page">
+            
+            <!-- Modal Header (Non-print controls) -->
+            <div class="flex items-center justify-between border-b pb-4 no-print">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 bg-sky-100 text-sky-800 rounded-md text-xs font-bold">완성된 활동지</span>
+                    <h3 class="text-xl font-bold text-slate-900">도움 주고받기 보고서</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-print"></i> 인쇄하기
+                    </button>
+                    <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-600 p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+            </div>
+
+            <!-- Printable Sheet Content -->
+            <div id="printableSheet" class="space-y-6">
+                <!-- Title Header -->
+                <div class="text-center border-b-2 border-slate-800 pb-4">
+                    <p class="text-xs font-bold text-sky-600 mb-1">[ 서로 도움을 주고받는 활동 결과지 ]</p>
+                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-dodum">함께 도우며 성장하는 우리</h1>
+                    <div class="flex justify-center items-center gap-6 mt-3 text-sm font-semibold text-slate-700">
+                        <span>작성자: <u id="rptStudentName" class="text-sky-700 font-bold">나</u></span>
+                        <span>함께한 상대: <u id="rptPartnerName" class="text-amber-700 font-bold">친구</u></span>
+                    </div>
+                </div>
+
+                <!-- Activity Summary Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Left Summary -->
+                    <div class="border-2 border-sky-200 bg-sky-50/40 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between border-b border-sky-200 pb-2">
+                            <h4 class="font-bold text-sky-900 text-sm flex items-center gap-2">
+                                <span id="rptLeftAvatar" class="text-xl">👦</span>
+                                <span>내가 상대에게 주는 도움</span>
+                            </h4>
+                        </div>
+                        <ul id="rptLeftList" class="space-y-2 text-xs sm:text-sm font-medium text-slate-700">
+                            <!-- Injected JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Right Summary -->
+                    <div class="border-2 border-amber-200 bg-amber-50/40 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between border-b border-amber-200 pb-2">
+                            <h4 class="font-bold text-amber-900 text-sm flex items-center gap-2">
+                                <span id="rptRightAvatar" class="text-xl">👧</span>
+                                <span>상대가 나에게 주는 도움</span>
+                            </h4>
+                        </div>
+                        <ul id="rptRightList" class="space-y-2 text-xs sm:text-sm font-medium text-slate-700">
+                            <!-- Injected JS -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Reflection Input Note -->
+                <div class="border border-slate-200 bg-slate-50 rounded-2xl p-4 space-y-2">
+                    <label class="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-heart text-rose-500"></i>
+                        활동을 마치고 느낀 점 쓰기
+                    </label>
+                    <textarea id="reflectionNote" rows="3" placeholder="서로 도움을 주고받을 때 마음이 어땠나요? 앞으로 교실에서 어떻게 도와줄지 적어보세요."
+                              class="w-full border border-slate-300 rounded-xl p-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white"></textarea>
+                </div>
+
+                <!-- Interactive Teacher Stamp Box -->
+                <div class="border-2 border-rose-100 rounded-2xl p-4 bg-gradient-to-r from-rose-50/50 to-amber-50/50 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                    <div class="space-y-1 text-center sm:text-left">
+                        <span class="text-xs font-bold text-slate-800 flex items-center justify-center sm:justify-start gap-1.5">
+                            <i class="fa-solid fa-stamp text-rose-500 text-sm"></i>
+                            선생님 확인 & 칭찬 스탬프
+                        </span>
+                        <p class="text-[11px] text-slate-500 font-medium">우측 스탬프 상자를 클릭하여 참 잘했어요 칭찬 도장을 눌러주세요!</p>
+                    </div>
+
+                    <!-- Stamp Target Area -->
+                    <div id="teacherStampBox" onclick="toggleTeacherStamp()" 
+                         class="relative w-28 h-28 border-2 border-dashed border-rose-300 hover:border-rose-500 bg-white rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95 group overflow-hidden shrink-0 shadow-sm select-none">
+                        
+                        <!-- Unstamped Placeholder -->
+                        <div id="stampPlaceholder" class="flex flex-col items-center text-rose-400 group-hover:text-rose-600 transition-colors">
+                            <i class="fa-solid fa-stamp text-2xl mb-1 group-hover:bounce"></i>
+                            <span class="text-[11px] font-bold">클릭하여 스탬프</span>
+                        </div>
+
+                        <!-- Stamped Display -->
+                        <div id="stampMark" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Avatar Options
+        const AVATARS = [
+            { id: 'b1', emoji: '👦', name: '남자아이' },
+            { id: 'g1', emoji: '👧', name: '여자아이' },
+            { id: 'b2', emoji: '🧑', name: '친구' },
+            { id: 't1', emoji: '👩‍🏫', name: '선생님' },
+            { id: 'm1', emoji: '👩', name: '엄마' },
+            { id: 'd1', emoji: '👨', name: '아빠' }
+        ];
+
+        // Default Preset Cards (Tailored for Special Education Middle School Students)
+        const INITIAL_CARDS = [
+            // 학교 및 직업/실습 (school)
+            { id: 'c1', cat: 'school', icon: '🧹', title: '청소 시간에 교실/실습실 바닥 같이 쓸고 닦기' },
+            { id: 'c2', cat: 'school', icon: '🍱', title: '급식 시간에 식판이나 수저 함께 챙겨주기' },
+            { id: 'c3', cat: 'school', icon: '☕', title: '직업 실습 후 사용한 도구와 테이블 깨끗이 정리하기' },
+            { id: 'c4', cat: 'school', icon: '♿', title: '이동할 때 걸음이 느리거나 휠체어 탄 친구 속도 맞춰주기' },
+            { id: 'c5', cat: 'school', icon: '⚽', title: '체육 시간에 공이나 매트 등 교구 함께 옮기기' },
+            { id: 'c6', cat: 'school', icon: '🚌', title: '통학버스나 현장체험학습 갈 때 줄 서서 차례 지키기' },
+            { id: 'c7', cat: 'school', icon: '📱', title: '수업 후 태블릿PC/스마트기기 충전함에 차곡차곡 넣기' },
+            { id: 'c8', cat: 'school', icon: '✂️', title: '만들기 시간에 가위나 풀 안전하게 전달해주기' },
+            
+            // 일상 및 자립/가정 (home)
+            { id: 'c9', cat: 'home', icon: '🍽️', title: '식사 후 내 식판과 컵 퇴식구로 잘 가져가기' },
+            { id: 'c10', cat: 'home', icon: '🗑️', title: '페트병, 종이 상자 분리수거 나누어 버리기' },
+            { id: 'c11', cat: 'home', icon: '🛒', title: '장보기 실습 때 필요한 물건 찾아서 카트에 같이 담기' },
+            { id: 'c12', cat: 'home', icon: '👟', title: '외출 후 들어와서 신발 가지런히 정돈하기' },
+            { id: 'c13', cat: 'home', icon: '🪴', title: '원예 활동 때 화초에 물주기 함께하기' },
+            { id: 'c14', cat: 'home', icon: '🧺', title: '빨래 갠 후 내 옷장에 스스로 정리하기' },
+
+            // 배려 및 관계/감정 (mind)
+            { id: 'c15', cat: 'mind', icon: '👏', title: '친구가 과제를 완수했을 때 박수치며 칭찬해주기' },
+            { id: 'c16', cat: 'mind', icon: '🤝', title: '도움이 필요할 때 "도와줄래?" 하고 정중하게 물어보기' },
+            { id: 'c17', cat: 'mind', icon: '💬', title: '속상할 때 큰소리 대신 차분하게 말로 표현하기' },
+            { id: 'c18', cat: 'mind', icon: '😊', title: '나를 도와준 친구/선생님께 "고맙습니다" 인사하기' },
+            { id: 'c19', cat: 'mind', icon: '⏳', title: '순서를 기다릴 때 차분하게 내 차례 기다리기' },
+            { id: 'c20', cat: 'mind', icon: '🩹', title: '아프거나 힘들어하는 친구 보건실 같이 가주기' }
+        ];
+
+        // Global State
+        let state = {
+            studentName: '',
+            partnerName: '',
+            studentAvatar: '👦',
+            partnerAvatar: '👧',
+            activeCategory: 'all',
+            cards: [...INITIAL_CARDS],
+            leftZoneCardIds: [],
+            rightZoneCardIds: [],
+            selectedTouchCardId: null,
+            customIcon: '🏫',
+            customCat: 'school'
+        };
+
+        // Stamp State
+        let isStamped = false;
+        let currentStampIdx = 0;
+        const STAMP_STYLES = [
+            { text: '참 잘했어요!', sub: 'GREAT JOB', color: 'border-rose-600 text-rose-600 bg-rose-50', badge: 'bg-rose-600 text-white' },
+            { text: '최고예요! 👍', sub: 'EXCELLENT', color: 'border-emerald-600 text-emerald-600 bg-emerald-50', badge: 'bg-emerald-600 text-white' },
+            { text: '도움왕 인정! 🤝', sub: 'SUPER HELPER', color: 'border-sky-600 text-sky-600 bg-sky-50', badge: 'bg-sky-600 text-white' }
+        ];
+
+        // Toggle Teacher Stamp
+        function toggleTeacherStamp() {
+            const mark = document.getElementById('stampMark');
+            const placeholder = document.getElementById('stampPlaceholder');
+
+            if (!isStamped) {
+                isStamped = true;
+                currentStampIdx = 0;
+                placeholder.classList.add('hidden');
+                mark.classList.remove('hidden');
+                renderStamp();
+                speakText("선생님 확인 스탬프를 찍었습니다! 참 잘했어요!");
+            } else {
+                currentStampIdx++;
+                if (currentStampIdx >= STAMP_STYLES.length) {
+                    // Reset to unstamped state
+                    isStamped = false;
+                    currentStampIdx = 0;
+                    mark.classList.add('hidden');
+                    placeholder.classList.remove('hidden');
+                } else {
+                    renderStamp();
+                    speakText("칭찬 스탬프 변경!");
+                }
+            }
+        }
+
+        function renderStamp() {
+            const stamp = STAMP_STYLES[currentStampIdx];
+            const mark = document.getElementById('stampMark');
+            mark.innerHTML = `
+                <div class="w-24 h-24 rounded-full border-4 ${stamp.color} border-double flex flex-col items-center justify-center font-extrabold rotate-[-12deg] shadow-md animate-in zoom-in-50 duration-200">
+                    <span class="text-[8px] tracking-widest opacity-80 uppercase">${stamp.sub}</span>
+                    <span class="text-xs font-black leading-tight my-0.5 font-dodum">${stamp.text}</span>
+                    <span class="text-[9px] ${stamp.badge} px-2 py-0.5 rounded-full font-bold shadow-sm">선생님 확인</span>
+                </div>
+            `;
+        }
+
+        // DOM Initialization
+        window.onload = function() {
+            renderAvatarPickers();
+            renderProfileDisplays();
+            renderCards();
+        };
+
+        function speakText(text, event) {
+            if(event) event.stopPropagation();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ko-KR';
+                utterance.rate = 0.95;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Render Avatar Selection Controls
+        function renderAvatarPickers() {
+            const sPicker = document.getElementById('studentAvatarPicker');
+            const pPicker = document.getElementById('partnerAvatarPicker');
+
+            sPicker.innerHTML = AVATARS.map(a => `
+                <button type="button" onclick="setStudentAvatar('${a.emoji}')" 
+                        class="w-7 h-7 rounded-lg flex items-center justify-center text-sm border transition-all ${state.studentAvatar === a.emoji ? 'border-sky-500 bg-sky-100 ring-2 ring-sky-300' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                    ${a.emoji}
+                </button>
+            `).join('');
+
+            pPicker.innerHTML = AVATARS.map(a => `
+                <button type="button" onclick="setPartnerAvatar('${a.emoji}')" 
+                        class="w-7 h-7 rounded-lg flex items-center justify-center text-sm border transition-all ${state.partnerAvatar === a.emoji ? 'border-amber-500 bg-amber-100 ring-2 ring-amber-300' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                    ${a.emoji}
+                </button>
+            `).join('');
+        }
+
+        function setStudentAvatar(emoji) {
+            state.studentAvatar = emoji;
+            renderAvatarPickers();
+            renderProfileDisplays();
+        }
+
+        function setPartnerAvatar(emoji) {
+            state.partnerAvatar = emoji;
+            renderAvatarPickers();
+            renderProfileDisplays();
+        }
+
+        function updateProfileNames() {
+            const sName = document.getElementById('studentName').value.trim();
+            const pName = document.getElementById('partnerName').value.trim();
+            if(sName) state.studentName = sName;
+            if(pName) state.partnerName = pName;
+            renderProfileDisplays();
+        }
+
+        // Synchronize Big Left Characters
+        function renderProfileDisplays() {
+            document.getElementById('leftBigAvatarDisplay').innerText = state.studentAvatar;
+            document.getElementById('leftBigAvatarName').innerText = state.studentName || '나';
+
+            document.getElementById('rightBigAvatarDisplay').innerText = state.partnerAvatar;
+            document.getElementById('rightBigAvatarName').innerText = state.partnerName || '상대방';
+        }
+
+        // Drag and Drop Event Logic
+        function handleDragStart(e, cardId) {
+            e.dataTransfer.setData('text/plain', cardId);
+            e.currentTarget.classList.add('card-dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.currentTarget.classList.remove('card-dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over-active');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over-active');
+        }
+
+        function handleDrop(e, zone) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over-active');
+            const cardId = e.dataTransfer.getData('text/plain');
+            if (cardId) {
+                moveCardToZone(cardId, zone);
+            }
+        }
+
+        // Click to Select & Move (Tablet / Touch support)
+        function handleCardClick(cardId) {
+            if (state.selectedTouchCardId === cardId) {
+                state.selectedTouchCardId = null;
+            } else {
+                state.selectedTouchCardId = cardId;
+            }
+            renderCards();
+        }
+
+        function handleZoneClick(zone) {
+            if (state.selectedTouchCardId) {
+                moveCardToZone(state.selectedTouchCardId, zone);
+                state.selectedTouchCardId = null;
+            }
+        }
+
+        function moveCardToZone(cardId, targetZone) {
+            // Remove from current locations
+            state.leftZoneCardIds = state.leftZoneCardIds.filter(id => id !== cardId);
+            state.rightZoneCardIds = state.rightZoneCardIds.filter(id => id !== cardId);
+
+            if (targetZone === 'left') {
+                state.leftZoneCardIds.push(cardId);
+            } else if (targetZone === 'right') {
+                state.rightZoneCardIds.push(cardId);
+            } else if (targetZone === 'bank') {
+                // Returns to bank automatically
+            }
+
+            renderCards();
+        }
+
+        // Category Filter
+        function filterCategory(cat) {
+            state.activeCategory = cat;
+            document.querySelectorAll('.cat-tab').forEach(tab => {
+                if (tab.dataset.cat === cat) {
+                    tab.className = 'cat-tab active px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-sm transition-all';
+                } else {
+                    tab.className = 'cat-tab px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all';
+                }
+            });
+            renderCards();
+        }
+
+        // Custom Card Functions
+        function openCustomModal() {
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        function selectCustomIcon(icon, cat) {
+            state.customIcon = icon;
+            state.customCat = cat;
+            document.querySelectorAll('.icon-opt').forEach(btn => {
+                if(btn.innerText === icon) {
+                    btn.className = 'icon-opt p-2 border rounded-lg text-center text-xl hover:bg-sky-50 border-sky-500 bg-sky-50';
+                } else {
+                    btn.className = 'icon-opt p-2 border rounded-lg text-center text-xl hover:bg-sky-50 border-slate-200';
+                }
+            });
+        }
+
+        function saveCustomCard() {
+            const input = document.getElementById('customCardText');
+            const text = input.value.trim();
+            if (!text) {
+                alert('도움 내용을 입력해 주세요!');
+                return;
+            }
+
+            const newCard = {
+                id: 'custom_' + Date.now(),
+                cat: state.customCat,
+                icon: state.customIcon,
+                title: text
+            };
+
+            state.cards.push(newCard);
+            input.value = '';
+            closeCustomModal();
+            renderCards();
+        }
+
+        function resetActivity() {
+            state.leftZoneCardIds = [];
+            state.rightZoneCardIds = [];
+            state.selectedTouchCardId = null;
+            isStamped = false;
+            currentStampIdx = 0;
+            const mark = document.getElementById('stampMark');
+            const placeholder = document.getElementById('stampPlaceholder');
+            if(mark && placeholder) {
+                mark.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+            renderCards();
+        }
+
+        // Render Cards in All 3 Containers (Bank, Left Zone, Right Zone)
+        function renderCards() {
+            const bankContainer = document.getElementById('cardBank');
+            const leftZoneContainer = document.getElementById('dropzoneLeft');
+            const rightZoneContainer = document.getElementById('dropzoneRight');
+
+            bankContainer.innerHTML = '';
+            leftZoneContainer.innerHTML = '';
+            rightZoneContainer.innerHTML = '';
+
+            let bankCount = 0;
+
+            state.cards.forEach(card => {
+                const isLeft = state.leftZoneCardIds.includes(card.id);
+                const isRight = state.rightZoneCardIds.includes(card.id);
+                const isSelected = state.selectedTouchCardId === card.id;
+
+                // Create Card Element
+                const cardEl = document.createElement('div');
+                cardEl.draggable = true;
+                cardEl.ondragstart = (e) => handleDragStart(e, card.id);
+                cardEl.ondragend = handleDragEnd;
+                cardEl.onclick = (e) => {
+                    e.stopPropagation();
+                    handleCardClick(card.id);
+                };
+
+                let categoryTag = card.cat === 'school' ? '🏫 학교' : card.cat === 'home' ? '🏠 가정' : '❤️ 배려';
+
+                if (isLeft) {
+                    // Render in Left Zone
+                    cardEl.className = 'bg-white p-2.5 rounded-xl border border-sky-200 shadow-sm flex items-center justify-between gap-2 group transition-all hover:shadow-md';
+                    cardEl.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-xl shrink-0">${card.icon}</span>
+                            <span class="text-xs font-bold text-slate-800 truncate">${card.title}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="speakText('${card.title}', event)" class="p-1 text-slate-400 hover:text-sky-600 rounded"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            <button onclick="moveCardToZone('${card.id}', 'bank')" class="p-1 text-slate-400 hover:text-rose-500 rounded"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    `;
+                    leftZoneContainer.appendChild(cardEl);
+
+                } else if (isRight) {
+                    // Render in Right Zone
+                    cardEl.className = 'bg-white p-2.5 rounded-xl border border-amber-200 shadow-sm flex items-center justify-between gap-2 group transition-all hover:shadow-md';
+                    cardEl.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-xl shrink-0">${card.icon}</span>
+                            <span class="text-xs font-bold text-slate-800 truncate">${card.title}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="speakText('${card.title}', event)" class="p-1 text-slate-400 hover:text-amber-600 rounded"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            <button onclick="moveCardToZone('${card.id}', 'bank')" class="p-1 text-slate-400 hover:text-rose-500 rounded"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    `;
+                    rightZoneContainer.appendChild(cardEl);
+
+                } else {
+                    // Render in Bank (if category matches)
+                    if (state.activeCategory === 'all' || state.activeCategory === card.cat) {
+                        bankCount++;
+                        cardEl.className = `bg-white p-3 rounded-xl border transition-all cursor-grab active:cursor-grabbing flex flex-col justify-between gap-2 shadow-sm hover:border-sky-300 hover:shadow-md ${isSelected ? 'ring-2 ring-sky-500 border-sky-400 bg-sky-50/50' : 'border-slate-200'}`;
+                        cardEl.innerHTML = `
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">${card.icon}</span>
+                                    <span class="text-xs font-bold text-slate-800 leading-snug">${card.title}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between border-t border-slate-100 pt-2 text-[10px] text-slate-500 font-medium">
+                                <span class="bg-slate-100 px-2 py-0.5 rounded text-slate-600">${categoryTag}</span>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="speakText('${card.title}', event)" class="hover:text-sky-600"><i class="fa-solid fa-volume-high"></i></button>
+                                    <span class="text-sky-600 font-bold">선택 <i class="fa-solid fa-arrow-pointer"></i></span>
+                                </div>
+                            </div>
+                        `;
+                        bankContainer.appendChild(cardEl);
+                    }
+                }
+            });
+
+            // Empty Zone Placeholders
+            if (state.leftZoneCardIds.length === 0) {
+                leftZoneContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-slate-400 py-8 text-center space-y-1">
+                        <i class="fa-solid fa-hand-holding-heart text-2xl text-sky-200"></i>
+                        <p class="text-xs font-medium text-slate-500">여기로 카드를 드래그하세요</p>
+                    </div>
+                `;
+            }
+            if (state.rightZoneCardIds.length === 0) {
+                rightZoneContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-slate-400 py-8 text-center space-y-1">
+                        <i class="fa-solid fa-heart-circle-check text-2xl text-amber-200"></i>
+                        <p class="text-xs font-medium text-slate-500">여기로 카드를 드래그하세요</p>
+                    </div>
+                `;
+            }
+
+            // Update Count Badges
+            document.getElementById('leftCountBadge').innerText = `${state.leftZoneCardIds.length}개 선택됨`;
+            document.getElementById('rightCountBadge').innerText = `${state.rightZoneCardIds.length}개 선택됨`;
+            document.getElementById('cardBankCount').innerText = bankCount;
+        }
+
+        // Report Modal Generator
+        function openReportModal() {
+            document.getElementById('rptStudentName').innerText = state.studentName || '나';
+            document.getElementById('rptPartnerName').innerText = state.partnerName || '상대방';
+            document.getElementById('rptLeftAvatar').innerText = state.studentAvatar;
+            document.getElementById('rptRightAvatar').innerText = state.partnerAvatar;
+
+            const leftList = document.getElementById('rptLeftList');
+            const rightList = document.getElementById('rptRightList');
+
+            leftList.innerHTML = '';
+            rightList.innerHTML = '';
+
+            const leftCards = state.cards.filter(c => state.leftZoneCardIds.includes(c.id));
+            const rightCards = state.cards.filter(c => state.rightZoneCardIds.includes(c.id));
+
+            if (leftCards.length === 0) {
+                leftList.innerHTML = '<li class="text-slate-400 text-xs italic">선택된 도움이 없습니다.</li>';
+            } else {
+                leftCards.forEach(c => {
+                    leftList.innerHTML += `<li class="flex items-center gap-2"><span class="text-base">${c.icon}</span> <span>${c.title}</span></li>`;
+                });
+            }
+
+            if (rightCards.length === 0) {
+                rightList.innerHTML = '<li class="text-slate-400 text-xs italic">선택된 도움이 없습니다.</li>';
+            } else {
+                rightCards.forEach(c => {
+                    rightList.innerHTML += `<li class="flex items-center gap-2"><span class="text-base">${c.icon}</span> <span>${c.title}</span></li>`;
+                });
+            }
+
+            document.getElementById('reportModal').classList.remove('hidden');
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.add('hidden');
+        }
+    </script>
+
+<!-- 잔물결 교실: 화면 크기 조절 + 첫 화면 버튼 -->
+<style>
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  #rp-tools { position: fixed; left: 12px; bottom: 12px; z-index: 9999; display: flex; gap: 6px; align-items: center;
+    background: rgba(255,255,255,.95); border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); font: 600 15px "Gowun Dodum", "Malgun Gothic", sans-serif; color: #1f3354; }
+  #rp-tools a, #rp-tools button { font: inherit; color: inherit; text-decoration: none; border: 0; background: #e4eef6;
+    border-radius: 999px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  #rp-tools button:hover, #rp-tools a:hover { background: #c9dcf5; }
+  #rp-pct { min-width: 52px; text-align: center; }
+  @media print { #rp-tools { display: none !important; } }
+</style>
+<div id="rp-tools" role="toolbar" aria-label="화면 도구">
+  <a href="../../../../" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>
+  <button type="button" id="rp-minus" aria-label="화면 작게">−</button>
+  <span id="rp-pct">100%</span>
+  <button type="button" id="rp-plus" aria-label="화면 크게">+</button>
+  <button type="button" id="rp-reset" aria-label="원래 크기">↺</button>
+</div>
+<script>
+(function () {
+  var KEY = "rp-zoom:" + location.pathname, z = 1;
+  try { z = parseFloat(localStorage.getItem(KEY)) || 1; } catch (e) {}
+  var tools = document.getElementById("rp-tools"), pct = document.getElementById("rp-pct");
+  function apply() {
+    var main = document.body;
+    main.style.zoom = z; tools.style.zoom = 1 / z;
+    pct.textContent = Math.round(z * 100) + "%";
+    try { localStorage.setItem(KEY, z); } catch (e) {}
+  }
+  function step(d) { z = Math.min(2, Math.max(0.5, Math.round((z + d) * 10) / 10)); apply(); }
+  document.getElementById("rp-minus").onclick = function () { step(-0.1); };
+  document.getElementById("rp-plus").onclick = function () { step(0.1); };
+  document.getElementById("rp-reset").onclick = function () { z = 1; apply(); };
+  apply();
+})();
+</script>
+</body>
+</html>
