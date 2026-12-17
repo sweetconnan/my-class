@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-opacity=".3" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="400" height="240" fill="#fff4e6"/>
+  <g filter="url(#r)">
+    <!-- 점선 이동판 -->
+    <g stroke="#efc9a3" stroke-width="2" stroke-dasharray="4 5">
+      <path d="M30 150 H370 M30 190 H370 M30 230 H370"/><path d="M70 130 V240 M120 130 V240 M170 130 V240 M230 130 V240 M280 130 V240 M330 130 V240"/>
+    </g>
+    <circle cx="350" cy="170" r="14" fill="#ffd77a"/><path d="M350 156 v-20" stroke="#7d6a5a" stroke-width="3"/><path d="M350 136 l16 5 -16 5z" fill="#e8574f"/>
+    <!-- 로봇 -->
+    <rect x="150" y="56" width="100" height="78" rx="18" fill="#7fa6dc"/><rect x="150" y="56" width="100" height="78" rx="18" fill="url(#h)"/>
+    <rect x="164" y="72" width="72" height="44" rx="12" fill="#fbf8f1"/>
+    <circle cx="184" cy="94" r="8" fill="#1f3354"/><circle cx="216" cy="94" r="8" fill="#1f3354"/><circle cx="186" cy="91" r="2.5" fill="#fff"/><circle cx="218" cy="91" r="2.5" fill="#fff"/>
+    <path d="M190 106 q10 8 20 0" stroke="#df8466" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M200 56 v-16" stroke="#4f7db3" stroke-width="4"/><circle cx="200" cy="36" r="7" fill="#df8466"/>
+    <rect x="166" y="134" width="68" height="46" rx="10" fill="#4f7db3"/><circle cx="200" cy="156" r="9" fill="#ffd77a"/>
+    <rect x="136" y="140" width="24" height="12" rx="6" fill="#7fa6dc"/><rect x="240" y="140" width="24" height="12" rx="6" fill="#7fa6dc"/>
+    <!-- 명령어 카드 -->
+    <g transform="translate(36 40)"><rect width="78" height="40" rx="8" fill="#fff" stroke="#c98a6a" stroke-width="2.5"/><path d="M14 20 h22 m-8 -8 l8 8 -8 8" stroke="#e8323c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="46" y="27" font-size="18" font-family="sans-serif" fill="#1f3354">×3</text></g>
+    <g transform="translate(290 46) rotate(6)"><rect width="78" height="40" rx="8" fill="#fff" stroke="#c98a6a" stroke-width="2.5"/><path d="M24 30 v-20 m-8 8 l8 -8 8 8" stroke="#e8323c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="46" y="27" font-size="18" font-family="sans-serif" fill="#1f3354">×2</text></g>
+    <g transform="translate(46 96) rotate(-5)"><rect width="64" height="34" rx="8" fill="#ffe3d3"/><text x="10" y="23" font-size="15" font-family="sans-serif" fill="#a8553a">반복</text></g>
+  </g>
+  <g fill="#ffd77a"><path d="M120 196 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/></g>
+</svg>

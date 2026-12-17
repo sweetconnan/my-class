@@ -8,178 +8,166 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gilda-display@5/400.css">
 <style>
   :root {
-    --sky: #8fd0f2;
     --sea: #3d93e0;
     --deep: #4f7db3;
     --navy: #3a5f8f;
     --coral: #df8466;
-    --sand: #ece4d4;
     --white: #fbf8f1;
     --ink: #1f3354;
+    --soft: #6a7891;
+    --line: #d7dfec;
+    --pale: #e4eef6;
     --ko: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     --en: "Gilda Display", Georgia, serif;
+    --s: 1;            /* 가−/가+ 로 바뀌는 크기 */
+    --barh: 120px;     /* 위쪽 고정 막대 높이 (자동 계산) */
   }
+  /* 글자 크기: 화면 너비에 맞춰 13~17px 사이에서 자동, 여기에 가−/가+ 배율을 곱해요 */
+  html { font-size: calc(clamp(13px, .55vw + 8px, 17px) * var(--s)); scroll-behavior: smooth; }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: var(--ko); color: var(--ink); background: var(--deep); line-height: 1.7; letter-spacing: .04em; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
-  /* 종이 질감 */
-  body::after {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .35; mix-blend-mode: soft-light;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  :focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+  body { margin: 0; font-family: var(--ko); color: var(--ink); background: var(--deep); line-height: 1.6; letter-spacing: .03em; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased;
+    background-image: repeating-linear-gradient(-58deg, rgba(255,255,255,.04) 0 2px, transparent 2px 7px); }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .3; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  :focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
   a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
 
-  /* ---------- 첫 화면: 통영 바다 ---------- */
-  .hero { position: relative; height: 100vh; min-height: 620px; overflow: hidden;
+  /* ---------- 위쪽 띠: 통영 바다 ---------- */
+  .hero { position: relative; height: clamp(9rem, 22vh, 14rem); overflow: hidden;
     background: linear-gradient(#8ccdf0 0%, #cfeaf7 52%, #4f9fe0 52.2%, #2f7bd6 100%); }
-  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 35% 70%; }
-  .hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 45%; z-index: 1;
-    background: linear-gradient(rgba(70,140,200,.28), rgba(70,140,200,0)); }
-  .hero-text { position: absolute; left: 0; right: 0; top: 11%; text-align: center; color: #fff; padding: 0 20px; z-index: 2; }
-  .hero-text .en { font-family: var(--en); font-size: clamp(1rem, 1.6vw, 1.3rem); letter-spacing: .4em; margin: 0 0 10px; text-shadow: 0 2px 12px rgba(30,80,150,.25); }
-  .hero-text h1 { font-weight: 400; font-size: clamp(2.4rem, 6vw, 4.8rem); margin: 0; letter-spacing: .14em; line-height: 1.25; text-shadow: 0 3px 18px rgba(30,80,150,.3); }
-  .scroll-hint { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 2; color: #fff; font-family: var(--en); letter-spacing: .3em; font-size: .95rem; text-decoration: none; text-shadow: 0 1px 8px rgba(0,0,0,.3); }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 35% 62%; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(40,90,150,.55), rgba(40,90,150,.15) 60%, rgba(40,90,150,0)); }
+  .hero-text { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; color: #fff; text-shadow: 0 2px 10px rgba(20,60,120,.35); }
+  .hero-text .en { font-family: var(--en); font-size: .85rem; letter-spacing: .35em; margin: 0 0 .2rem; }
+  .hero-text h1 { font-weight: 400; font-size: 2.3rem; letter-spacing: .12em; margin: 0; line-height: 1.2; }
+  .hero-text p { margin: .35rem 0 0; font-size: .95rem; letter-spacing: .08em; opacity: .95; }
 
-  /* ---------- 바닷속 소개 ---------- */
-  .intro { position: relative; overflow: hidden; background: linear-gradient(#6e9ecb, var(--deep)); color: #fff; text-align: center; padding: 140px 24px 160px; }
-  .intro svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .intro-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
-  .intro h2 { font-weight: 400; font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: .14em; margin: 0 0 48px; line-height: 1.4; }
-  .intro p { font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 2.3; letter-spacing: .12em; margin: 0; }
-
-  /* 색연필 빗금 느낌 */
-  .intro, main, footer { background-image: repeating-linear-gradient(-58deg, rgba(255,255,255,.045) 0 2px, transparent 2px 7px); }
-  .intro { background-image: repeating-linear-gradient(-58deg, rgba(255,255,255,.045) 0 2px, transparent 2px 7px), linear-gradient(#6e9ecb, var(--deep)); }
-
-  /* ---------- 과목 ---------- */
-  main { background: var(--deep); padding: 40px 24px 120px; }
-  .inner { max-width: 1080px; margin: 0 auto; }
-  .tabs { display: flex; flex-direction: column; gap: 12px; margin-bottom: 80px; position: sticky; top: 0; z-index: 10; padding: 16px 0; background: var(--deep); }
-  .trow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .tab.yr { font-family: var(--en); font-size: 1.2rem; letter-spacing: .12em; min-height: 48px; padding: 8px 22px; border-color: rgba(223,132,102,.8); }
-  .tab.yr[aria-pressed="true"] { background: var(--coral); color: #fff; border-color: var(--coral); }
-  .tab { font: inherit; font-size: 1.15rem; letter-spacing: .08em; padding: 12px 24px; min-height: 54px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); background: transparent; color: #fff; cursor: pointer; }
+  /* ---------- 고정 막대: 연도 · 과목 · 단원 · 크기 ---------- */
+  .bar { position: sticky; top: 0; z-index: 20; background: var(--deep); box-shadow: 0 4px 14px rgba(20,40,80,.18); }
+  .bar-in { max-width: 1180px; margin: 0 auto; padding: .6rem 1.5rem; display: grid; gap: .5rem; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+  .tab { font-size: .95rem; letter-spacing: .05em; padding: .35rem 1rem; min-height: 2.6rem; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); background: transparent; color: #fff; }
   .tab:hover { background: rgba(255,255,255,.12); }
   .tab[aria-pressed="true"] { background: #fff; color: var(--deep); border-color: #fff; }
+  .tab.yr { font-family: var(--en); letter-spacing: .1em; border-color: rgba(223,132,102,.85); }
+  .tab.yr[aria-pressed="true"] { background: var(--coral); color: #fff; border-color: var(--coral); }
+  .sep { width: 1px; height: 1.6rem; background: rgba(255,255,255,.35); margin: 0 .2rem; }
+  .size { margin-left: auto; display: flex; align-items: center; gap: .3rem; color: #fff; font-size: .85rem; }
+  .size button { min-width: 2.6rem; min-height: 2.6rem; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); background: transparent; color: #fff; font-size: .9rem; }
+  .size button:hover { background: rgba(255,255,255,.12); }
+  .size output { min-width: 3.2em; text-align: center; }
+  .units { gap: .35rem; }
+  .uchip { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .8rem .25rem .3rem; min-height: 2.4rem; border-radius: 999px; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: .88rem; }
+  .uchip b { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9rem; padding: 0 .3rem; border-radius: 999px; background: rgba(255,255,255,.9); color: var(--coral); font: 400 .9rem var(--en); }
+  .uchip:hover { background: rgba(255,255,255,.24); }
+  .uchip[aria-current="true"] { background: #fff; color: var(--ink); }
 
-  .subject { margin-bottom: 110px; }
-  .subject-head { text-align: center; color: #fff; margin-bottom: 44px; }
-  .subject-head .icon { font-size: 2.6rem; display: block; margin-bottom: 10px; }
-  .subject-head h3 { font-weight: 400; font-size: clamp(2rem, 4vw, 2.7rem); letter-spacing: .16em; margin: 0; }
-  .subject-head p { margin: 10px 0 0; opacity: .85; font-size: 1.1rem; }
-
-  .unit { position: relative; display: grid; grid-template-columns: 120px 1fr; margin: 0 auto 26px; padding: 34px 36px; gap: 8px 24px; max-width: 900px; }
-  .unit::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--white); filter: url(#rough);
-    box-shadow: inset 0 0 0 2px rgba(120,140,170,.18); }
-  .subject { position: relative; z-index: 0; }
-  .unit-no { font-family: var(--en); color: var(--coral); font-size: 3.4rem; line-height: 1; padding-top: 2px; }
-  .unit h4 { margin: 0 0 14px; font-weight: 400; font-size: 1.4rem; letter-spacing: .1em; color: var(--ink); }
-  .apps { display: flex; flex-direction: column; }
-  .app { display: flex; align-items: center; gap: 18px; padding: 16px 0; border-top: 1px dashed #d7dfec; }
-  .app:first-child { border-top: 0; padding-top: 4px; }
-  .grp { margin: 18px 0 2px; padding: 4px 14px; align-self: flex-start; border-radius: 999px; background: #e4eef6; color: var(--navy); font-size: 1rem; letter-spacing: .06em; }
-  .grp:first-child { margin-top: 0; }
-  .grp + .app { border-top: 0; }
-  .app .ic { flex: none; width: 62px; height: 62px; display: grid; place-items: center; font-size: 2rem; background: #e4eef6; border-radius: 50%; filter: url(#rough); }
+  /* ---------- 목록 ---------- */
+  main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1.5rem 4rem; }
+  .subject { margin-bottom: 2.4rem; }
+  .subject-head { display: flex; align-items: baseline; gap: .7rem; color: #fff; margin: 0 0 .8rem; }
+  .subject-head h2 { font-weight: 400; font-size: 1.45rem; letter-spacing: .1em; margin: 0; }
+  .subject-head p { margin: 0; font-size: .9rem; opacity: .85; }
+  .unit { position: relative; z-index: 0; margin: 0 0 1rem; padding: 1rem 1.3rem .6rem; scroll-margin-top: calc(var(--barh) + .8rem); }
+  .unit::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--white); filter: url(#rough); box-shadow: inset 0 0 0 2px rgba(120,140,170,.18); }
+  .unit h3 { display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .4rem; font-weight: 400; font-size: 1.15rem; letter-spacing: .08em; }
+  .unit h3 .no { font-family: var(--en); color: var(--coral); font-size: 1.7rem; line-height: 1; }
+  .grp { margin: .7rem 0 .1rem; padding: .15rem .8rem; display: inline-block; border-radius: 999px; background: var(--pale); color: var(--navy); font-size: .82rem; letter-spacing: .05em; }
+  .app { display: flex; align-items: center; gap: .8rem; padding: .55rem 0; border-top: 1px dashed var(--line); }
+  .grp + .app, .unit h3 + .app { border-top: 0; }
+  .app .ic { flex: none; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; font-size: 1.25rem; background: var(--pale); border-radius: 50%; }
   .app .txt { flex: 1; min-width: 0; }
-  .app strong { display: block; font-weight: 400; font-size: 1.25rem; letter-spacing: .06em; }
-  .app strong { display: flex; gap: .35em; }
+  .app strong { display: flex; gap: .35em; font-weight: 400; font-size: 1rem; letter-spacing: .04em; }
   .app strong .tno { flex: none; }
-  .app .txt strong span { display: block; color: inherit; font-size: inherit; }
-  .app .txt span { display: block; color: #6a7891; font-size: 1rem; }
-  .btns { flex: 0 1 auto; max-width: 290px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .btn { font: inherit; text-decoration: none; font-size: 1.02rem; letter-spacing: .06em; padding: 10px 18px; min-height: 48px; display: inline-flex; align-items: center; border-radius: 999px; white-space: nowrap; }
+  .app .desc { display: block; color: var(--soft); font-size: .85rem; }
+  .btns { flex: 0 1 auto; max-width: 21rem; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+  .btn { text-decoration: none; font-size: .85rem; letter-spacing: .04em; padding: .3rem .85rem; min-height: 2.4rem; display: inline-flex; align-items: center; border-radius: 999px; white-space: nowrap; }
   .btn.open { background: var(--deep); color: #fff; }
   .btn.open:hover { background: var(--navy); }
   .btn.sheet { border: 1.5px solid var(--coral); color: var(--coral); }
   .btn.sheet:hover { background: var(--coral); color: #fff; }
-  .soon { font-size: .95rem; color: #9aa6ba; border: 1px dashed #c6cfdd; padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
-  .app.off .ic { filter: grayscale(1); opacity: .55; }
-  .app.off strong { color: #8b97ab; }
-  .empty { text-align: center; color: #fff; font-size: 1.2rem; padding: 40px 0; }
+  .soon { font-size: .8rem; color: #9aa6ba; border: 1px dashed #c6cfdd; padding: .3rem .8rem; border-radius: 999px; white-space: nowrap; }
+  .empty { color: #fff; font-size: 1rem; padding: 1.5rem 0; }
 
-  footer { position: relative; background: var(--navy); color: rgba(255,255,255,.8); text-align: center; padding: 80px 24px 60px; overflow: hidden; }
-  footer p { margin: 4px 0; letter-spacing: .1em; }
+  /* ---------- 과목 고르기 화면 ---------- */
+  .pick-title { color: #fff; font-weight: 400; font-size: 1.35rem; letter-spacing: .1em; margin: .4rem 0 1rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.2rem; }
+  .card { position: relative; z-index: 0; display: flex; flex-direction: column; text-align: left; border: 0; padding: 0; background: none; color: var(--ink); cursor: pointer; transition: transform .15s; }
+  .card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--white); border-radius: 18px; filter: url(#rough); box-shadow: 0 8px 20px rgba(20,40,80,.18); }
+  .card:hover { transform: translateY(-4px); }
+  .card img { display: block; width: calc(100% - 1.2rem); margin: .6rem .6rem 0; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 12px; background: var(--pale); }
+  .card .body { padding: .8rem 1.1rem 1rem; }
+  .card h2 { margin: 0; font-weight: 400; font-size: 1.3rem; letter-spacing: .08em; }
+  .card p { margin: .15rem 0 .6rem; font-size: .9rem; color: var(--soft); }
+  .card .meta { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .card .meta span { font-size: .8rem; padding: .1rem .6rem; border-radius: 999px; background: var(--pale); color: var(--navy); }
+  .card .meta .recent { background: var(--coral); color: #fff; }
+  .card .go { position: absolute; right: 1rem; bottom: 1rem; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 50%; background: var(--deep); color: #fff; font-size: 1rem; }
+  .allbtn { margin-top: 1.2rem; border: 1.5px solid rgba(255,255,255,.6); background: transparent; color: #fff; border-radius: 999px; padding: .45rem 1.2rem; min-height: 2.6rem; font-size: .9rem; }
+  .allbtn:hover { background: rgba(255,255,255,.12); }
+  .hero h1 { cursor: pointer; }
 
-  .top { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: 64px; height: 64px; border-radius: 50%; border: 0; background: #c9dcf5; color: var(--ink); font-size: 1.5rem; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  footer { background: var(--navy); color: rgba(255,255,255,.8); text-align: center; padding: 1.6rem 1.5rem; font-size: .85rem; letter-spacing: .08em; }
+  .top { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 0; background: #c9dcf5; color: var(--ink); font-size: 1.2rem; box-shadow: 0 6px 18px rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .3s; }
   .top.show { opacity: 1; pointer-events: auto; }
 
   @media (max-width: 720px) {
-    .hero-img { object-position: 12% 70%; }
-    .unit { grid-template-columns: 1fr; padding: 26px 22px; }
-    .unit-no { font-size: 2.6rem; }
+    .hero-text h1 { font-size: 1.8rem; }
+    .size { margin-left: 0; }
     .app { flex-wrap: wrap; }
-    .btns { width: 100%; max-width: none; justify-content: flex-start; padding-left: 80px; }
-    .tabs { margin-bottom: 56px; }
+    .btns { width: 100%; max-width: none; justify-content: flex-start; padding-left: 3.2rem; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
 </svg>
 
-<!-- ===== 첫 화면: 통영 강구안과 한려수도 ===== -->
-<section class="hero" id="top">
+<!-- ===== 위쪽 띠: 통영 강구안과 한려수도 ===== -->
+<header class="hero">
+  <img src="images/tongyeong-hero.jpg" alt="" onerror="this.remove()">
   <div class="hero-text">
     <p class="en" id="heroEn"></p>
     <h1 id="heroTitle"></h1>
+    <p id="heroLine"></p>
   </div>
+</header>
 
-  <img class="hero-img" id="heroImg" src="images/tongyeong-hero.jpg" alt="" onerror="this.remove()">
-
-  <a class="scroll-hint" href="#intro">scroll</a>
-</section>
-
-<!-- ===== 바닷속 소개 ===== -->
-<section class="intro" id="intro">
-  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <!-- 빛줄기 -->
-    <g fill="#eaf4ff" opacity=".14">
-      <path d="M180 0 h90 l120 900 h-90z"/><path d="M520 0 h60 l60 900 h-70z"/><path d="M860 0 h110 l40 900 h-90z"/><path d="M1200 0 h70 l-30 900 h-80z"/>
-    </g>
-    <!-- 물고기 떼 -->
-    <defs><path id="fish" d="M0 0 q14-9 30 0 l10-7 v14 l-10-7 q-16 9-30 0z"/></defs>
-    <g fill="#f3d9c9" opacity=".8">
-      <use href="#fish" transform="translate(140 260) scale(1.4)"/><use href="#fish" transform="translate(220 300) scale(1)"/><use href="#fish" transform="translate(190 340) scale(1.2)"/>
-      <use href="#fish" transform="translate(1180 620) scale(1.3)"/><use href="#fish" transform="translate(1250 660)"/><use href="#fish" transform="translate(1110 680) scale(.9)"/>
-    </g>
-    <g fill="#3d669c" opacity=".55">
-      <use href="#fish" transform="translate(300 380) scale(1.6)"/><use href="#fish" transform="translate(1020 580) scale(1.5)"/><use href="#fish" transform="translate(80 420) scale(.9)"/>
-    </g>
-  </svg>
-  <div class="intro-inner">
-    <h2 id="introTitle"></h2>
-    <p id="introText"></p>
+<!-- ===== 고정 막대 ===== -->
+<nav class="bar" id="bar" aria-label="자료 고르기">
+  <div class="bar-in">
+    <div class="row">
+      <span id="years" class="row"></span>
+      <span class="sep" aria-hidden="true"></span>
+      <span id="subjects" class="row"></span>
+      <div class="size" role="group" aria-label="글자 크기">
+        <button type="button" id="szDown" aria-label="글자 작게">가−</button>
+        <output id="szPct">100%</output>
+        <button type="button" id="szUp" aria-label="글자 크게">가+</button>
+      </div>
+    </div>
+    <div class="row units" id="units"></div>
   </div>
-</section>
+</nav>
 
-<!-- ===== 과목별 앱 ===== -->
-<main id="apps">
-  <div class="inner">
-    <div class="tabs" id="tabs" role="group" aria-label="과목 고르기"></div>
-    <div id="list"></div>
-  </div>
-</main>
+<main id="list"></main>
 
-<footer>
-  <p id="footText"></p>
-</footer>
-
+<footer><span id="footText"></span></footer>
 <button class="top" id="topBtn" type="button" aria-label="맨 위로">︿</button>
 
 <script>
 /* =========================================================
    ✏️ 여기만 고치면 돼요!
    ---------------------------------------------------------
-   SITE     : 첫 화면과 소개 문구
+   SITE     : 위쪽 띠의 제목과 한 줄 소개 (tagline)
    years    : 연도 → 과목 → 단원 → 앱 순서로 적어요
      - 연도: { year: "2026", subjects: [ ... ] }  (새 해에는 맨 아래에 하나 더 추가)
      - 주소는 연도 폴더 안쪽부터 적어요. 연도는 자동으로 붙어요.
          예) "m1/social/unit3/02/"  →  실제 주소 2026/m1/social/unit3/02/
-     - 과목: { name, icon, desc, units }
+     - 과목: { name, icon, desc, units, img }   img 는 과목 카드 그림 (없으면 images/subj-m1.svg 처럼 자동)
      - 단원: { name, apps }          (단원 번호는 순서대로 자동)
      - 단원 번호를 직접 정하려면 { no: 3, name, apps } 처럼 no 를 적어요
      - 앱:   { title, desc, icon, link, sheet, more }   제목 앞에 차시 번호를 붙여요 예) "2. 상황에 따라 ..."  desc 는 "" 로 두면 안 보여요
@@ -198,6 +186,7 @@ const SITE = {
   heroTitle: "잔물결 교실",
   introTitle: "통영 바다처럼\n넓고 깊게 배워요",
   introText: "섬마다 모양이 다르듯\n우리도 저마다 다르게 배워요\n천천히, 내 속도로\n누르고, 해 보고, 다시 해 봐요",
+  tagline: "섬마다 모양이 다르듯, 우리도 저마다 다르게 배워요",
   footText: "통영 바다 곁에서 만든 여러 교과 수업 웹앱"
 };
 
@@ -335,84 +324,196 @@ const years = [
   ]}
 ];
 
+
 /* ========= 아래는 고치지 않아도 돼요 ========= */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const lines = s => esc(s).replace(/\n/g, "<br>");
 const pad = n => String(n).padStart(2, "0");
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 // "2. 제목" 처럼 앞에 번호가 있으면 번호와 글자를 나눠서, 줄이 바뀌어도 글자 아래로 맞춰요
 const titleHtml = t => {
   const m = String(t).match(/^(\d+(?:~\d+)?\.)\s*(.*)$/);
   return m ? `<span class="tno">${esc(m[1])}</span><span>${esc(m[2])}</span>` : esc(t);
 };
+// 과목 이름표: 앱 주소 맨 앞 폴더(m1, m2, m3)를 써요
+const keyOf = (s, i) => {
+  for (const u of s.units) for (const a of u.apps) {
+    const p = a.link || a.sheet || (a.more && a.more[0] && a.more[0].href);
+    if (p) return p.split("/")[0];
+  }
+  return "s" + i;
+};
+years.forEach(y => y.subjects.forEach((s, i) => s.key = keyOf(s, i)));
 
 document.title = SITE.heroTitle;
 $("heroEn").textContent = SITE.heroEn;
 $("heroTitle").textContent = SITE.heroTitle;
-$("introTitle").innerHTML = lines(SITE.introTitle);
-$("introText").innerHTML = lines(SITE.introText);
+$("heroLine").textContent = SITE.tagline || "";
 $("footText").textContent = SITE.footText;
 
-let year = years[years.length - 1].year;   // 가장 최근 연도부터 보여요
-let current = "전체";
-const go = p => p ? `${year}/${p}` : "";
+/* ----- 지금 보고 있는 곳 (연도 · 과목 · 단원) ----- */
+const S = { year: years[years.length - 1].year, subj: null, unit: null };
+const Y = () => years.find(y => y.year === S.year) || years[years.length - 1];
+function readHash() {   // 예) #2026-m2-u7
+  const m = location.hash.slice(1).match(/^(\d{4})(?:-([a-z0-9]+))?(?:-u(\d+))?$/i);
+  if (!m) return false;
+  if (years.some(y => y.year === m[1])) S.year = m[1];
+  S.subj = m[2] || null; S.unit = m[3] ? +m[3] : null;
+  return true;
+}
+const LAST = store.get("rp-last");          // 최근에 본 과목 (카드에 '최근' 표시)
+readHash();                                  // 주소에 단원이 없으면 과목 고르기 화면부터
+if (!years.some(y => y.year === S.year)) S.year = years[years.length - 1].year;
+const subjects = () => Y().subjects;
+if (S.subj && S.subj !== "all" && !subjects().some(s => s.key === S.subj)) S.subj = null;
+function save() {
+  const h = `#${S.year}${S.subj ? "-" + S.subj : ""}${S.subj && S.unit ? "-u" + S.unit : ""}`;
+  history.replaceState(null, "", h);
+  if (S.subj && S.subj !== "all") store.set("rp-last", { year: S.year, subj: S.subj, unit: S.unit });
+}
+const go = p => p ? `${S.year}/${p}` : "";
 
+/* ----- 그리기 ----- */
 function render() {
-  const subjects = years.find(y => y.year === year).subjects;
-  $("tabs").innerHTML =
-    `<div class="trow">${years.map(y => `<button class="tab yr" type="button" data-year="${esc(y.year)}" aria-pressed="${y.year === year}">${esc(y.year)}</button>`).join("")}</div>` +
-    `<div class="trow">${["전체", ...subjects.map(s => s.name)]
-      .map(n => `<button class="tab" type="button" aria-pressed="${n === current}">${esc(n)}</button>`).join("")}</div>`;
+  $("years").innerHTML = years.map(y => `<button class="tab yr" type="button" data-year="${esc(y.year)}" aria-pressed="${y.year === S.year}">${esc(y.year)}</button>`).join("");
+  $("subjects").innerHTML = subjects().map(s => `<button class="tab" type="button" data-subj="${esc(s.key)}" aria-pressed="${s.key === S.subj}">${esc(s.name)}</button>`).join("")
+    + `<button class="tab" type="button" data-subj="all" aria-pressed="${S.subj === "all"}">전체</button>`;
 
-  const html = subjects.filter(s => current === "전체" || s.name === current).map(s => `
+  if (!S.subj) return renderPicker();
+  const shown = subjects().filter(s => S.subj === "all" || s.key === S.subj);
+  const one = shown.length === 1 ? shown[0] : null;
+  $("units").innerHTML = one ? one.units.map((u, i) => {
+    const n = u.no ?? i + 1;
+    return `<button class="uchip" type="button" data-unit="${n}" aria-current="${n === S.unit}"><b>${pad(n)}</b>${esc(u.name)}</button>`;
+  }).join("") : "";
+  $("units").hidden = !one || !one.units.length;
+
+  $("list").innerHTML = shown.map(s => `
     <section class="subject">
-      <div class="subject-head">
-        <span class="icon">${s.icon || ""}</span>
-        <h3>${esc(s.name)}</h3>
-        <p>${esc(s.desc)}</p>
-      </div>
-      ${s.units.length ? "" : `<p class="empty">곧 수업 앱이 올라와요.</p>`}
-      ${s.units.map((u, i) => `
-        <div class="unit">
-          <div class="unit-no">${pad(u.no ?? i + 1)}</div>
-          <div>
-            <h4>${esc(u.name)}</h4>
-            <div class="apps">
-              ${u.apps.map(a => {
-                if (a.group) return `<p class="grp">${esc(a.group)}</p>`;
-                const more = (a.more || []).filter(m => m.href);
-                const ready = a.link || a.sheet || more.length;
-                const btns = ready
-                  ? `${a.link ? `<a class="btn open" href="${esc(go(a.link))}">앱 열기</a>` : ""}${a.sheet ? `<a class="btn sheet" href="${esc(go(a.sheet))}" target="_blank" rel="noopener">학습지</a>` : ""}${more.map(m => `<a class="btn sheet" href="${esc(go(m.href))}" target="_blank" rel="noopener">${esc(m.label)}</a>`).join("")}`
-                  : `<span class="soon">준비 중</span>`;
-                return `<div class="app${ready ? "" : " off"}">
-                  <span class="ic">${a.icon || "📘"}</span>
-                  <div class="txt"><strong>${titleHtml(a.title)}</strong>${a.desc ? `<span>${esc(a.desc)}</span>` : ""}</div>
-                  <div class="btns">${btns}</div>
-                </div>`;
-              }).join("")}
-            </div>
-          </div>
-        </div>`).join("")}
-    </section>`).join("");
+      ${S.subj === "all" ? `<div class="subject-head"><h2>${esc(s.icon || "")} ${esc(s.name)}</h2><p>${esc(s.desc)}</p></div>` : ""}
+      ${s.units.length ? "" : `<p class="empty">곧 수업 자료가 올라와요.</p>`}
+      ${s.units.map((u, i) => {
+        const n = u.no ?? i + 1;
+        return `<section class="unit" id="u-${esc(s.key)}-${n}" data-unit="${n}">
+          <h3><span class="no">${pad(n)}</span>${esc(u.name)}</h3>
+          ${u.apps.map(a => {
+            if (a.group) return `<span class="grp">${esc(a.group)}</span>`;
+            const more = (a.more || []).filter(m => m.href);
+            const ready = a.link || a.sheet || more.length;
+            const btns = ready
+              ? `${a.link ? `<a class="btn open" href="${esc(go(a.link))}">앱 열기</a>` : ""}${a.sheet ? `<a class="btn sheet" href="${esc(go(a.sheet))}" target="_blank" rel="noopener">학습지</a>` : ""}${more.map(m => `<a class="btn sheet" href="${esc(go(m.href))}" target="_blank" rel="noopener">${esc(m.label)}</a>`).join("")}`
+              : `<span class="soon">준비 중</span>`;
+            return `<div class="app">
+              <span class="ic" aria-hidden="true">${a.icon || "📘"}</span>
+              <div class="txt"><strong>${titleHtml(a.title)}</strong>${a.desc ? `<span class="desc">${esc(a.desc)}</span>` : ""}</div>
+              <div class="btns">${btns}</div>
+            </div>`;
+          }).join("")}
+        </section>`;
+      }).join("")}
+    </section>`).join("") || `<p class="empty">아직 등록한 자료가 없어요.</p>`;
 
-  $("list").innerHTML = html || `<p class="empty">아직 등록한 앱이 없어요.</p>`;
+  measureBar();
+  save();
+  watchUnits();
 }
 
-$("tabs").addEventListener("click", e => {
-  const t = e.target.closest(".tab");
-  if (!t) return;
-  if (t.dataset.year) { year = t.dataset.year; current = "전체"; }
-  else current = t.textContent;
-  render();
-  $("apps").scrollIntoView({ block: "start" });
+/* 과목 고르기 화면 */
+const IMG = { m1: "images/subj-m1.svg", m2: "images/subj-m2.svg", m3: "images/subj-m3.svg" };
+function renderPicker() {
+  $("units").innerHTML = ""; $("units").hidden = true;
+  const count = s => s.units.reduce((n, u) => n + u.apps.filter(a => !a.group).length, 0);
+  const apps = s => s.units.reduce((n, u) => n + u.apps.filter(a => a.link).length, 0);
+  $("list").innerHTML = `<h2 class="pick-title">어떤 수업을 할까요?</h2>
+    <div class="cards">${subjects().map(s => `
+      <button class="card" type="button" data-subj="${esc(s.key)}">
+        <img src="${esc(s.img || IMG[s.key] || "")}" alt="" onerror="this.style.visibility='hidden'">
+        <div class="body">
+          <h2>${esc(s.name)}</h2>
+          <p>${esc(s.desc)}</p>
+          <div class="meta">
+            ${LAST && LAST.year === S.year && LAST.subj === s.key ? `<span class="recent">최근</span>` : ""}
+            <span>단원 ${s.units.length}개</span><span>차시 ${count(s)}개</span>${apps(s) ? `<span>웹앱 ${apps(s)}개</span>` : ""}
+          </div>
+        </div>
+        <span class="go" aria-hidden="true">→</span>
+      </button>`).join("")}
+    </div>
+    <button class="allbtn" type="button" data-subj="all">모든 과목 한꺼번에 보기</button>`;
+  measureBar(); save();
+}
+
+function measureBar() { document.documentElement.style.setProperty("--barh", $("bar").offsetHeight + "px"); }
+function scrollToUnit(n, smooth) {
+  const el = document.querySelector(`.unit[data-unit="${n}"]`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+}
+function scrollToList() {
+  const top = $("bar").getBoundingClientRect().top + scrollY;
+  if (scrollY > top) scrollTo({ top, behavior: "auto" });
+}
+function markUnit(n) {
+  S.unit = n;
+  document.querySelectorAll(".uchip").forEach(c => c.setAttribute("aria-current", String(+c.dataset.unit === n)));
+  save();
+}
+
+/* 내려가며 보는 단원을 위쪽 단원 버튼에 표시해요 */
+let io;
+function watchUnits() {
+  if (io) io.disconnect();
+  if (!("IntersectionObserver" in window)) return;
+  io = new IntersectionObserver(es => {
+    if (lock) return;
+    const vis = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (vis) markUnit(+vis.target.dataset.unit);
+  }, { rootMargin: `-${$("bar").offsetHeight + 10}px 0px -60% 0px` });
+  document.querySelectorAll(".unit").forEach(u => io.observe(u));
+}
+let lock = false;
+
+$("list").addEventListener("click", e => {
+  const c = e.target.closest("[data-subj]");
+  if (!c || !e.currentTarget.contains(c) || !$("list").querySelector(".cards, .allbtn")) return;
+  S.subj = c.dataset.subj;
+  S.unit = LAST && LAST.year === S.year && LAST.subj === S.subj ? LAST.unit : null;
+  render(); scrollToList();
+  if (S.unit) { const n = S.unit; requestAnimationFrame(() => { lock = true; scrollToUnit(n); markUnit(n); setTimeout(() => lock = false, 300); }); }
 });
+$("heroTitle").addEventListener("click", () => { S.subj = null; S.unit = null; render(); });
+
+$("bar").addEventListener("click", e => {
+  const y = e.target.closest("[data-year]"), s = e.target.closest("[data-subj]"), u = e.target.closest("[data-unit]");
+  if (y) { S.year = y.dataset.year; S.subj = null; S.unit = null; render(); scrollToList(); }
+  else if (s) { S.subj = s.dataset.subj; S.unit = null; render(); scrollToList(); }
+  else if (u) { const n = +u.dataset.unit; lock = true; markUnit(n); scrollToUnit(n, true); setTimeout(() => lock = false, 700); }
+});
+
+/* ----- 글자 크기 (가− / 가+) ----- */
+const STEPS = [.8, .88, .94, 1, 1.08, 1.16, 1.26, 1.38];
+let si = STEPS.indexOf(store.get("rp-size") ?? 1); if (si < 0) si = 3;
+function applySize() {
+  document.documentElement.style.setProperty("--s", STEPS[si]);
+  $("szPct").textContent = Math.round(STEPS[si] * 100) + "%";
+  $("szDown").disabled = si === 0; $("szUp").disabled = si === STEPS.length - 1;
+  store.set("rp-size", STEPS[si]);
+  requestAnimationFrame(() => { measureBar(); watchUnits(); });
+}
+$("szDown").onclick = () => { si = Math.max(0, si - 1); applySize(); };
+$("szUp").onclick = () => { si = Math.min(STEPS.length - 1, si + 1); applySize(); };
+addEventListener("resize", measureBar);
 
 const topBtn = $("topBtn");
 addEventListener("scroll", () => topBtn.classList.toggle("show", scrollY > innerHeight * .8), { passive: true });
 topBtn.addEventListener("click", () => scrollTo({ top: 0 }));
+addEventListener("hashchange", () => { if (readHash()) { render(); if (S.unit) scrollToUnit(S.unit); } });
 
+applySize();
 render();
+/* 앱에서 돌아오면 보던 단원 자리로 */
+if (S.unit) { const n = S.unit; requestAnimationFrame(() => { lock = true; scrollToUnit(n); markUnit(n); setTimeout(() => lock = false, 300); }); }
 </script>
 </body>
 </html>
