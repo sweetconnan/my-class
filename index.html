@@ -450,9 +450,11 @@ function scrollToUnit(n, smooth) {
   if (!el) return;
   el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
 }
+// 과목을 바꾸면 그 과목의 처음(막대 바로 아래)부터 보여요
+// 막대는 화면에 붙어 있어서 위치를 바로 잴 수 없으니, 위쪽 바다 띠의 높이를 기준으로 써요
 function scrollToList() {
-  const top = $("bar").getBoundingClientRect().top + scrollY;
-  if (scrollY > top) scrollTo({ top, behavior: "auto" });
+  const top = document.querySelector(".hero").offsetHeight;
+  if (scrollY > top) scrollTo({ top, behavior: "instant" });
 }
 function markUnit(n) {
   S.unit = n;
