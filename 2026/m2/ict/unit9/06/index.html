@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에너지 절약 연습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밝고 또렷한 우리 집 절전 안내판, 큰 글자와 큰 단추
+   IDEA: 활동지 한 장과 스마트폰으로 움직이는 우리 집 가전제품
+   PICTURE: 문제마다 바뀌는 집 안 장면과 스마트폰 화면을 직접 눌러 봄
+   COLOUR and TYPE: 흰 바탕, 전기 파랑 주색, 전구 노랑, 효율 등급 색. 제목 Jua, 본문 Noto Sans KR
+   LAYOUT: 왼쪽 문제와 단계, 오른쪽 장면. 좁으면 문제 위, 장면 아래 */
+:root{color-scheme:light dark;--bg:light-dark(#f2f7ff,#0e1422);--card:light-dark(#fff,#18202f);--ink:light-dark(#16213a,#eef2fa);--soft:light-dark(#56627a,#a9b4c8);--line:light-dark(#d9e4f5,#2b3549);--acc:#1f6feb;--yel:#ffc727;--grn:#13a36b;--dk:#16213a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:24px max(4vw,16px) 8px;max-width:1240px;margin:auto}
+.top h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.top p{margin:0;color:var(--soft);font-size:16px}
+.wrap{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:28px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:8px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);min-height:52px;font-weight:700;font-size:16px;text-align:start;line-height:1.25}
+.tab small{display:block;color:var(--soft);font-size:13px}
+.tab[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px)}
+.qn{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:16px;font-weight:700;flex-wrap:wrap}
+.qtext{font-size:clamp(26px,3.6vw,34px);line-height:1.25;margin:8px 0 16px;text-wrap:balance}
+.qtext b{color:var(--acc)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:2px solid transparent;font-size:19px}
+.steps .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:900;font-size:16px}
+.steps li.now{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent);font-weight:700}
+.steps li.now .num{background:var(--acc);color:#fff}
+.steps li.ok{color:var(--soft)}.steps li.ok .num{background:var(--grn);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{min-height:48px;padding:8px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:17px}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.win{margin-top:18px;border-radius:20px;background:color-mix(in srgb,var(--yel) 28%,var(--card));border:2px solid var(--yel);padding:18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.win .star{width:76px;height:76px;flex:none;animation:pop .6s ease}
+.win h2{margin:0;font-size:30px;line-height:1.1}.win p{margin:2px 0 0;font-size:17px}
+.win .btn{margin-inline-start:auto;background:var(--acc);border-color:var(--acc);color:#fff}
+@keyframes pop{0%{transform:scale(.2) rotate(-40deg)}70%{transform:scale(1.15)}100%{transform:none}}
+.board{margin-top:18px}.board h2{font-size:24px;margin:0 0 8px}
+.brow{display:flex;align-items:center;gap:8px;padding:5px 0;flex-wrap:wrap}
+.brow span{width:8em;font-weight:700;font-size:16px}.brow svg{width:34px;height:34px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+</style>
+<header class="top">
+  <h1>스마트 가전제품으로 에너지 아끼기</h1>
+  <p>에너지를 아껴야 하는 까닭을 알고, 효율 등급을 읽고, 스마트 플러그와 스마트 전구로 전기를 아끼는 연습을 해요.</p>
+</header>
+<main class="wrap">
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div class="card">
+      <div class="qn"><span id="qnum"></span><span id="qact"></span></div>
+      <div class="qtext jua" id="qtext"></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="tools">
+        <button class="btn" data-k="speak">읽어 주기</button>
+        <button class="btn" data-k="help" id="helpBtn">도움 켜기</button>
+        <button class="btn" data-k="redo">처음부터</button>
+        <button class="btn" data-k="prev">이전 문제</button>
+        <button class="btn" data-k="next">다음 문제</button>
+      </div>
+      <div id="win"></div>
+    </div>
+    <div class="card board"><h2>붙임딱지판</h2><div id="board"></div>
+      <p class="note">도움을 켜면 다음에 누를 곳이 반짝여요. 효율 등급 표시와 전기 사용량 숫자는 연습용으로 꾸민 것이에요.</p></div>
+  </section>
+<style>
+.stage{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;min-height:560px}
+.dev{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;align-items:center}
+.lbl{font-weight:700;font-size:16px;color:var(--soft);margin:14px 0 8px;text-align:center}
+.q{font-weight:700;font-size:20px;text-align:center;margin:16px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{min-height:52px;min-width:88px;padding:6px 16px;border-radius:26px;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:700}
+.chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.ac{border:3px solid var(--line);border-radius:20px;background:var(--card);padding:10px;display:grid;justify-items:center;align-content:start;gap:6px;font-weight:700;font-size:16px;line-height:1.3;position:relative;min-height:140px}
+.ac svg{width:60px;height:60px}
+.ac.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.ac.on::after{content:"";position:absolute;inset:4px;border:4px solid var(--acc);border-radius:50%;pointer-events:none}
+.save{display:block;margin:16px auto 0;min-height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:20px;font-weight:700;padding:0 28px}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.app{border:3px solid var(--line);border-radius:18px;background:var(--card);padding:10px;text-align:start;min-height:130px;display:flex;flex-direction:column;gap:6px}
+.app .hd{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px;line-height:1.25}.app .hd svg{width:42px;height:42px;flex:none}
+.stk{display:inline-block;background:var(--yel);color:#16213a;border-radius:10px;padding:4px 8px;font-size:14px;font-weight:700;line-height:1.3;box-shadow:0 2px 0 #d99a00}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.pool button{border:2px solid #d99a00;background:#fff4cf;color:#16213a;border-radius:12px;min-height:48px;padding:6px 12px;font-weight:700;font-size:16px}
+.pool button.on{background:var(--yel);transform:translateY(-3px);box-shadow:0 4px 0 #b37f00}
+.elabel{border:0;background:none;padding:0;border-radius:12px}
+.elabel svg{width:170px;height:auto;transition:width .3s}
+.elabel.big svg{width:250px}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.prod{border:3px solid var(--line);border-radius:18px;background:var(--card);padding:10px 6px;display:grid;justify-items:center;gap:6px;font-weight:700;font-size:15px}
+.prod>svg{width:64px;height:64px}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:10px;padding:2px 10px;color:#fff;font-weight:900;font-size:16px;white-space:nowrap}
+.ph{width:min(280px,100%);background:#16213a;border-radius:36px;padding:12px;margin:auto}
+.ps{background:#fff;color:#16213a;border-radius:26px;min-height:380px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ps h3{margin:0;font-family:Jua,sans-serif;font-weight:400;font-size:22px}
+.appic{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:15px;padding:8px;border-radius:20px;margin:30px auto 0}
+.appic svg{width:76px;height:76px}
+.pbtn{min-height:52px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:18px;font-weight:700;padding:0 16px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #e6ebf3}
+.prow svg{width:40px;height:40px;flex:none}
+.prow .nm{flex:1;font-weight:700;font-size:16px;line-height:1.3}.prow .nm small{display:block;color:#56627a;font-weight:400;font-size:13px}
+.sw{width:64px;height:38px;border-radius:19px;border:0;background:#c9d0db;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--grn)}.sw.on::after{left:30px}
+.pick{display:flex;align-items:center;gap:12px;min-height:60px;border:2px solid #e6ebf3;border-radius:16px;background:#f6f8fc;padding:6px 12px;font-weight:700;font-size:17px;text-align:start;width:100%}
+.pick svg{width:40px;height:40px}
+.spin{display:flex;align-items:center;justify-content:center;gap:10px}
+.spin button{width:48px;height:48px;border-radius:12px;border:0;background:#e6ebf3;font-size:24px;font-weight:900;color:#16213a}
+.spin b{font-size:30px;min-width:3em;text-align:center;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:48px;border-radius:12px;border:2px solid #d5dbe5;background:#fff;font-size:18px;font-weight:700;color:#16213a}
+.seg button.on{background:#16213a;border-color:#16213a;color:#fff}
+.cols{display:flex;gap:8px;justify-content:center}
+.cols button{width:52px;height:52px;border-radius:50%;border:3px solid #d5dbe5}
+.cols button.on{border-color:#16213a;box-shadow:0 0 0 3px #fff inset}
+.room{border-radius:20px;overflow:hidden;border:2px solid var(--line);margin-bottom:14px}
+.room svg{width:100%;height:auto}
+.meter{background:#16213a;color:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.meter .bar{height:14px;border-radius:7px;background:#2d3a5a;margin-top:6px;overflow:hidden}.meter .bar i{display:block;height:100%;background:var(--yel);transition:width .4s}
+.meter b{font-size:22px;font-variant-numeric:tabular-nums}
+.big{border-radius:24px;padding:26px 20px;text-align:center;background:color-mix(in srgb,var(--yel) 30%,var(--card));border:3px solid var(--yel)}
+.big p{margin:0;font-size:18px}.big .jua{font-size:30px;line-height:1.25;margin:10px 0}
+.toast{margin-top:14px;background:var(--dk);color:#fff;border-radius:16px;padding:12px 14px;font-weight:700;font-size:16px;text-align:center}
+.spinr{width:44px;height:44px;border-radius:50%;border:5px solid #d5dbe5;border-top-color:var(--acc);margin:10px auto;animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.hint{animation:glow 1.1s ease-in-out infinite;position:relative;z-index:2}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,199,39,.95)}50%{box-shadow:0 0 0 9px rgba(255,199,39,.6)}}
+</style>
+  <aside class="stage" id="stage"></aside>
+</main>
+<script>
+{
+const star=f=>`<svg viewBox="0 0 40 40"><path d="M20 3l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6L20 29.6 9.6 35.1l2-11.6-8.5-8.2 11.7-1.7z" fill="${f?'#ffc727':'none'}" stroke="${f?'#d99a00':'#b9c4d6'}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+const sv=b=>`<svg viewBox="0 0 64 64">${b}</svg>`;
+const IC={
+ tv:on=>sv(`<rect x="6" y="12" width="52" height="34" rx="5" fill="#16213a"/><rect x="10" y="16" width="44" height="26" rx="2" fill="${on?'#5ab0ff':'#2c3550'}"/>${on?'<path d="M14 36l10-10 8 7 6-5 12 10" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>':''}<path d="M24 56h16M32 46v10" stroke="#16213a" stroke-width="4" stroke-linecap="round"/>`),
+ pc:on=>sv(`<rect x="8" y="8" width="48" height="32" rx="4" fill="#16213a"/><rect x="12" y="12" width="40" height="24" rx="2" fill="${on?'#9ad7ff':'#2c3550'}"/><path d="M32 40v8M22 50h20" stroke="#16213a" stroke-width="4" stroke-linecap="round"/><rect x="12" y="54" width="40" height="6" rx="2" fill="#9aa3b5"/>`),
+ fridge:on=>sv(`<rect x="16" y="4" width="32" height="56" rx="6" fill="#e3e9f2" stroke="#9aa3b5" stroke-width="2"/><path d="M16 26h32" stroke="#9aa3b5" stroke-width="2"/><path d="M42 12v8M42 32v10" stroke="#56627a" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="12" r="3" fill="${on?'#3ccf7a':'#9aa3b5'}"/>`),
+ charger:on=>sv(`<rect x="20" y="6" width="24" height="42" rx="5" fill="#16213a"/><rect x="24" y="12" width="16" height="30" rx="2" fill="${on?'#3ccf7a':'#2c3550'}"/><path d="M32 48v6M26 58h12" stroke="#9aa3b5" stroke-width="4" stroke-linecap="round"/>`),
+ dish:()=>sv(`<rect x="8" y="8" width="48" height="50" rx="6" fill="#e9edf4" stroke="#9aa3b5" stroke-width="2"/><rect x="9" y="9" width="46" height="11" rx="5" fill="#c9d1de"/><circle cx="18" cy="14.5" r="2.5" fill="#1f6feb"/><circle cx="26" cy="14.5" r="2.5" fill="#56627a"/><path d="M22 28h20" stroke="#56627a" stroke-width="4" stroke-linecap="round"/><path d="M26 42q6-8 12 0" stroke="#5ab0ff" stroke-width="3" fill="none"/>`),
+ puri:()=>sv(`<rect x="18" y="4" width="28" height="56" rx="8" fill="#f2f4f8" stroke="#9aa3b5" stroke-width="2"/><circle cx="32" cy="26" r="9" fill="none" stroke="#1f6feb" stroke-width="3"/><circle cx="32" cy="26" r="3" fill="#1f6feb"/><path d="M24 44h16M24 50h16" stroke="#c9d1de" stroke-width="3"/>`),
+ air:()=>sv(`<rect x="4" y="12" width="56" height="24" rx="6" fill="#f2f4f8" stroke="#9aa3b5" stroke-width="2"/><path d="M10 30h44" stroke="#9aa3b5" stroke-width="2"/><circle cx="50" cy="20" r="2.5" fill="#1f6feb"/><path d="M18 42q3 7 0 14M32 42q3 7 0 14M46 42q3 7 0 14" stroke="#5ab0ff" stroke-width="3" fill="none" stroke-linecap="round"/>`),
+ plug:on=>sv(`<rect x="12" y="8" width="40" height="48" rx="10" fill="#fff" stroke="#9aa3b5" stroke-width="2.5"/><circle cx="25" cy="34" r="3.5" fill="#16213a"/><circle cx="39" cy="34" r="3.5" fill="#16213a"/><circle cx="32" cy="18" r="3.5" fill="${on?'#3ccf7a':'#c9d1de'}"/>`),
+ bulb:c=>sv(`<path d="M32 4a18 18 0 0 0-10 33v8h20v-8A18 18 0 0 0 32 4z" fill="${c}" stroke="#9aa3b5" stroke-width="2"/><rect x="23" y="47" width="18" height="10" rx="3" fill="#9aa3b5"/><path d="M27 52h10" stroke="#fff" stroke-width="2"/>`),
+ meter:()=>sv(`<rect x="8" y="10" width="48" height="44" rx="10" fill="#e9edf4" stroke="#9aa3b5" stroke-width="2"/><rect x="15" y="18" width="34" height="13" rx="3" fill="#16213a"/><text x="32" y="28.5" fill="#5ab0ff" font-size="10" text-anchor="middle" font-weight="700" font-family="sans-serif">0153</text><path d="M32 36c-6 8-6 12 0 12s6-4 0-12z" fill="#5ab0ff"/>`),
+ thermo:()=>sv(`<circle cx="32" cy="32" r="25" fill="#fff" stroke="#9aa3b5" stroke-width="2.5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#ff8a5c" stroke-width="5" stroke-dasharray="70 200" transform="rotate(130 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="13" font-weight="900" fill="#16213a" font-family="sans-serif">24도</text>`),
+ earth:()=>sv(`<circle cx="32" cy="32" r="26" fill="#5ab0ff"/><path d="M18 18c8 2 10 8 6 14s4 10 0 18c-8-4-14-12-12-22 1-4 3-8 6-10zM40 12c6 4 4 10 10 12 4 2 4 10 0 14-4-6-12-2-12-10 0-6-4-8 2-16z" fill="#3ccf7a"/>`),
+ coin:()=>sv(`<circle cx="32" cy="32" r="24" fill="#ffc727" stroke="#d99a00" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="900" fill="#8a5a00" font-family="sans-serif">원</text>`),
+ sprout:()=>sv(`<path d="M32 58V30" stroke="#13a36b" stroke-width="5" stroke-linecap="round"/><path d="M32 34c-14 0-20-8-20-18 12 0 20 6 20 18zM32 28c0-12 8-20 22-20 0 12-8 20-22 20z" fill="#3ccf7a"/><path d="M14 58h36" stroke="#9a6b3c" stroke-width="5" stroke-linecap="round"/>`),
+ bolt:()=>sv(`<path d="M36 4L12 36h16l-4 24 26-34H34z" fill="#ffc727" stroke="#d99a00" stroke-width="2" stroke-linejoin="round"/>`),
+ lighton:()=>sv(`<path d="M32 8a16 16 0 0 0-9 29v7h18v-7A16 16 0 0 0 32 8z" fill="#ffe27a" stroke="#d99a00" stroke-width="2"/><rect x="24" y="46" width="16" height="8" rx="3" fill="#9aa3b5"/><path d="M8 24h6M50 24h6M14 8l4 4M50 8l-4 4" stroke="#ffc727" stroke-width="3" stroke-linecap="round"/>`),
+ home:()=>`<svg viewBox="0 0 76 76"><rect width="76" height="76" rx="20" fill="#1f6feb"/><path d="M16 38L38 18l22 20v20H16z" fill="#fff"/><path d="M33 58V44h10v14" fill="#1f6feb"/><path d="M50 14l-6 10h6l-4 10" stroke="#ffc727" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>`};
+const GC=['#13a36b','#7cc242','#f2c200','#f7941d','#e5484d'];
+const elabel=(g,cost,co2)=>`<svg viewBox="0 0 170 210"><rect x="1" y="1" width="168" height="208" rx="10" fill="#fff" stroke="#16213a" stroke-width="2"/><rect x="1" y="1" width="168" height="30" rx="10" fill="#16213a"/><rect x="1" y="20" width="168" height="11" fill="#16213a"/>
+ <text x="85" y="22" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" font-family="Noto Sans KR,sans-serif">에너지 소비 효율 등급</text>
+ ${GC.map((c,i)=>`<path d="M10 ${42+i*22}h${32+i*14}l9 9-9 9H10z" fill="${c}"/><text x="18" y="${56+i*22}" fill="#fff" font-size="14" font-weight="900" font-family="sans-serif">${i+1}</text>`).join('')}
+ <path d="M160 ${40+(g-1)*22}v22h-30l-10-11 10-11z" fill="#16213a"/><text x="142" y="${57+(g-1)*22}" text-anchor="middle" fill="#fff" font-size="18" font-weight="900" font-family="sans-serif">${g}</text>
+ <path d="M10 156h150" stroke="#d9e4f5" stroke-width="2"/>
+ <text x="12" y="176" font-size="12" font-weight="700" fill="#16213a" font-family="Noto Sans KR,sans-serif">1년 전기 요금 약 ${cost}만 원</text>
+ <text x="12" y="197" font-size="12" font-weight="700" fill="#16213a" font-family="Noto Sans KR,sans-serif">이산화탄소 ${co2}킬로그램</text></svg>`;
+const chips=(p,arr,sel,f=v=>v)=>`<div class="chips">${arr.map(v=>`<button class="chip ${sel===v?'on':''}" data-k="${p}-${v}">${f(v)}</button>`).join('')}</div>`;
+const TABS=[['활동 1','에너지 관리가 필요한 까닭'],['활동 2','집에서 에너지 아끼는 방법'],['활동 3','스마트 기기로 아끼기'],['정리','실천 방법 발표하기']];
+const S={mi:0,help:true,won:false,msg:'',x:{},done:[],timer:null};
+const win=()=>{S.won=true;S.done[S.mi]=true;speak('참 잘했어요. 붙임딱지를 받았어요.')};
+/* 붙임딱지 짝 맞추기 문제를 만드는 틀 */
+const match=(text,T,ST)=>({tab:0,text,steps:['어울리는 붙임딱지를 눌러요','짝이 되는 곳을 눌러 붙여요'],
+ init:x=>{x.p=ST.map(()=>false);x.s=null},
+ view:x=>`<div class="apps">${T.map((b,i)=>`<button class="app" data-k="ap-${i}"><span class="hd">${b[1]}${b[0]}</span><span style="display:flex;flex-wrap:wrap;gap:4px">${ST.map((s,q)=>x.p[q]&&s[1]===i?`<span class="stk">${s[0]}</span>`:'').join('')}</span></button>`).join('')}</div>
+  <div class="lbl">붙임딱지</div><div class="pool">${ST.map((s,q)=>x.p[q]?'':`<button class="${x.s===q?'on':''}" data-k="st-${q}">${s[0]}</button>`).join('')}</div>`,
+ hint:x=>{const q=x.p.indexOf(false);return x.s!==q?['st-'+q,0]:['ap-'+ST[q][1],1]},
+ on:(x,k)=>{if(k.startsWith('st-'))x.s=+k.slice(3);else if(k.startsWith('ap-')){if(x.s==null){S.msg='먼저 붙임딱지를 골라요';return}
+  if(ST[x.s][1]===+k.slice(3)){x.p[x.s]=true;x.s=null;if(x.p.every(Boolean))win()}else{S.msg='이 붙임딱지는 다른 곳과 짝이에요';x.s=null}}}});
+const PLUGS=[{n:'텔레비전',w:100,i:'tv',why:'아무도 보지 않아요'},{n:'컴퓨터',w:150,i:'pc',why:'쓰지 않아요'},{n:'냉장고',w:40,i:'fridge',why:'음식을 시원하게 지켜요'},{n:'휴대전화 충전기',w:10,i:'charger',why:'충전이 다 되었어요'}];
+const COLS=[['흰색','#ffffff'],['노란색','#ffd84d'],['파란색','#8cc8ff'],['분홍색','#ffb3c7']];
+const room=(c,person,on=true)=>`<div class="room"><svg viewBox="0 0 400 200"><rect width="400" height="200" fill="${on?'#fff6df':'#2b3147'}"/><rect y="150" width="400" height="50" fill="${on?'#e9d4b0':'#1f2436'}"/>
+ <rect x="40" y="40" width="90" height="70" rx="6" fill="${on?'#cfe8ff':'#3a4462'}" stroke="#9aa3b5" stroke-width="3"/><path d="M85 40v70M40 75h90" stroke="#9aa3b5" stroke-width="3"/>
+ <path d="M200 0v38" stroke="#56627a" stroke-width="3"/>${on?`<path d="M200 60L120 160h160z" fill="${c}" opacity=".35"/>`:''}<path d="M184 38h32l8 22h-48z" fill="#56627a"/><circle cx="200" cy="64" r="10" fill="${on?c:'#56627a'}" stroke="#9aa3b5" stroke-width="2"/>
+ <rect x="270" y="110" width="100" height="40" rx="8" fill="${on?'#ff9b7a':'#4a3d48'}"/><rect x="270" y="96" width="24" height="28" rx="8" fill="${on?'#ff9b7a':'#4a3d48'}"/>
+ ${person?`<g><circle cx="140" cy="102" r="14" fill="#f6c9a6"/><path d="M126 100a14 14 0 0 1 28 0l-2-6q-10-10-24 0z" fill="#2b1d16"/><rect x="126" y="116" width="28" height="34" rx="10" fill="#2f6bff"/><path d="M132 150v30M148 150v30" stroke="#1c2340" stroke-width="9" stroke-linecap="round"/></g>`:''}</svg></div>`;
+const MS=[
+{tab:0,text:'에너지를 아끼면 <b>좋은 점</b>을 모두 골라요',steps:['좋은 점 카드를 골라요','다 골랐어요를 눌러요'],
+ init:x=>{x.c=[0,0,0,0,0]},
+ view:x=>`<div class="cards">${[['지구 환경을 지켜요',IC.earth()],['전기를 마음껏 써요',IC.bolt()],['전기 요금을 아껴요',IC.coin()],['불을 늘 켜 두어요',IC.lighton()],['우리의 미래를 지켜요',IC.sprout()]].map((c,i)=>`<button class="ac ${x.c[i]?'on':''}" data-k="c-${i}" aria-pressed="${!!x.c[i]}">${c[1]}${c[0]}</button>`).join('')}</div><button class="save" data-k="fin">다 골랐어요</button>`,
+ hint:x=>{for(const i of [0,2,4])if(!x.c[i])return['c-'+i,0];return x.c[1]||x.c[3]?['c-'+(x.c[1]?1:3),0]:['fin',1]},
+ on:(x,k)=>{if(k.startsWith('c-'))x.c[+k.slice(2)]^=1;else if(k==='fin'){if(x.c[1]||x.c[3])S.msg='에너지를 아끼는 것과 맞지 않는 카드가 있어요';else if(x.c[0]&&x.c[2]&&x.c[4])win();else S.msg='좋은 점이 더 있어요. 다시 찾아봐요'}}},
+match('스마트 가전제품의 <b>에너지 절약 기능</b>을 찾아 붙여요',[['식기세척기',IC.dish()],['공기 청정기',IC.puri()],['에어컨',IC.air()]],[['절약 모드로 물을 아껴요',0],['공기에 맞추어 알아서 움직여요',1],['온도와 습도를 느껴 알아서 조절해요',2]]),
+{tab:1,text:'냉장고의 <b>에너지 소비 효율 등급</b>을 읽어요',steps:['등급 표시를 눌러 크게 봐요','검은 화살표의 숫자를 골라요','1년 전기 요금을 골라요'],
+ view:x=>`<div class="dev">${IC.fridge(1).replace('<svg','<svg style="width:90px;height:90px"')}<button class="elabel ${x.z?'big':''}" data-k="lbl" aria-label="등급 표시 크게 보기">${elabel(3,6,120)}</button></div>
+  <div class="q">이 냉장고는 몇 등급이에요?</div>${chips('g',[1,3,5],x.g,v=>v+'등급')}
+  <div class="q">1년 전기 요금은 얼마예요?</div>${chips('m',[3,6,9],x.m,v=>'약 '+v+'만 원')}`,
+ hint:x=>!x.z?['lbl',0]:x.g!==3?['g-3',1]:['m-6',2],
+ on:(x,k)=>{if(k==='lbl')x.z=!x.z;else if(k.startsWith('g-')){x.g=+k.slice(2);if(x.g!==3)S.msg='검은 화살표 안의 숫자를 다시 봐요'}
+  else if(k.startsWith('m-')){x.m=+k.slice(2);if(x.m!==6)S.msg='표시의 아래쪽 글자를 다시 봐요';else if(x.g===3)win();else S.msg='먼저 등급을 골라요'}}},
+{tab:1,text:'교실의 가전제품 가운데 <b>에너지 소비 효율이 가장 높은</b> 것을 골라요',steps:['등급 숫자를 살펴봐요','1등급 제품을 눌러요'],
+ view:x=>`<p class="lbl" style="margin-top:0">숫자가 작을수록 전기를 적게 써요. 1등급이 가장 좋아요.</p><div class="prods">${[['공기 청정기',IC.puri(),3],['에어컨',IC.air(),1],['텔레비전',IC.tv(0),4]].map((p,i)=>`<button class="prod" data-k="p-${i}">${p[1]}${p[0]}<span class="badge" style="background:${GC[p[2]-1]}">${p[2]}등급</span></button>`).join('')}</div>`,
+ hint:()=>['p-1',1],
+ on:(x,k)=>{if(k==='p-1')win();else if(k.startsWith('p-'))S.msg='등급 숫자가 더 작은 제품이 있어요'}},
+{...match('<b>스마트 에너지 관리 기기</b>가 하는 일을 찾아 붙여요',[['스마트 플러그',IC.plug(1)],['스마트 조명',IC.bulb('#ffd84d')],['디지털 계량기',IC.meter()],['스마트 냉난방 기기',IC.thermo()]],[['멀리서 전원을 켜고 꺼요',0],['멀리서 불을 켜고 꺼요',1],['물을 쓴 양을 확인해요',2],['실내 온도를 조절해요',3]]),tab:1},
+{tab:2,text:'스마트폰과 <b>스마트 플러그</b>를 연결해요',steps:['스마트 홈 앱을 눌러요','기기 추가를 눌러요','스마트 플러그를 골라요','연결을 눌러요'],
+ view:x=>`<div class="dev">${IC.plug(x.st==='done').replace('<svg','<svg style="width:90px;height:90px"')}<div class="ph"><div class="ps">${
+  !x.st?`<button class="appic" data-k="app">${IC.home()}스마트 홈</button>`:
+  x.st==='app'?'<h3>우리 집 기기</h3><p style="color:#56627a;text-align:center;margin:30px 0">아직 연결된 기기가 없어요</p><button class="pbtn" data-k="add">기기 추가</button>':
+  x.st==='list'?`<h3>어떤 기기를 연결할까요?</h3><button class="pick" data-k="pk-plug">${IC.plug(0)}스마트 플러그</button><button class="pick" data-k="pk-bulb">${IC.bulb('#fff')}스마트 전구</button><button class="pick" data-k="pk-air">${IC.air()}에어컨</button>`:
+  x.st==='plug'?`<h3>스마트 플러그</h3><p style="margin:6px 0">플러그를 콘센트에 꽂고 초록 불이 깜빡이면 연결을 눌러요.</p><button class="pbtn" data-k="conn">연결</button>`:
+  x.st==='wait'?'<h3>연결하는 중</h3><div class="spinr"></div><p style="text-align:center">잠시 기다려요</p>':
+  `<h3>연결되었어요</h3><div class="prow">${IC.plug(1)}<span class="nm">스마트 플러그<small>켜짐</small></span></div>`}</div></div></div>`,
+ hint:x=>!x.st?['app',0]:x.st==='app'?['add',1]:x.st==='list'?['pk-plug',2]:x.st==='plug'?['conn',3]:[null,3],
+ on:(x,k)=>{if(k==='app')x.st='app';else if(k==='add')x.st='list';else if(k==='pk-plug')x.st='plug';else if(k.startsWith('pk-'))S.msg='이번에는 스마트 플러그를 연결해요';
+  else if(k==='conn'){x.st='wait';S.timer=setTimeout(()=>{x.st='done';win();render()},1800)}}},
+{tab:2,text:'스마트 플러그로 <b>쓰지 않는 전원</b>을 꺼요. 냉장고는 켜 두어요',steps:['텔레비전 전원을 꺼요','컴퓨터 전원을 꺼요','충전기 전원을 꺼요'],
+ init:x=>{x.o=[1,1,1,1]},
+ view:x=>{const use=PLUGS.reduce((a,p,i)=>a+(x.o[i]?p.w:0),0);return`<div class="meter">지금 쓰는 전기 <b>${use}</b>와트<div class="bar"><i style="width:${use/3}%"></i></div></div>
+  <div class="ph" style="width:100%"><div class="ps" style="min-height:0"><h3>스마트 플러그</h3>${PLUGS.map((p,i)=>`<div class="prow">${IC[p.i](x.o[i])}<span class="nm">${p.n}<small>${p.why}</small></span><button class="sw ${x.o[i]?'on':''}" data-k="o-${i}" aria-label="${p.n} 전원 ${x.o[i]?'끄기':'켜기'}"></button></div>`).join('')}</div></div>`},
+ hint:x=>{const t=[0,1,3];for(let i=0;i<3;i++)if(x.o[t[i]])return['o-'+t[i],i];return['o-2',0]},
+ on:(x,k)=>{const i=+k.slice(2);x.o[i]^=1;if(i===2&&!x.o[2]){S.msg='냉장고는 음식을 지키려면 계속 켜 두어야 해요';x.o[2]=1}
+  if(!x.o[0]&&!x.o[1]&&!x.o[3]&&x.o[2])win()}},
+{tab:2,text:'스마트 전구를 <b>노란색</b>으로 바꾸고, <b>오후 10시</b>에 저절로 꺼지게 맞춰요',steps:['노란색을 골라요','시간 맞춰 끄기를 켜요','오후를 골라요','10시로 맞춰요','저장을 눌러요'],
+ init:x=>{x.c=0;x.t=0;x.ap='오전';x.h=7},
+ view:x=>`${room(COLS[x.c][1],1)}<div class="ph" style="width:100%"><div class="ps" style="min-height:0"><h3>스마트 전구</h3>
+  <div class="lbl" style="margin:0;text-align:start;color:#56627a">불빛 색</div><div class="cols">${COLS.map((c,i)=>`<button class="${x.c===i?'on':''}" style="background:${c[1]}" data-k="c-${i}" aria-label="${c[0]}"></button>`).join('')}</div>
+  <div class="prow" style="border:0"><span class="nm">시간 맞춰 끄기</span><button class="sw ${x.t?'on':''}" data-k="tm" aria-label="시간 맞춰 끄기"></button></div>
+  ${x.t?`<div class="seg">${['오전','오후'].map(a=>`<button class="${x.ap===a?'on':''}" data-k="ap-${a}">${a}</button>`).join('')}</div><div class="spin"><button data-k="h-down" aria-label="시 내리기">−</button><b>${x.h}시</b><button data-k="h-up" aria-label="시 올리기">+</button></div>`:''}
+  <button class="pbtn" data-k="save">저장</button></div></div>`,
+ hint:x=>x.c!==1?['c-1',0]:!x.t?['tm',1]:x.ap!=='오후'?['ap-오후',2]:x.h!==10?[x.h<10?'h-up':'h-down',3]:['save',4],
+ on:(x,k)=>{if(k.startsWith('c-'))x.c=+k.slice(2);else if(k==='tm')x.t^=1;else if(k.startsWith('ap-'))x.ap=k.slice(3);
+  else if(k==='h-up')x.h=x.h%12+1;else if(k==='h-down')x.h=(x.h+10)%12+1;
+  else if(k==='save'){if(x.c===1&&x.t&&x.ap==='오후'&&x.h===10)win();else S.msg='문제의 색과 시간을 다시 봐요'}}},
+{tab:2,text:'<b>동작 감지</b>를 켜서 사람이 없으면 불이 저절로 꺼지게 해요',steps:['동작 감지를 켜요','방에서 나가기를 눌러요','불이 꺼지는지 봐요'],
+ view:x=>`${room('#ffd84d',!x.out,!x.dark)}<div class="ph" style="width:100%"><div class="ps" style="min-height:0"><h3>스마트 전구</h3>
+  <div class="prow"><span class="nm">동작 감지<small>사람이 없으면 저절로 꺼져요</small></span><button class="sw ${x.m?'on':''}" data-k="mo" aria-label="동작 감지"></button></div>
+  <button class="pbtn" data-k="${x.out?'back':'out'}">${x.out?'방으로 들어오기':'방에서 나가기'}</button>${x.out&&!x.dark&&x.m?'<p style="text-align:center;margin:0">사람이 없는지 살피는 중이에요</p>':''}</div></div>`,
+ hint:x=>!x.m?['mo',0]:!x.out?['out',1]:[null,2],
+ on:(x,k)=>{clearTimeout(S.timer);if(k==='mo'){x.m^=1;if(!x.m)x.dark=0}
+  else if(k==='back'){x.out=0;x.dark=0}
+  else if(k==='out'){x.out=1;if(x.m)S.timer=setTimeout(()=>{x.dark=1;win();render()},1600);else S.msg='불이 그대로 켜져 있어요. 동작 감지를 먼저 켜요'}}},
+{tab:3,text:'내가 <b>실천하고 싶은</b> 에너지 절약 방법을 골라 발표해요',steps:['실천하고 싶은 방법을 골라요','발표 카드 만들기를 눌러요','카드를 보고 발표해요'],
+ view:x=>x.card!=null?`<div class="big"><p>나는</p><div class="jua">${PR[x.card][0]}</div><p>을 실천할 거예요.</p><div style="display:flex;justify-content:center;margin-top:12px">${PR[x.card][1].replace('<svg','<svg style="width:90px;height:90px"')}</div></div><button class="save" data-k="again">다시 고르기</button>`:
+  `<div class="cards">${PR.map((p,i)=>`<button class="ac ${x.s===i?'on':''}" data-k="s-${i}">${p[1]}${p[0]}</button>`).join('')}</div><button class="save" data-k="make">발표 카드 만들기</button>`,
+ hint:x=>x.card!=null?[null,2]:x.s==null?['s-0',0]:['make',1],
+ on:(x,k)=>{if(k.startsWith('s-'))x.s=+k.slice(2);else if(k==='again')x.card=null;else if(k==='make'){if(x.s==null)S.msg='방법을 하나 골라요';else{x.card=x.s;win()}}}}];
+const PR=[['스마트 플러그로 안 쓰는 전원 끄기',IC.plug(0)],['스마트 전구를 시간 맞춰 끄기',IC.bulb('#ffd84d')],['에어컨 자동 모드 쓰기',IC.air()],['식기세척기 절약 모드 쓰기',IC.dish()],['1등급 가전제품 고르기',`<svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="10" fill="#13a36b"/><text x="32" y="39" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Noto Sans KR,sans-serif">1등급</text></svg>`],['전기를 덜 쓰는 새벽에 냉장고 급속 냉동 쓰기',IC.fridge(1)]];
+function setup(){clearTimeout(S.timer);S.won=false;S.msg='';S.x={};const m=MS[S.mi];if(m.init)m.init(S.x)}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function render(){const m=MS[S.mi],inTab=MS.filter(q=>q.tab===m.tab),pos=inTab.indexOf(m);
+ const[hk,hs]=S.won?[null,99]:m.hint(S.x);
+ document.getElementById('tabs').innerHTML=TABS.map((t,i)=>`<button class="tab" data-k="tab-${i}" aria-pressed="${m.tab===i}"><small>${t[0]}</small>${t[1]}</button>`).join('');
+ document.getElementById('qnum').textContent=`문제 ${pos+1} / ${inTab.length}`;
+ document.getElementById('qact').textContent=TABS[m.tab].join(' ');
+ document.getElementById('qtext').innerHTML=m.text;
+ document.getElementById('steps').innerHTML=m.steps.map((s,i)=>`<li class="${i<hs?'ok':i===hs?'now':''}"><span class="num">${i<hs?'':i+1}</span>${s}</li>`).join('');
+ const hb=document.getElementById('helpBtn');hb.textContent=S.help?'도움 끄기':'도움 켜기';hb.classList.toggle('on',S.help);
+ document.getElementById('win').innerHTML=S.won?`<div class="win"><div class="star">${star(1)}</div><div><h2>참 잘했어요</h2><p>붙임딱지를 받았어요.</p></div><button class="btn" data-k="next">다음 문제</button></div>`:'';
+ document.getElementById('board').innerHTML=TABS.map((t,ti)=>`<div class="brow"><span>${t[1]}</span>${MS.map((q,i)=>q.tab===ti?star(S.done[i]):'').join('')}</div>`).join('');
+ const st=document.getElementById('stage');st.innerHTML=m.view(S.x)+(S.msg?`<div class="toast">${S.msg}</div>`:'');
+ if(S.help&&hk){const e=st.querySelector(`[data-k="${CSS.escape(hk)}"]`);if(e)e.classList.add('hint')}}
+function act(k){const m=MS[S.mi];
+ if(k.startsWith('tab-')){S.mi=MS.findIndex(q=>q.tab===+k.slice(4));setup()}
+ else if(k==='next'||k==='prev'){S.mi=(S.mi+(k==='next'?1:MS.length-1))%MS.length;setup()}
+ else if(k==='redo')setup();
+ else if(k==='help')S.help=!S.help;
+ else if(k==='speak'){const d=document.createElement('div');d.innerHTML=m.text;const hs=S.won?-1:m.hint(S.x)[1];speak(d.textContent+'. '+(m.steps[hs]||''));return}
+ else{if(S.won&&!(m.tab===3&&k==='again'))return;S.msg='';m.on(S.x,k)}
+ render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)act(b.dataset.k)});
+setup();render();
+}
+</script>
+<!-- 잔물결 교실: 화면 크기 조절 + 첫 화면 버튼 -->
+<style>
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  #rp-tools { position: fixed; left: 12px; bottom: 12px; z-index: 9999; display: flex; gap: 6px; align-items: center;
+    background: rgba(255,255,255,.95); border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); font: 600 15px "Gowun Dodum", "Malgun Gothic", sans-serif; color: #1f3354; }
+  #rp-tools a, #rp-tools button { font: inherit; color: inherit; text-decoration: none; border: 0; background: #e4eef6;
+    border-radius: 999px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  #rp-tools button:hover, #rp-tools a:hover { background: #c9dcf5; }
+  #rp-pct { min-width: 52px; text-align: center; }
+  @media print { #rp-tools { display: none !important; } }
+</style>
+<div id="rp-tools" role="toolbar" aria-label="화면 도구">
+  <a href="../../../../../#2026-m2-u9" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>
+  <button type="button" id="rp-minus" aria-label="화면 작게">−</button>
+  <span id="rp-pct">100%</span>
+  <button type="button" id="rp-plus" aria-label="화면 크게">+</button>
+  <button type="button" id="rp-reset" aria-label="원래 크기">↺</button>
+</div>
+<script>
+(function () {
+  var KEY = "rp-zoom:" + location.pathname, z = 1;
+  try { z = parseFloat(localStorage.getItem(KEY)) || 1; } catch (e) {}
+  var tools = document.getElementById("rp-tools"), pct = document.getElementById("rp-pct");
+  function apply() {
+    var main = document.body;
+    main.style.zoom = z; tools.style.zoom = 1 / z;
+    pct.textContent = Math.round(z * 100) + "%";
+    try { localStorage.setItem(KEY, z); } catch (e) {}
+  }
+  function step(d) { z = Math.min(2, Math.max(0.5, Math.round((z + d) * 10) / 10)); apply(); }
+  document.getElementById("rp-minus").onclick = function () { step(-0.1); };
+  document.getElementById("rp-plus").onclick = function () { step(0.1); };
+  document.getElementById("rp-reset").onclick = function () { z = 1; apply(); };
+  apply();
+})();
+</script>
+</body>
+</html>
