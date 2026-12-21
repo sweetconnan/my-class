@@ -33,7 +33,7 @@
   document.write('<plaintext id="rpv-skip" style="display:none">');
 
   var PATH = location.pathname, SKEY = "rp-size:" + PATH, VKEY = "rp-view";
-  var V = { r: "fill", cw: 100, ch: 100, side: "left" }, Z = 100;
+  var V = { r: "fill", cw: 100, ch: 100, dock: false, bx: 0, by: 1 }, Z = 100;
   try { var s = JSON.parse(localStorage.getItem(VKEY)); if (s) for (var k in s) V[k] = s[k]; } catch (e) {}
   try {
     var zs = localStorage.getItem(SKEY);
@@ -47,37 +47,47 @@
     ["1:1", "1:1"], ["9:16", "세로 9:16"], ["custom", "직접 맞추기"]
   ];
 
+
   function build() {
     var skip = document.getElementById("rpv-skip");
     if (skip) skip.parentNode.removeChild(skip);
     var b = document.body || document.documentElement.appendChild(document.createElement("body"));
     b.innerHTML = "";
+    var STRIP = 64;
     var st = document.createElement("style");
     st.textContent = [
       "html,body{margin:0;height:100%;overflow:hidden;background:#1d2635}",
-      "#rpv-stage{position:fixed;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #0003}",
+      "#rpv-stage{position:fixed;overflow:hidden;background:#fff}",
       "#rpv-frame{position:absolute;left:0;top:0;border:0;transform-origin:0 0;display:block;background:#fff}",
-      "#rpv-bar{position:fixed;bottom:12px;z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:flex-start;",
-      "font:600 17px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#1f3354;word-break:keep-all}",
-      "#rpv-bar.right{align-items:flex-end}",
-      "#rpv-bar button,#rpv-bar a{font:inherit;color:inherit;text-decoration:none;border:0;background:#e4eef6;border-radius:999px;",
-      "min-height:48px;min-width:48px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}",
-      "#rpv-bar button:hover,#rpv-bar a:hover{background:#c9dcf5}",
-      "#rpv-bar button[aria-pressed=true]{background:#1f5fa8;color:#fff}",
-      ".rpv-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}",
-      ".rpv-pill{background:rgba(255,255,255,.96);border:1px solid #cbd5e1;border-radius:999px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.2)}",
-      "#rpv-panel{display:none;background:#fff;border:1px solid #cbd5e1;border-radius:22px;padding:16px 18px;box-shadow:0 8px 28px rgba(0,0,0,.28);",
-      "width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 100px);overflow:auto;box-sizing:border-box}",
+      "#rpv-ui{font:600 17px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#1f3354;word-break:keep-all}",
+      "#rpv-ui button,#rpv-ui a{font:inherit;color:inherit;text-decoration:none;border:0;background:#e4eef6;border-radius:14px;",
+      "min-height:48px;min-width:48px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation;box-sizing:border-box}",
+      "#rpv-ui button:hover,#rpv-ui a:hover{background:#c9dcf5}",
+      "#rpv-ui button[aria-pressed=true]{background:#1f5fa8;color:#fff}",
+      /* 떠 있는 작은 단추 */
+      "#rpv-fab{position:fixed;z-index:2147483646;width:52px;height:52px;padding:0!important;border-radius:50%!important;",
+      "background:rgba(255,255,255,.85)!important;border:2px solid #9fb6d3!important;box-shadow:0 3px 10px rgba(0,0,0,.25);",
+      "font-size:24px!important;opacity:.55;touch-action:none!important;user-select:none;transition:opacity .2s}",
+      "#rpv-fab:hover,#rpv-fab.drag,#rpv-fab[aria-expanded=true]{opacity:1}",
+      "#rpv-fab.drag{cursor:grabbing}",
+      /* 아래 띠 */
+      "#rpv-strip{position:fixed;left:0;right:0;bottom:0;height:" + STRIP + "px;display:none;align-items:center;gap:8px;padding:0 10px;",
+      "background:#1d2635;z-index:2147483646;box-sizing:border-box}",
+      "#rpv-strip a,#rpv-strip button{background:#f1f5fa!important}",
+      "#rpv-strip button[aria-expanded=true]{background:#1f5fa8!important;color:#fff!important}",
+      ".rpv-dock #rpv-strip{display:flex}.rpv-dock #rpv-fab{display:none}",
+      /* 설정 창 */
+      "#rpv-panel{position:fixed;z-index:2147483647;display:none;background:#fff;border:1px solid #cbd5e1;border-radius:22px;padding:14px 18px 16px;",
+      "box-shadow:0 8px 28px rgba(0,0,0,.3);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box}",
       "#rpv-panel.on{display:block}",
-      "#rpv-panel h3{margin:4px 0 8px;font-size:17px;color:#38557d}",
-      "#rpv-panel h3:not(:first-child){margin-top:16px}",
-      "#rpv-panel .rpv-row button{border-radius:14px}",
+      "#rpv-panel h3{margin:14px 0 8px;font-size:17px;color:#38557d}",
+      ".rpv-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}",
       ".rpv-sl{display:flex;align-items:center;gap:10px;margin:6px 0}",
       ".rpv-sl span{min-width:44px}",
       ".rpv-sl input{flex:1;height:36px;accent-color:#1f5fa8}",
       ".rpv-sl output{min-width:58px;text-align:right}",
       ".rpv-note{font-size:15px;color:#5b6b80;margin:6px 0 0}",
-      "@media print{#rpv-bar{display:none!important}}"
+      "@media print{#rpv-ui{display:none!important}}"
     ].join("\n");
     document.head.appendChild(st);
 
@@ -90,12 +100,18 @@
     fr.src = PATH + q + location.hash;
     stage.appendChild(fr); b.appendChild(stage);
 
-    var bar = document.createElement("div"); bar.id = "rpv-bar";
-    bar.setAttribute("role", "toolbar"); bar.setAttribute("aria-label", "화면 도구");
+    var ui = document.createElement("div"); ui.id = "rpv-ui";
     var rb = "";
     for (var i = 0; i < RATIOS.length; i++) rb += '<button type="button" data-r="' + RATIOS[i][0] + '">' + RATIOS[i][1] + "</button>";
-    bar.innerHTML =
+    ui.innerHTML =
+      '<button type="button" id="rpv-fab" aria-label="화면 도구 (끌어서 옮길 수 있어요)" title="눌러서 열기 · 끌어서 옮기기" aria-expanded="false" aria-controls="rpv-panel">📐</button>' +
+      '<div id="rpv-strip" role="toolbar" aria-label="화면 도구">' +
+        '<a class="rpv-home" target="_top">🏠 처음으로</a>' +
+        '<button type="button" id="rpv-open2" aria-expanded="false" aria-controls="rpv-panel">📐 화면 맞추기</button>' +
+      "</div>" +
       '<div id="rpv-panel" role="dialog" aria-label="화면 맞추기">' +
+        '<div class="rpv-row"><a class="rpv-home" target="_top">🏠 처음으로</a>' +
+          '<button type="button" id="rpv-close" style="margin-left:auto">✕ 닫기</button></div>' +
         "<h3>화면 비율</h3><div class=\"rpv-row\" id=\"rpv-ratios\">" + rb + "</div>" +
         '<div id="rpv-custom">' +
           '<div class="rpv-sl"><span>가로</span><input type="range" id="rpv-cw" min="30" max="100" step="1" aria-label="가로 폭"><output id="rpv-cwo"></output></div>' +
@@ -106,27 +122,46 @@
           '<input type="range" id="rpv-z" min="30" max="300" step="5" aria-label="크기"><output id="rpv-zo"></output>' +
           '<button type="button" id="rpv-zp" aria-label="크게">+</button></div></div>' +
         (NOSIZE ? '<p class="rpv-note">이 앱은 화면에 맞춰 크기가 저절로 바뀌어요.</p>' : "") +
+        "<h3>도구 놓는 곳</h3><div class=\"rpv-row\" id=\"rpv-docks\">" +
+          '<button type="button" data-d="0">📐 작은 단추 (끌어서 옮기기)</button>' +
+          '<button type="button" data-d="1">⬇ 앱 아래에 따로 두기</button>' +
+        "</div>" +
+        '<p class="rpv-note" id="rpv-docknote"></p>' +
         '<h3>그 밖에</h3><div class="rpv-row">' +
           '<button type="button" id="rpv-reset">↺ 원래대로</button>' +
           '<button type="button" id="rpv-full">⛶ 전체 화면</button>' +
-          '<button type="button" id="rpv-side">↔ 도구 옮기기</button>' +
-          '<button type="button" id="rpv-close">닫기</button>' +
         "</div>" +
-      "</div>" +
-      '<div class="rpv-row rpv-pill">' +
-        '<a id="rpv-home" target="_top" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>' +
-        '<button type="button" id="rpv-open" aria-expanded="false" aria-controls="rpv-panel">📐 화면 맞추기</button>' +
       "</div>";
-    b.appendChild(bar);
+    b.appendChild(ui);
     var $ = function (id) { return document.getElementById(id); };
-    $("rpv-home").href = HOME;
+    var homes = ui.querySelectorAll(".rpv-home");
+    for (var h = 0; h < homes.length; h++) { homes[h].href = HOME; homes[h].title = "잔물결 교실 첫 화면으로"; }
     if (NOSIZE) $("rpv-size").style.display = "none";
+    var fab = $("rpv-fab"), pnl = $("rpv-panel");
 
     function save() {
       try { localStorage.setItem(VKEY, JSON.stringify(V)); if (!NOSIZE) localStorage.setItem(SKEY, Z); } catch (e) {}
     }
+    function clamp(v, a, c) { return Math.min(c, Math.max(a, v)); }
+    function placeFab() {
+      var m = 8, s = 52;
+      fab.style.left = Math.round(m + clamp(V.bx, 0, 1) * (innerWidth - s - 2 * m)) + "px";
+      fab.style.top = Math.round(m + clamp(V.by, 0, 1) * (innerHeight - s - 2 * m)) + "px";
+    }
+    function placePanel() {
+      if (pnl.className !== "on") return;
+      var pw = pnl.offsetWidth, ph = pnl.offsetHeight, vw = innerWidth, vh = innerHeight, x, y;
+      if (V.dock) { x = 10; y = vh - STRIP - ph - 8; }
+      else {
+        var r = fab.getBoundingClientRect();
+        x = r.left + r.width / 2 < vw / 2 ? r.left : r.right - pw;
+        y = r.top + r.height / 2 < vh / 2 ? r.bottom + 8 : r.top - ph - 8;
+      }
+      pnl.style.left = clamp(x, 12, vw - pw - 12) + "px";
+      pnl.style.top = clamp(y, 12, vh - ph - 12) + "px";
+    }
     function fit() {
-      var vw = innerWidth, vh = innerHeight, W, H;
+      var vw = innerWidth, vh = innerHeight - (V.dock ? STRIP : 0), W, H;
       if (V.r === "fill") { W = vw; H = vh; }
       else if (V.r === "custom") { W = vw * V.cw / 100; H = vh * V.ch / 100; }
       else {
@@ -141,19 +176,32 @@
       fr.style.transform = z === 1 ? "none" : "scale(" + z + ")";
       var bs = $("rpv-ratios").querySelectorAll("button");
       for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-r") === V.r);
+      var ds = $("rpv-docks").querySelectorAll("button");
+      for (var j = 0; j < ds.length; j++) ds[j].setAttribute("aria-pressed", (ds[j].getAttribute("data-d") === "1") === !!V.dock);
+      $("rpv-docknote").textContent = V.dock
+        ? "도구가 앱 아래 띠에 있어서 앱을 가리지 않아요."
+        : "📐 단추를 끌어서 가리지 않는 곳에 두세요. 단추는 평소에 흐리게 보여요.";
       $("rpv-custom").style.display = V.r === "custom" ? "block" : "none";
       $("rpv-cw").value = V.cw; $("rpv-cwo").textContent = V.cw + "%";
       $("rpv-ch").value = V.ch; $("rpv-cho").textContent = V.ch + "%";
       $("rpv-z").value = Z; $("rpv-zo").textContent = Z + "%";
-      bar.className = V.side === "right" ? "right" : "";
-      bar.style.left = V.side === "right" ? "auto" : "12px";
-      bar.style.right = V.side === "right" ? "12px" : "auto";
+      document.documentElement.className = V.dock ? "rpv-dock" : "";
+      placeFab(); placePanel();
     }
     function setZ(v) { Z = Math.min(300, Math.max(30, Math.round(v / 5) * 5)); fit(); save(); }
+    function panel(on) {
+      pnl.className = on ? "on" : "";
+      fab.setAttribute("aria-expanded", on); $("rpv-open2").setAttribute("aria-expanded", on);
+      placePanel();
+    }
 
     $("rpv-ratios").onclick = function (e) {
       var t = e.target.closest("button"); if (!t) return;
       V.r = t.getAttribute("data-r"); fit(); save();
+    };
+    $("rpv-docks").onclick = function (e) {
+      var t = e.target.closest("button"); if (!t) return;
+      V.dock = t.getAttribute("data-d") === "1"; fit(); save();
     };
     $("rpv-cw").oninput = function () { V.cw = +this.value; fit(); save(); };
     $("rpv-ch").oninput = function () { V.ch = +this.value; fit(); save(); };
@@ -161,7 +209,6 @@
     $("rpv-zm").onclick = function () { setZ(Z - 10); };
     $("rpv-zp").onclick = function () { setZ(Z + 10); };
     $("rpv-reset").onclick = function () { V.r = "fill"; V.cw = 100; V.ch = 100; Z = 100; fit(); save(); };
-    $("rpv-side").onclick = function () { V.side = V.side === "right" ? "left" : "right"; fit(); save(); };
     $("rpv-full").onclick = function () {
       try {
         var d = document;
@@ -169,13 +216,37 @@
         else { var el = d.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen).call(el); }
       } catch (e) {}
     };
-    function panel(on) {
-      $("rpv-panel").className = on ? "on" : "";
-      $("rpv-open").setAttribute("aria-expanded", on);
-      $("rpv-open").setAttribute("aria-pressed", on);
-    }
-    $("rpv-open").onclick = function () { panel($("rpv-panel").className !== "on"); };
+    $("rpv-open2").onclick = function () { panel(pnl.className !== "on"); };
     $("rpv-close").onclick = function () { panel(false); };
+
+    /* 작은 단추: 누르면 열고, 끌면 옮겨요 */
+    var drag = null;
+    fab.addEventListener("pointerdown", function (e) {
+      var r = fab.getBoundingClientRect();
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false };
+      try { fab.setPointerCapture(e.pointerId); } catch (er) {}
+      e.preventDefault();
+    });
+    fab.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 8) return;
+      drag.moved = true; fab.className = "drag";
+      var m = 8, s = 52;
+      V.bx = clamp((e.clientX - drag.ox - m) / (innerWidth - s - 2 * m), 0, 1);
+      V.by = clamp((e.clientY - drag.oy - m) / (innerHeight - s - 2 * m), 0, 1);
+      placeFab(); placePanel();
+    });
+    function up(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var moved = drag.moved; drag = null; fab.className = "";
+      if (moved) save(); else panel(pnl.className !== "on");
+    }
+    fab.addEventListener("pointerup", up);
+    fab.addEventListener("pointercancel", function () { drag = null; fab.className = ""; });
+    fab.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); panel(pnl.className !== "on"); }
+    });
+
     fr.addEventListener("load", function () {
       try {
         fr.contentWindow.addEventListener("pointerdown", function () { panel(false); });
