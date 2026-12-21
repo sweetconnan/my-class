@@ -4,6 +4,191 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>디지털 미디어 감상관</title>
+<script id="rp-view" data-home="../../../../../#2026-m2-u10">
+(function () {
+  /* 잔물결 교실: 화면 비율·크기 맞추기 (모든 앱 공통) */
+  var me = document.currentScript;
+  var HOME = (me && me.getAttribute("data-home")) || "../../../../../";
+  var NOSIZE = !!(me && me.hasAttribute("data-nosize"));
+  var css = document.createElement("style");
+  css.textContent = "body{word-break:keep-all;overflow-wrap:break-word}";
+  document.head.appendChild(css);
+
+  var inner = /[?&]rp=in(&|$)/.test(location.search);
+  var top = false;
+  try { top = window.top === window.self; } catch (e) {}
+
+  if (inner) {
+    /* 안쪽 화면: 주소의 #(장면 이름)을 바깥과 맞춰 둡니다 */
+    var sync = function () {
+      try { parent.history.replaceState(null, "", parent.location.pathname + location.hash); } catch (e) {}
+    };
+    addEventListener("hashchange", sync);
+    return;
+  }
+  if (!top) return;
+
+  /* 바깥 화면: 앱은 그대로 두고, 고른 비율의 틀 안에 앱을 띄웁니다 */
+  /* 바깥 화면에서는 앱을 한 번 더 실행하지 않도록 나머지 내용을 읽지 않고 넘깁니다 */
+  document.write('<plaintext id="rpv-skip" style="display:none">');
+
+  var PATH = location.pathname, SKEY = "rp-size:" + PATH, VKEY = "rp-view";
+  var V = { r: "fill", cw: 100, ch: 100, side: "left" }, Z = 100;
+  try { var s = JSON.parse(localStorage.getItem(VKEY)); if (s) for (var k in s) V[k] = s[k]; } catch (e) {}
+  try {
+    var zs = localStorage.getItem(SKEY);
+    if (zs) Z = +zs || 100;
+    else { var old = parseFloat(localStorage.getItem("rp-zoom:" + PATH)); if (old) Z = Math.round(old * 100); }
+  } catch (e) {}
+  if (NOSIZE) Z = 100;
+
+  var RATIOS = [
+    ["fill", "꽉 차게"], ["16:9", "16:9"], ["16:10", "16:10"], ["4:3", "4:3"],
+    ["1:1", "1:1"], ["9:16", "세로 9:16"], ["custom", "직접 맞추기"]
+  ];
+
+  function build() {
+    var skip = document.getElementById("rpv-skip");
+    if (skip) skip.parentNode.removeChild(skip);
+    var b = document.body || document.documentElement.appendChild(document.createElement("body"));
+    b.innerHTML = "";
+    var st = document.createElement("style");
+    st.textContent = [
+      "html,body{margin:0;height:100%;overflow:hidden;background:#1d2635}",
+      "#rpv-stage{position:fixed;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #0003}",
+      "#rpv-frame{position:absolute;left:0;top:0;border:0;transform-origin:0 0;display:block;background:#fff}",
+      "#rpv-bar{position:fixed;bottom:12px;z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:flex-start;",
+      "font:600 17px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#1f3354;word-break:keep-all}",
+      "#rpv-bar.right{align-items:flex-end}",
+      "#rpv-bar button,#rpv-bar a{font:inherit;color:inherit;text-decoration:none;border:0;background:#e4eef6;border-radius:999px;",
+      "min-height:48px;min-width:48px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}",
+      "#rpv-bar button:hover,#rpv-bar a:hover{background:#c9dcf5}",
+      "#rpv-bar button[aria-pressed=true]{background:#1f5fa8;color:#fff}",
+      ".rpv-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}",
+      ".rpv-pill{background:rgba(255,255,255,.96);border:1px solid #cbd5e1;border-radius:999px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.2)}",
+      "#rpv-panel{display:none;background:#fff;border:1px solid #cbd5e1;border-radius:22px;padding:16px 18px;box-shadow:0 8px 28px rgba(0,0,0,.28);",
+      "width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 100px);overflow:auto;box-sizing:border-box}",
+      "#rpv-panel.on{display:block}",
+      "#rpv-panel h3{margin:4px 0 8px;font-size:17px;color:#38557d}",
+      "#rpv-panel h3:not(:first-child){margin-top:16px}",
+      "#rpv-panel .rpv-row button{border-radius:14px}",
+      ".rpv-sl{display:flex;align-items:center;gap:10px;margin:6px 0}",
+      ".rpv-sl span{min-width:44px}",
+      ".rpv-sl input{flex:1;height:36px;accent-color:#1f5fa8}",
+      ".rpv-sl output{min-width:58px;text-align:right}",
+      ".rpv-note{font-size:15px;color:#5b6b80;margin:6px 0 0}",
+      "@media print{#rpv-bar{display:none!important}}"
+    ].join("\n");
+    document.head.appendChild(st);
+
+    var stage = document.createElement("div"); stage.id = "rpv-stage";
+    var fr = document.createElement("iframe"); fr.id = "rpv-frame";
+    fr.title = document.title || "수업 앱";
+    fr.setAttribute("allow", "fullscreen; autoplay; clipboard-write");
+    fr.setAttribute("allowfullscreen", "");
+    var q = location.search ? location.search + "&rp=in" : "?rp=in";
+    fr.src = PATH + q + location.hash;
+    stage.appendChild(fr); b.appendChild(stage);
+
+    var bar = document.createElement("div"); bar.id = "rpv-bar";
+    bar.setAttribute("role", "toolbar"); bar.setAttribute("aria-label", "화면 도구");
+    var rb = "";
+    for (var i = 0; i < RATIOS.length; i++) rb += '<button type="button" data-r="' + RATIOS[i][0] + '">' + RATIOS[i][1] + "</button>";
+    bar.innerHTML =
+      '<div id="rpv-panel" role="dialog" aria-label="화면 맞추기">' +
+        "<h3>화면 비율</h3><div class=\"rpv-row\" id=\"rpv-ratios\">" + rb + "</div>" +
+        '<div id="rpv-custom">' +
+          '<div class="rpv-sl"><span>가로</span><input type="range" id="rpv-cw" min="30" max="100" step="1" aria-label="가로 폭"><output id="rpv-cwo"></output></div>' +
+          '<div class="rpv-sl"><span>세로</span><input type="range" id="rpv-ch" min="30" max="100" step="1" aria-label="세로 높이"><output id="rpv-cho"></output></div>' +
+        "</div>" +
+        '<div id="rpv-size"><h3>크기 (글자·그림)</h3>' +
+          '<div class="rpv-sl"><button type="button" id="rpv-zm" aria-label="작게">−</button>' +
+          '<input type="range" id="rpv-z" min="30" max="300" step="5" aria-label="크기"><output id="rpv-zo"></output>' +
+          '<button type="button" id="rpv-zp" aria-label="크게">+</button></div></div>' +
+        (NOSIZE ? '<p class="rpv-note">이 앱은 화면에 맞춰 크기가 저절로 바뀌어요.</p>' : "") +
+        '<h3>그 밖에</h3><div class="rpv-row">' +
+          '<button type="button" id="rpv-reset">↺ 원래대로</button>' +
+          '<button type="button" id="rpv-full">⛶ 전체 화면</button>' +
+          '<button type="button" id="rpv-side">↔ 도구 옮기기</button>' +
+          '<button type="button" id="rpv-close">닫기</button>' +
+        "</div>" +
+      "</div>" +
+      '<div class="rpv-row rpv-pill">' +
+        '<a id="rpv-home" target="_top" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>' +
+        '<button type="button" id="rpv-open" aria-expanded="false" aria-controls="rpv-panel">📐 화면 맞추기</button>' +
+      "</div>";
+    b.appendChild(bar);
+    var $ = function (id) { return document.getElementById(id); };
+    $("rpv-home").href = HOME;
+    if (NOSIZE) $("rpv-size").style.display = "none";
+
+    function save() {
+      try { localStorage.setItem(VKEY, JSON.stringify(V)); if (!NOSIZE) localStorage.setItem(SKEY, Z); } catch (e) {}
+    }
+    function fit() {
+      var vw = innerWidth, vh = innerHeight, W, H;
+      if (V.r === "fill") { W = vw; H = vh; }
+      else if (V.r === "custom") { W = vw * V.cw / 100; H = vh * V.ch / 100; }
+      else {
+        var p = String(V.r).split(":"), a = +p[0] || 16, c = +p[1] || 9;
+        W = Math.min(vw, vh * a / c); H = W * c / a;
+      }
+      W = Math.round(W); H = Math.round(H);
+      var z = Z / 100;
+      stage.style.width = W + "px"; stage.style.height = H + "px";
+      stage.style.left = Math.round((vw - W) / 2) + "px"; stage.style.top = Math.round((vh - H) / 2) + "px";
+      fr.style.width = (W / z) + "px"; fr.style.height = (H / z) + "px";
+      fr.style.transform = z === 1 ? "none" : "scale(" + z + ")";
+      var bs = $("rpv-ratios").querySelectorAll("button");
+      for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-r") === V.r);
+      $("rpv-custom").style.display = V.r === "custom" ? "block" : "none";
+      $("rpv-cw").value = V.cw; $("rpv-cwo").textContent = V.cw + "%";
+      $("rpv-ch").value = V.ch; $("rpv-cho").textContent = V.ch + "%";
+      $("rpv-z").value = Z; $("rpv-zo").textContent = Z + "%";
+      bar.className = V.side === "right" ? "right" : "";
+      bar.style.left = V.side === "right" ? "auto" : "12px";
+      bar.style.right = V.side === "right" ? "12px" : "auto";
+    }
+    function setZ(v) { Z = Math.min(300, Math.max(30, Math.round(v / 5) * 5)); fit(); save(); }
+
+    $("rpv-ratios").onclick = function (e) {
+      var t = e.target.closest("button"); if (!t) return;
+      V.r = t.getAttribute("data-r"); fit(); save();
+    };
+    $("rpv-cw").oninput = function () { V.cw = +this.value; fit(); save(); };
+    $("rpv-ch").oninput = function () { V.ch = +this.value; fit(); save(); };
+    $("rpv-z").oninput = function () { setZ(+this.value); };
+    $("rpv-zm").onclick = function () { setZ(Z - 10); };
+    $("rpv-zp").onclick = function () { setZ(Z + 10); };
+    $("rpv-reset").onclick = function () { V.r = "fill"; V.cw = 100; V.ch = 100; Z = 100; fit(); save(); };
+    $("rpv-side").onclick = function () { V.side = V.side === "right" ? "left" : "right"; fit(); save(); };
+    $("rpv-full").onclick = function () {
+      try {
+        var d = document;
+        if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+        else { var el = d.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen).call(el); }
+      } catch (e) {}
+    };
+    function panel(on) {
+      $("rpv-panel").className = on ? "on" : "";
+      $("rpv-open").setAttribute("aria-expanded", on);
+      $("rpv-open").setAttribute("aria-pressed", on);
+    }
+    $("rpv-open").onclick = function () { panel($("rpv-panel").className !== "on"); };
+    $("rpv-close").onclick = function () { panel(false); };
+    fr.addEventListener("load", function () {
+      try {
+        fr.contentWindow.addEventListener("pointerdown", function () { panel(false); });
+        document.title = fr.contentDocument.title || document.title;
+      } catch (e) {}
+    });
+    addEventListener("resize", fit);
+    fit();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
+})();
+</script>
 <meta name="claude:search" content="중학교 정보통신활용 수업에서 디지털 미디어 감상하기를 체험하는 교실용 웹앱이다. 노래 카드를 재생 목록에 담아 재생하고, 온라인 전시관에서 그림 작품을 넘겨 보며, 직접 만든 웹툰과 웹 소설을 읽고 별점과 댓글을 단다. 노란 만화풍 화면에 큰 단추가 있고 전자칠판용 화면 비율과 글자 크기 조절 기능이 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
@@ -23,6 +208,7 @@ img{aspect-ratio:4/3;object-fit:cover}
 img.scn{aspect-ratio:16/9}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tools label[for=ratio],#ratio{display:none!important}
 </style>
 </head>
 <body>
@@ -348,7 +534,7 @@ function route(){
  $('#main').scrollTop=0;
 }
 addEventListener('hashchange',route);
-function applyView(){document.body.dataset.r=S.r||'';if(!S.r)delete document.body.dataset.r;document.documentElement.style.setProperty('--z',S.z);$('#ratio').value=S.r||''}
+function applyView(){S.r='';/* 화면 비율은 아래 '화면 맞추기'에서 골라요 */document.body.dataset.r=S.r||'';if(!S.r)delete document.body.dataset.r;document.documentElement.style.setProperty('--z',S.z);$('#ratio').value=S.r||''}
 $('#ratio').onchange=e=>{S.r=e.target.value;applyView();save()};
 $('#zin').onclick=()=>{S.z=Math.min(1.6,+(S.z+.1).toFixed(1));applyView();save()};
 $('#zout').onclick=()=>{S.z=Math.max(.8,+(S.z-.1).toFixed(1));applyView();save()};
@@ -481,14 +667,5 @@ $('#screen').innerHTML=scene('star');
 }
 </script>
 
-<!-- 잔물결 교실: 첫 화면으로 가는 버튼 (화면 비율·글자 크기는 앱 위쪽 '화면' 메뉴와 가−/가+를 써요) -->
-<style>
-  #rp-home { position: fixed; left: 12px; bottom: 12px; z-index: 9999; display: inline-flex; align-items: center; gap: 6px;
-    min-height: 48px; padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.95); border: 1px solid #cbd5e1;
-    box-shadow: 0 4px 14px rgba(0,0,0,.15); font: 18px Jua, "Malgun Gothic", sans-serif; color: #1f3354; text-decoration: none; }
-  #rp-home:hover { background: #e4eef6; }
-  @media print { #rp-home { display: none !important; } }
-</style>
-<a id="rp-home" href="../../../../../#2026-m2-u10" title="잔물결 교실 첫 화면으로">🏠 처음으로</a>
 </body>
 </html>
