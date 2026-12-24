@@ -588,7 +588,7 @@ let gl,U,V={y:0,p:0,f:70},scn='',fnd={},spin=false,raf=0,tw=null,gyro=null,feel=
 const wrap=a=>((a+180)%360+360)%360-180,rad=Math.PI/180;
 let safeOk=false;
 function home3(){vrStop();const E=$('#s3');
-  if(!safeOk){E.innerHTML=`<div class="safe"><h2 style="font-size:1.7em">가상 여행을 떠나기 전에 약속해요</h2><div class="s3g"><div><b>🪑</b>자리에 앉아서 해요</div><div><b>✋</b>어지러우면 바로 멈춰요</div><div><b>🖼️</b>화면 속은 진짜가 아니에요</div></div><button class="btn hot" id="sf" style="font-size:1.35em">약속해요</button></div>`;$('#sf').onclick=()=>{safeOk=true;good();home3()};return}
+  if(!safeOk){E.innerHTML=`<div class="safe"><h2 style="font-size:1.7em">가상 여행을 떠나기 전에 약속해요</h2><div class="s3g"><div><b>👣</b>제자리에서 천천히 해요</div><div><b>✋</b>어지러우면 바로 멈춰요</div><div><b>🖼️</b>화면 속은 진짜가 아니에요</div></div><button class="btn hot" id="sf" style="font-size:1.35em">약속해요</button></div>`;$('#sf').onclick=()=>{safeOk=true;good();home3()};return}
   E.innerHTML=`<div class="safe"><h2 style="font-size:1.7em">어디로 떠날까요?</h2><div class="places">${Object.keys(SC).map(n=>`<button class="pl" data-n="${n}"><canvas width="640" height="480"></canvas>${feel[n]?'✅ ':''}${n}<small>${SC[n].t}</small></button>`).join('')}</div></div>`;
   $$('.pl').forEach(b=>{b.onclick=()=>open3(b.dataset.n);ready(b.dataset.n).then(()=>new Promise(r=>setTimeout(r,30))).then(()=>{if(!b.isConnected)return;const n=b.dataset.n,h=sp(n)[0],s=pano(n),q=(s.naturalWidth||W)/W,qy=(s.naturalHeight||H)/H,w=hq(n)?1150:600,x=(h.y/360+.5)*W-w/2,y=(.5-h.p/180)*H-w*.4;b.firstChild.getContext('2d').drawImage(s,x*q,y*qy,w*q,w*.75*qy,0,0,640,480)})})}
 async function open3(n){await ready(n);if(cur!==2)return;scn=n;fnd[n]=fnd[n]||[];if(fnd[n].length===4)fnd[n]=[];V={y:SC[n].h[0].y+(S.level===1?-18:-45),p:3,f:F0()};V.p=lk(V.y);
