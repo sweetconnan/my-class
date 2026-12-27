@@ -281,12 +281,12 @@ h1 small{display:block;font:700 22px "Noto Sans KR";opacity:.75;margin-top:4px}
 .ratio button{border:0;border-radius:10px;padding:2px 10px;font-size:20px;min-height:42px;background:none}
 .ratio button[aria-pressed="true"]{background:var(--yel)}
 .ratio{display:none!important}
-#tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-content:start;min-height:0}
+#tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-content:start;min-height:0}
 .card{background:#fff;border:4px solid var(--line);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px 8px;gap:4px;cursor:grab;box-shadow:0 5px 0 #0002;touch-action:none;min-height:150px}
 .card svg{width:84px;height:84px;pointer-events:none}
 .card b{font:400 30px/1.1 Jua,sans-serif;text-align:center;pointer-events:none}
 .card.sel{outline:6px solid #ffb300;outline-offset:2px}
-.card.ghost{position:fixed;z-index:50;pointer-events:none;transform:scale(1.08) rotate(-3deg);box-shadow:0 14px 24px #0004}
+.card.ghost{position:fixed;z-index:50;pointer-events:none;transform:rotate(-3deg);box-shadow:0 14px 24px #0004}
 .card.hide{visibility:hidden}
 .card.shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
@@ -376,7 +376,7 @@ function bindCard(c){
     let moved=false,ghost=null;const sx=e.clientX,sy=e.clientY;
     const move=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;
       if(!moved&&Math.hypot(dx,dy)>12){moved=true;ghost=c.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=r.width/s+'px';ghost.style.height=r.height/s+'px';ghost.style.transformOrigin='0 0';document.body.appendChild(ghost);c.classList.add('hide');say(c.dataset.n)}
-      if(moved){ghost.style.left=(r.left+dx)+'px';ghost.style.top=(r.top+dy)+'px';ghost.style.transform=`scale(${s*1.08}) rotate(-3deg)`;
+      if(moved){ghost.style.left=(r.left+dx)+'px';ghost.style.top=(r.top+dy)+'px';ghost.style.transform=`scale(${s}) rotate(-3deg)`;
         $$('.bin').forEach(b=>b.classList.toggle('over',b===binAt(ev.clientX,ev.clientY)))}};
     const up=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
       $$('.bin').forEach(b=>b.classList.remove('over'));
