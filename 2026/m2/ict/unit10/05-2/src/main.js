@@ -98,19 +98,34 @@ const flash = (t, c = "") => { const b = $("big"); b.textContent = t; b.classNam
 const place = x => { D.root.position.x = x + DX; };
 const behind = (cut, x = 0) => view([x * .5 + .1, 2.1, 4.15], [x * .5 + .12, .02, -2.7], cut, 6);
 
+/* 핀 정리: 진짜 볼링장 기계와 같은 순서 */
+const HIDE = .8;
+const machine = () => { const near = cam.p.z < -3.5; view([0, .98, -5.05], [0, .24, -8.25], !near, 4); };
+const clunk = () => { tone(150, .09, "square", .05); clack(.25); };
 async function sweep(all, id) {
-  S.pinsLive = false; const live = A.pins.map(p => ({ o: S.pins[p.i], up: !all && !A.fell(p), y: 0, x: 0, z: 0 }));
-  const stand = live.filter(p => p.up), lie = live.filter(p => !p.up); A.respot(); if (all) A.clear();
-  /* 남은 핀은 똑바로 세워 들어 올리고, 넘어진 핀은 막대가 쓸어 내요 */
-  A.pins.forEach(p => { const o = S.pins[p.i]; o.quaternion.identity(); o.position.set(p.x, COM, p.z); });
-  await tween(420, k => stand.forEach(p => { p.o.position.y = COM + k * .75; })); alive(id);
-  S.bar.visible = true; await tween(260, k => { S.bar.position.set(0, 1.2 - k * 1.06, L.head + .4); }); alive(id);
-  lie.forEach(p => { p.y = p.o.position.y; });
-  await tween(620, k => { const z = L.head + .4 - k * 1.65; S.bar.position.z = z; lie.forEach(p => { if (p.o.position.z > z - .1) p.o.position.z = z - .1; if (p.o.position.z < L.end) p.o.position.y = Math.min(p.o.position.y, -.3), p.o.visible = false; }); }); alive(id); lie.forEach(p => { p.o.visible = false; });
-  await tween(260, k => { S.bar.position.y = .14 + k * 1.06; }); S.bar.visible = false; alive(id);
-  if (all) { A.rack(); A.pins.forEach(p => { const o = S.pins[p.i]; o.visible = true; o.quaternion.identity(); o.position.set(p.x, COM + .75, p.z); }); }
-  await tween(480, k => A.pins.forEach(p => { S.pins[p.i].position.y = COM + .75 * (1 - k); })); alive(id); tone(180, .08, "square", .05); S.pinsLive = true;
+  machine(); const up = all ? [] : A.pins.filter(p => !A.fell(p)), T0 = L.head - .4;
+  /* 1. 막대가 내려와요. 앞으로 굴러 나온 핀이 있으면 그 앞에 내려요 */
+  let z0 = -7.7; A.pins.forEach(p => { const t = p.b.translation(); if (!up.includes(p) && t.y > -.2) z0 = Math.max(z0, Math.min(-6.8, t.z + .24)); });
+  S.bar.position.z = z0; await tween(380, k => { S.bar.position.y = 1 - k; }); alive(id); clunk();
+  /* 2. 집게판이 서 있는 핀을 잡아 올려요. 밀린 핀은 밀린 자리 그대로 기억해요 */
+  let set = [];
+  if (up.length) {
+    S.cups.forEach(c => { c.visible = false; }); set = up.map(p => { const t = p.b.translation(); S.cups[p.i].visible = true; S.cups[p.i].position.set(t.x, .39, t.z - T0); return [p.i, t.x, t.z]; });
+    await tween(480, k => { S.table.position.y = HIDE * (1 - k); }); alive(id); clunk(); const q0 = up.map(p => S.pins[p.i].quaternion.clone()), I = new T.Quaternion(); up.forEach(p => A.take(p));
+    await tween(480, k => { S.table.position.y = HIDE * k; up.forEach((p, i) => { const o = S.pins[p.i]; o.position.y = COM + HIDE * k; o.quaternion.copy(q0[i]).slerp(I, Math.min(1, k * 3)); }); }); alive(id);
+  }
+  /* 3. 막대가 뒤로 쓸어요. 핀은 물리 계산으로 부딪히고 굴러요 */
+  A.barOn(z0); lastV.clear(); acc = 0; const s0 = A.t, D0 = .95, z1 = L.end - .1;
+  await new Promise(r => { watch = () => { const k = Math.min(1, (A.t - s0) / D0), z = z0 + (z1 - z0) * (k * k * (3 - 2 * k)); A.barTo(z); S.bar.position.z = z; if (A.t - s0 > D0 + .2) { watch = null; r(); } }; mode = "sim"; }); mode = "idle"; alive(id);
+  A.pins.forEach(p => { S.pins[p.i].visible = false; }); A.barOff(); S.pinsLive = false; A.clear();
+  /* 4. 막대가 앞으로 돌아오는 동안 집게판이 핀을 내려놓아요 */
+  if (all) A.rack(); else set.forEach(a => A.addPin(...a));
+  S.cups.forEach((c, i) => { const p = A.pins.find(q => q.i === i); c.visible = !!p; if (p) c.position.set(p.x, .39, p.z - T0); });
+  A.pins.forEach(p => { const o = S.pins[p.i]; o.visible = true; o.quaternion.identity(); o.position.set(p.x, COM + HIDE, p.z); });
+  const back = tween(520, k => { S.bar.position.z = z1 + (-7.7 - z1) * k; }); await tween(720, (e, k) => { const y = HIDE * (1 - T.MathUtils.smoothstep(k, .28, 1)); S.table.position.y = y; A.pins.forEach(p => { S.pins[p.i].position.y = COM + y; }); }); await back; alive(id); clunk(); S.pinsLive = true; lamps();
+  await tween(420, k => { S.table.position.y = HIDE * k; }); alive(id); await tween(260, k => { S.bar.position.y = k; }); alive(id);
 }
+const parkMachine = () => { S.bar.position.set(0, 1, -7.7); S.table.position.y = HIDE; A.barOff(); };
 /* 걸어가서 공 굴리기: 팔은 뒤로 50도까지만 가고, 팔꿈치는 앞으로만 굽어요 */
 async function deliver(x, tx, v, id) {
   S.aim.visible = false; idle = null; unpress("데굴데굴");
@@ -125,7 +140,7 @@ async function deliver(x, tx, v, id) {
   pose({ legL: .5, legR: -.55, hop: 0 }, 120); holding = false; blend = 1; lastV.clear(); lastClack = 0; acc = 0; A.roll(x, tx, v); mode = "sim"; rumble(true); tone(90, .16, "sine", .3);
   pose({ shR: 1.9, elR: .35, lean: .28 }, 340).then(() => pose({ ...REST, shR: .25 }, 700));
   let shot = false, still = 0; const ball = () => A.ball && A.ball.translation();
-  follow = () => { const b = ball(); if (!b) return; if (b.z < -1 && !shot) { const z = Math.max(-5.7, b.z + 2.7); view([b.x * .4, 1.25, z], [0, .15, Math.max(-8.4, b.z - 2)], false, 5); } };
+  follow = () => { const b = ball(); if (!b) return; if (b.z < -1 && !shot) { const z = Math.max(-5.05, b.z + 2.7); view([b.x * .4, 1.25 - .27 * Math.min(1, Math.max(0, (-b.z - 3) / 4)), z], [0, .2, Math.max(-8.4, b.z - 2)], false, 5); } };
   await new Promise(r => { watch = () => { const b = ball(); if (!b) return; if (b.z < L.head + .3 && rum) rumble(false); if (b.z < L.end || A.t > 8) { still = A.speed() < .05 ? still + 1 : 0; if (still > 30 || A.t > 9.5) { watch = null; r(); } } }; });
   rumble(false); follow = null; mode = "idle"; A.gone(); alive(id);
 }
@@ -153,15 +168,15 @@ async function say(n, standing, p, i, id, glow) {
 async function game() {
   const id = ++run; G = { n: O.n, turn: 0, first: true, told: {}, pl: O.who.map(c => ({ c, f: [] })) }; window.BOWL.G = G; A.bumper(O.lv === 0); S.rails.visible = O.lv === 0; go("play"); size();
   try {
-    A.rack(); S.pins.forEach(o => { o.visible = true; }); S.pinsLive = true;
+    parkMachine(); A.rack(); S.pins.forEach(o => { o.visible = true; }); S.pinsLive = true;
     for (let i = 0; i < G.n; i++) for (let t = 0; t < G.pl.length; t++) {
       G.turn = t; const p = G.pl[t], last = i === G.n - 1; p.f[i] = []; D.color(TEAM[p.c][1]); S.ballM.color.set(TEAM[p.c][2]); paintBoard(i); lamps(); unpress("준비");
       if (G.pl.length > 1 || i === 0 || last) { /* 이번에 굴릴 물방울이 앞을 보고 손을 흔들어요 */
         holding = false; D.root.position.z = Z0; place(0); Object.assign(D.P, REST); D.P.turn = 0; view([DX + .7, 1.15, -1.75], [DX - .3, .72, Z0], true); const t0 = clock; idle = c => { D.P.shR = 2.5; D.P.elR = .25; D.P.outR = .55 + Math.sin((c - t0) * 9) * .28; D.P.hop = Math.abs(Math.sin((c - t0) * 4)) * .03; };
         await speak((G.pl.length > 1 ? `${TEAM[p.c][0]} 물방울 차례예요.` : i ? "" : "볼링을 시작해요.") + (last ? " 마지막 판이에요." : G.pl.length > 1 ? "" : "")); alive(id); idle = null;
       }
-      while (!done(p.f[i], last)) { await roll(p, i, id); alive(id); idle = null; const fin = done(p.f[i], last); if (!fin) { unpress("핀 정리"); Object.assign(D.P, REST); view([0, 1.15, -5.5], [0, .2, -8.3], true); await sweep(fresh(p.f[i]), id); alive(id); } }
-      unpress("핀 정리"); Object.assign(D.P, REST); view([0, 1.15, -5.5], [0, .2, -8.3], true); const T2 = totals(p.f, G.n)[i];
+      while (!done(p.f[i], last)) { await roll(p, i, id); alive(id); idle = null; const fin = done(p.f[i], last); if (!fin) { unpress("핀 정리"); Object.assign(D.P, REST); await sweep(fresh(p.f[i]), id); alive(id); } }
+      unpress("핀 정리"); Object.assign(D.P, REST); const T2 = totals(p.f, G.n)[i];
       const talkDone = speak(T2 === null ? "이번 판 점수는 다음에 굴린 뒤에 정해져요." : `지금까지 ${T2}점이에요.`); await sweep(true, id); await talkDone; alive(id);
     }
     result(id);
@@ -176,7 +191,7 @@ async function result(id) {
 }
 /* ---------- 화면 바꾸기 ---------- */
 function go(v) { $("stage").dataset.v = v; if (v !== "play") { idle = null; follow = null; watch = null; resolve = null; S.aim.visible = false; $("pow").classList.remove("on"); $("big").className = ""; } if (v === "pick") { attract(); } if (v !== "cover") $("cover").classList.add("off"); size(); }
-function attract() { mode = "idle"; rumble(false); A.gone(); anims.clear(); A.rack(); S.pins.forEach(o => { o.visible = true; }); S.pinsLive = true; S.bar.visible = false; holding = false; D.color(TEAM[0][1]); S.rails.visible = false; D.root.position.z = Z0; place(0); Object.assign(D.P, REST, { turn: 0 }); view([.6, 1.1, -1.6], [.1, .55, .9], true); }
+function attract() { mode = "idle"; rumble(false); A.gone(); anims.clear(); A.rack(); S.pins.forEach(o => { o.visible = true; }); S.pinsLive = true; parkMachine(); holding = false; D.color(TEAM[0][1]); S.rails.visible = false; D.root.position.z = Z0; place(0); Object.assign(D.P, REST, { turn: 0 }); view([.6, 1.1, -1.6], [.1, .55, .9], true); }
 const pick = say => { run++; hush(); go("pick"); paintPick(); if (say) speak("함께할 물방울을 모두 누르세요. 다 고르면 경기 시작을 누르세요."); };
 $("startBtn").onclick = () => { try { AC(); } catch (e) {} win(); pick(true); };
 $("start").onclick = () => { hush(); game(); }; $("again").onclick = () => { hush(); game(); }; $("other").onclick = $("restart").onclick = () => pick(true);

@@ -43,6 +43,15 @@ export class Alley {
     this.w.createCollider(R.ColliderDesc.ball(r).setMass(6).setFriction(.12).setRestitution(.1), b); this.t = 0; this.hit = 0;
   }
   gone() { if (this.ball) { this.w.removeRigidBody(this.ball); this.ball = null; } }
+  /* 핀을 쓸어 내는 막대: 도랑 안까지 닿는 날개가 있어요 */
+  barOn(z) {
+    const R = this.R, b = this.bar = this.w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(0, 0, z)), c = (hx, hy, x, y) => this.w.createCollider(R.ColliderDesc.cuboid(hx, hy, .03).setTranslation(x, y, 0).setFriction(.2).setRestitution(0), b);
+    c(L.w / 2 + L.gut, .13, 0, .15); for (const s of [-1, 1]) c(L.gut / 2 - .02, .07, s * (L.w / 2 + L.gut / 2), -.03);
+    this.pins.forEach(p => p.b.wakeUp());
+  }
+  barTo(z) { this.bar.setNextKinematicTranslation({ x: 0, y: 0, z }); }
+  barOff() { if (this.bar) { this.w.removeRigidBody(this.bar); this.bar = null; } }
+  take(p) { this.w.removeRigidBody(p.b); this.pins = this.pins.filter(q => q !== p); }
   step() { this.w.step(); this.t += 1 / 120; }
   speed() { return this.pins.reduce((m, p) => { const v = p.b.linvel(), a = p.b.angvel(), t = p.b.translation(); return t.y < -.02 ? m : Math.max(m, Math.hypot(v.x, v.y, v.z) + Math.hypot(a.x, a.y, a.z) * .1); }, 0); }
   count() { return this.pins.filter(p => this.fell(p)).length; }

@@ -71,11 +71,11 @@ export function build(canvas) {
   add(new T.BoxGeometry(12, 1.6, .1), std("#10233b", { roughness: .9 }), 0, .3, L.pit - .02);
   add(new T.BoxGeometry(12, .06, 1.1), std("#10233b"), 0, -.33, (L.end + L.pit) / 2, 2, 1);
   const sea = new T.TextureLoader().load(SEA); sea.colorSpace = T.SRGBColorSpace; sea.anisotropy = 8;
-  const wz = L.end + .28, ww = 5.3, wh = 2.1, wy = .74 + wh / 2; add(new T.PlaneGeometry(ww, wh), new T.MeshBasicMaterial({ map: sea, toneMapped: false }), 0, wy, wz + .03, 0);
+  const wz = -7.56, ww = 5.3, wh = 2.1, wy = .74 + wh / 2; add(new T.PlaneGeometry(ww, wh), new T.MeshBasicMaterial({ map: sea, toneMapped: false }), 0, wy, wz + .03, 0);
   const fr = std("#fbf7ef", { roughness: .4 }); for (const x of [-ww / 2, ww / 2]) add(new T.BoxGeometry(.11, wh + .18, .16), fr, x, wy, wz + .06); for (const x of [-ww / 6, ww / 6]) add(new T.BoxGeometry(.045, wh, .1), fr, x, wy, wz + .06); for (const y of [wy - wh / 2, wy + wh / 2]) add(new T.BoxGeometry(ww + .11, .1, .18), fr, 0, y, wz + .07);
   const st = slats(); st.wrapS = st.wrapT = T.RepeatWrapping; const slat = (rx, ry = 1) => { const t = st.clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return std("#fff", { map: t, roughness: .6 }); };
   const bw = 3.4; for (const d of [-1, 1]) add(new T.BoxGeometry(bw, 3.4, .1), slat(1.5), d * (ww / 2 + bw / 2 + .05), .68 + 1.7, wz);
-  add(new T.BoxGeometry(12, .09, .12), lit("#ffd97a", 1.1), 0, .655, wz + .06, 0); glow("#ffc861", 0, .62, wz + .16, 11, .7, .3);
+  add(new T.BoxGeometry(12, .09, .12), lit("#ffd97a", 1.1), 0, .665, wz + .06, 0); glow("#ffc861", 0, .62, wz + .16, 11, .7, .3);
   add(new T.BoxGeometry(12, 1.3, .1), slat(5), 0, wy + wh / 2 + .7, wz);
   /* 물결 모양 불빛 두 줄 */
   for (const d of [-1, 1]) for (const [c, y, a] of [["#ffd23f", 1.95, 0], ["#8fd8ff", 1.7, 1.2]]) { const pts = []; for (let i = 0; i <= 30; i++) pts.push(V(i / 30 * 1.7 - .85, Math.sin(i / 30 * Math.PI * 4 + a) * .085, 0)); const m = add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 70, .022, 8), lit(c, 1.15), d * 3.85, y, wz + .12, 0); m.castShadow = false; glow(c, d * 3.85, y, wz + .2, 2.4, .6, .28); }
@@ -100,8 +100,10 @@ export function build(canvas) {
   const still = new T.InstancedMesh(pg, pm, 40), M = new T.Matrix4(); let n = 0;
   for (const k of [-2, -1, 1, 2]) SPOTS.forEach(([x, z]) => still.setMatrixAt(n++, M.makeTranslation(x + k * STEP, COM, z))); still.castShadow = false; s.add(still);
   const pins = SPOTS.map(() => { const o = new T.Mesh(pg, pm); o.castShadow = o.receiveShadow = true; s.add(o); return o; });
-  /* 쓸어 내는 막대 */
-  const bar = new T.Group(); { const b = new T.Mesh(new T.BoxGeometry(L.w + L.gut * 2, .26, .06), std("#1f78c1", { roughness: .3 })), y = new T.Mesh(new T.BoxGeometry(L.w + L.gut * 2, .05, .065), std("#ffd23f")); b.castShadow = true; bar.add(b, y); bar.visible = false; s.add(bar); }
+  /* 핀 정리 기계: 쓸어 내는 막대와 핀을 잡는 집게판 (쉴 때는 가림판 뒤에 숨어 있어요) */
+  const bar = new T.Group(); { const W = L.w + L.gut * 2, blue = std("#1f78c1", { roughness: .3 }), y = std("#ffd23f", { roughness: .4 }), steel = new T.MeshStandardMaterial({ color: "#cfd6dd", roughness: .25, metalness: .6 }); const m = (g, k, x, yy, z = 0) => { const o = new T.Mesh(g, k); o.position.set(x, yy, z); o.castShadow = o.receiveShadow = true; bar.add(o); };
+    m(new T.BoxGeometry(W, .24, .055), blue, 0, .16); m(new T.BoxGeometry(W, .045, .062), y, 0, .17); for (const d of [-1, 1]) { m(new T.BoxGeometry(L.gut - .05, .12, .05), blue, d * (hw + L.gut / 2), -.01); m(new T.BoxGeometry(.05, 1.5, .05), steel, d * (W / 2 - .03), .9); } bar.position.set(0, 1, -7.7); s.add(bar); }
+  const table = new T.Group(), cups = []; { const m = new T.Mesh(new T.BoxGeometry(L.w + .34, .09, 1.2), std("#2b5f92", { roughness: .4 })); m.position.y = .5; const e = new T.Mesh(new T.BoxGeometry(L.w + .35, .025, 1.21), std("#ffd23f")); e.position.y = .465; m.castShadow = true; table.add(m, e); const cg = new T.CylinderGeometry(.052, .046, .14, 24, 1, true), cm = std("#f3f5f7", { roughness: .35, side: T.DoubleSide }); SPOTS.forEach(([x, z]) => { const c = new T.Mesh(cg, cm); c.position.set(x, .39, z - (L.head - .4)); c.castShadow = true; table.add(c); cups.push(c); }); table.position.set(0, .8, L.head - .4); s.add(table); }
   /* 도랑 막이 */
   const rails = new T.Group(); for (const d of [-1, 1]) { const m = new T.Mesh(new T.CapsuleGeometry(.035, 7.1, 6, 12), std("#ffd23f", { roughness: .3 })); m.rotation.x = Math.PI / 2; m.position.set(d * (hw + .03), .16, -3.7); m.castShadow = true; rails.add(m); for (let i = 0; i < 6; i++) { const p = new T.Mesh(new T.CylinderGeometry(.018, .018, .17), capM); p.position.set(d * (hw + .03), .07, -.4 - i * 1.32); rails.add(p); } } s.add(rails);
   /* 공 */
@@ -118,7 +120,7 @@ export function build(canvas) {
   for (let i = 0; i < CN; i++) { cp.push({ p: V(0, -9, 0), v: V(0, 0, 0), r: Math.random() * 9 }); conf.setColorAt(i, new T.Color(["#ffd23f", "#e5383b", "#2f93d6", "#43b36b", "#ffffff", "#a978e0"][i % 6])); } s.add(conf);
   const burst = (x, y, z) => { conf.visible = true; cp.forEach(c => { c.p.set(x + (Math.random() - .5) * 1.4, y, z + (Math.random() - .5) * .6); c.v.set((Math.random() - .5) * 3, 1.5 + Math.random() * 3, (Math.random() - .5) * 2.4); }); };
   const O = new T.Object3D(); const confetti = dt => { if (!conf.visible) return; let any = false; cp.forEach((c, i) => { c.v.y -= 4.5 * dt; c.v.multiplyScalar(1 - 1.1 * dt); c.p.addScaledVector(c.v, dt); c.r += dt * 7; if (c.p.y > -.2) any = true; O.position.copy(c.p); O.rotation.set(c.r, c.r * .7, 0); O.updateMatrix(); conf.setMatrixAt(i, O.matrix); }); conf.instanceMatrix.needsUpdate = true; if (!any) conf.visible = false; };
-  return { r, s, cam, mirror, mirrorSize, refl: rk, sun, pins, bar, rails, ball, ballM, aim, setAim, burst, confetti, drop: drop(s) };
+  return { r, s, cam, mirror, mirrorSize, refl: rk, sun, pins, bar, table, cups, rails, ball, ballM, aim, setAim, burst, confetti, drop: drop(s) };
 }
 
 /* ---------- 물방울 친구 ---------- */
