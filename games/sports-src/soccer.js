@@ -27,7 +27,11 @@ function build(w) {
 const pals = [];
 const home = () => { still(K, -.5, 1.35, -.2); still(G, 0, GZ + .35, Math.PI); ball.position.set(0, R, 0); ball.rotation.set(0, 0, 0); roll = 0; ring.visible = false; };
 const behind = cut => view([.75, 1.75, 4.6], [.12, .78, -5], cut, 5, 40);
+/* 넘어져도 땅에 묻히지 않게: 몸, 머리끝, 손, 신발 가운데 가장 낮은 곳을 찾아 그만큼 들어 올려요 */
+const BODY = [[.05, .2], [.12, .3], [.24, .36], [.36, .385], [.5, .36], [.64, .33], [.76, .29], [.9, .16], [1.03, .02]], gv = new T.Vector3();
+function ground(D) { const th = D.root.rotation.z; if (Math.abs(th) < .02) return; D.root.updateMatrixWorld(true); const sn = Math.abs(Math.sin(th)); let lo = 9; for (const [h, r] of BODY) lo = Math.min(lo, D.body.localToWorld(gv.set(0, h, 0)).y - r * sn); for (const h of [D.hand, D.handL]) lo = Math.min(lo, h.localToWorld(gv.set(0, -.05, 0)).y - .115); for (const x of [-.24, .24]) lo = Math.min(lo, D.root.localToWorld(gv.set(x, .03 - D.P.hop * 0, 0)).y - .03); if (lo < .01) { D.root.position.y += .01 - lo; D.root.updateMatrixWorld(true); } }
 function tick(dt, t) {
+  ground(G); ground(K);
   if (hit) { hit.t += dt; const p = net.geometry.attributes.position, a = Math.exp(-hit.t * 2.6) * Math.cos(hit.t * 9) * .55; for (let i = 0; i < p.count; i++) { const x = netB[i * 3], y = netB[i * 3 + 1], d = (x - hit.x) ** 2 + (y - hit.y) ** 2, e = Math.abs(x) > GW - .01 || y < .01 || y > GH - .01 ? 0 : 1; p.setZ(i, netB[i * 3 + 2] - a * Math.exp(-d * 1.6) * e); } p.needsUpdate = true; if (hit.t > 3) hit = null; }
   ball.rotation.x -= roll * dt; pals.forEach((m, i) => { m.userData.b.position.y = .16 + Math.abs(Math.sin(t * 3 + i)) * .05; }); }
 const paint = (p, now) => { const n = Math.max(X.G.n, p.s.length, now + 1); C.board(p, Array.from({ length: n }, (_, i) => C.cell(i < X.G.n ? i + 1 : "더", [p.s[i] === undefined ? null : p.s[i] ? ["○", "o"] : ["✕", "z"]], undefined, i === now)).join(""), q => q.s.filter(Boolean).length, "골"); };
