@@ -294,7 +294,7 @@ const years = [
         { title: "2. 디지털 미디어 감상하기", desc: "", icon: "🎧", link: "m2/ict/unit10/02/", sheet: "m2/ict/unit10/02/worksheet.pdf" },
         { title: "3. 디지털 미디어 창작하기", desc: "", icon: "🎨", link: "m2/ict/unit10/03/", sheet: "m2/ict/unit10/03/worksheet.pdf" },
         { title: "4. 디지털 공간에서 여행 체험하기", desc: "", icon: "🧳", link: "m2/ict/unit10/04/", sheet: "m2/ict/unit10/04/worksheet.pdf" },
-        { title: "5. 디지털로 즐기는 스포츠 체험하기", desc: "", icon: "🎳", link: "m2/ict/unit10/05/", sheet: "m2/ict/unit10/05/worksheet.pdf" },
+        { title: "5. 디지털로 즐기는 스포츠 체험하기", desc: "", icon: "🎳", link: "m2/ict/unit10/05/", link2: "m2/ict/unit10/05-2/", sheet: "m2/ict/unit10/05/worksheet.pdf" },
         { title: "6. 확장 가상 세계(메타버스)에서 여가 보내기", desc: "", icon: "🌐", link: "m2/ict/unit10/06/", sheet: "m2/ict/unit10/06/worksheet.pdf",
           more: [ { label: "수업 슬라이드", href: "m2/ict/unit10/06/slides.pdf" } ] }
       ]}
@@ -347,7 +347,7 @@ const url=p=>esc(BASE+S.year+"/"+p);
 const ext=BASE?' target="_blank" rel="noopener"':"";
 function lesson(a,where){const more=(a.more||[]).filter(m=>m.href),f=first(a);
   const pic=`<i aria-hidden="true">${esc(a.icon||"📘")}</i>${f?`<img src="${esc(thumb(a))}" alt="" loading="lazy" onerror="this.remove()">`:""}${a.link?'<span class="tag">앱</span>':""}`;
-  const b=[];if(a.link)b.push(`<a class="btn open" href="${url(a.link)}"${ext}>앱 열기</a>`);
+  const b=[];if(a.link)b.push(`<a class="btn open" href="${url(a.link)}"${ext}>${a.link2?"앱 1":"앱 열기"}</a>`);if(a.link2)b.push(`<a class="btn open" href="${url(a.link2)}"${ext}>앱 2</a>`);
   const sh=(h,l)=>`<a class="btn" href="${url(h)}" target="_blank" rel="noopener">${esc(l)}</a>`;
   if(a.sheet)b.push(sh(a.sheet,"학습지"));more.forEach(m=>b.push(sh(m.href,m.label)));
   return `<article class="les">${f?`<a class="pic" href="${url(f)}" tabindex="-1" aria-hidden="true"${a.link?ext:' target="_blank" rel="noopener"'}>${pic}</a>`:`<span class="pic">${pic}</span>`}
@@ -358,7 +358,7 @@ function home(){const n=(s,f)=>s.units.reduce((k,u)=>k+u.apps.filter(a=>!a.group
   const apps=subs().flatMap(s=>s.units.flatMap(u=>u.apps.filter(a=>a.link).map(a=>({a,s,u}))));
   if(pick!=="all"&&!subs().some(s=>s.key===pick))pick="all";
   return `<div class="wrap"><h2>어떤 수업을 할까요?</h2>
-  <div class="subs">${subs().map(s=>`<button type="button" class="sub" data-subj="${esc(s.key)}"><img src="${esc(s.img||PIC[s.key]||"")}" alt="" onerror="this.style.visibility='hidden'"><div><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><b>차시 ${n(s,()=>1)}개, 앱 ${n(s,a=>a.link)}개</b></div></button>`).join("")}</div>
+  <div class="subs">${subs().map(s=>`<button type="button" class="sub" data-subj="${esc(s.key)}"><img src="${esc(s.img||PIC[s.key]||"")}" alt="" onerror="this.style.visibility='hidden'"><div><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><b>차시 ${n(s,()=>1)}개, 앱 ${n(s,a=>a.link)+n(s,a=>a.link2)}개</b></div></button>`).join("")}</div>
   <h2>수업 앱 바로 열기</h2>
   <div class="pills">${[{key:"all",name:"모두"},...subs()].map(s=>`<button type="button" class="pill" data-pick="${esc(s.key)}" aria-pressed="${pick===s.key}">${esc(s.name)}</button>`).join("")}</div>
   <div class="grid">${apps.filter(x=>pick==="all"||x.s.key===pick).map(x=>lesson({link:x.a.link,title:x.a.title,icon:x.a.icon},`${x.s.name} ${x.u.no}단원`)).join("")}</div></div>`;}
