@@ -97,7 +97,7 @@ addEventListener("keydown", e => { if (e.key !== " " && e.key !== "Enter") retur
 function paintBoard(now = -1, glow = []) {
   const p = G.pl[G.turn], tt = totals(p.f, G.n);
   $("card").style.setProperty("--c", TEAM[p.c][1]);
-  $("card").innerHTML = `<div class="me">${icon(p.c)}</div>` + Array.from({ length: G.n }, (_, i) => { const m = marks(p.f[i] || []), last = i === G.n - 1, box = last ? 3 : 2; let q = [...m]; if (!last && m[0] === "X") q = ["", "X"]; return `<div class="fr${i === now ? " now" : ""}${glow.includes(i) ? " glow" : ""}${last ? " last" : ""}"><small>${i + 1}</small><div>${Array.from({ length: box }, (_, k) => `<b class="${q[k] === "X" ? "x" : q[k] === "/" ? "s" : ""}">${q[k] || ""}</b>`).join("")}</div><strong>${tt[i] ?? ""}</strong></div>`; }).join("") + `<div class="tot"><small>점수</small><strong>${sure(p.f, G.n)}</strong></div>`;
+  $("card").innerHTML = `<div class="me">${icon(p.c)}<span>${esc(nick(p.c))}</span></div>` + Array.from({ length: G.n }, (_, i) => { const m = marks(p.f[i] || []), last = i === G.n - 1, box = last ? 3 : 2; let q = [...m]; if (!last && m[0] === "X") q = ["", "X"]; return `<div class="fr${i === now ? " now" : ""}${glow.includes(i) ? " glow" : ""}${last ? " last" : ""}"><small>${i + 1}</small><div>${Array.from({ length: box }, (_, k) => `<b class="${q[k] === "X" ? "x" : q[k] === "/" ? "s" : ""}">${q[k] || ""}</b>`).join("")}</div><strong>${tt[i] ?? ""}</strong></div>`; }).join("") + `<div class="tot"><small>점수</small><strong>${sure(p.f, G.n)}</strong></div>`;
   $("others").innerHTML = G.pl.length > 1 ? G.pl.map((q, i) => `<div class="${i === G.turn ? "now" : ""}">${icon(q.c)}<span>${esc(nick(q.c))}</span><b>${sure(q.f, G.n)}</b></div>`).join("") : "";
 }
 function lamps() { const up = new Set(A.pins.filter(p => !A.fell(p)).map(p => p.i)); $("lamp").innerHTML = [[6, 7, 8, 9], [3, 4, 5], [1, 2], [0]].map(r => `<div>${r.map(i => `<i class="${up.has(i) ? "" : "x"}"></i>`).join("")}</div>`).join(""); }
@@ -180,7 +180,7 @@ async function game() {
       G.turn = t; const p = G.pl[t], last = i === G.n - 1; p.f[i] = []; D.color(TEAM[p.c][1]); S.ballM.color.set(TEAM[p.c][2]); paintBoard(i); lamps(); unpress("준비");
       if (G.pl.length > 1 || i === 0 || last) { /* 이번에 굴릴 물방울이 앞을 보고 손을 흔들어요 */
         holding = false; D.root.position.z = Z0; place(0); Object.assign(D.P, REST); D.P.turn = 0; view([DX + .7, 1.15, -1.75], [DX - .3, .72, Z0], true); const t0 = clock; idle = c => { D.P.shR = 2.5; D.P.elR = .25; D.P.outR = .55 + Math.sin((c - t0) * 9) * .28; D.P.hop = Math.abs(Math.sin((c - t0) * 4)) * .03; };
-        await speak((G.pl.length > 1 ? `${nick(p.c)}${own(p.c) ? "" : " 물방울"} 차례예요.` : i ? "" : "볼링을 시작해요.") + (last ? " 마지막 판이에요." : G.pl.length > 1 ? "" : "")); alive(id); idle = null;
+        await speak((G.pl.length > 1 ? `${nick(p.c)}${own(p.c) ? "" : " 물방울"} 차례예요.` : i ? "" : own(p.c) ? `${nick(p.c)} 차례예요.` : "볼링을 시작해요.") + (last ? " 마지막 판이에요." : G.pl.length > 1 ? "" : "")); alive(id); idle = null;
       }
       while (!done(p.f[i], last)) { await roll(p, i, id); alive(id); idle = null; const fin = done(p.f[i], last); if (!fin) { unpress("핀 정리"); Object.assign(D.P, REST); await sweep(fresh(p.f[i]), id); alive(id); } }
       unpress("핀 정리"); Object.assign(D.P, REST); const T2 = totals(p.f, G.n)[i];
@@ -193,7 +193,7 @@ const names = l => l.map(b => nick(b.c)).join(", ") + (own(l[l.length - 1].c) ? 
 async function result(id) {
   const R = G.pl.map(p => ({ ...p, t: totals(p.f, G.n)[G.n - 1], x: p.f.flatMap(marks).filter(m => m === "X").length, s: p.f.flatMap(marks).filter(m => m === "/").length })), rank = [...R].sort((a, b) => b.t - a.t), top = rank[0].t, best = rank.filter(r => r.t === top);
   $("tb").innerHTML = `<table><thead><tr><th></th>${Array.from({ length: G.n }, (_, i) => `<th>${i + 1}</th>`).join("")}<th>점수</th></tr></thead><tbody>${rank.map(p => { const t = totals(p.f, G.n); return `<tr class="${p.t === top ? "top" : ""}"><th>${icon(p.c)}<small>${esc(nick(p.c))}</small></th>${p.f.map((f, i) => `<td><b>${marks(f).join(" ")}</b><span>${t[i]}</span></td>`).join("")}<td class="t">${p.t}</td></tr>`; }).join("")}</tbody></table>`;
-  $("rt").textContent = R.length === 1 ? `${top}점이에요!` : `${names(best)} ${best.length > 1 ? "공동 1등!" : "1등!"}`; $("rs").textContent = R.length === 1 ? `스트라이크 ${R[0].x}번, 스페어 ${R[0].s}번` : `모두 끝까지 잘했어요!`;
+  $("rt").textContent = R.length === 1 ? `${own(R[0].c) ? nick(R[0].c) + ", " : ""}${top}점이에요!` : `${names(best)} ${best.length > 1 ? "공동 1등!" : "1등!"}`; $("rs").textContent = R.length === 1 ? `스트라이크 ${R[0].x}번, 스페어 ${R[0].s}번` : `모두 끝까지 잘했어요!`;
   D.color(TEAM[best[0].c][1]); holding = false; place(0); D.root.position.z = Z0; Object.assign(D.P, REST); $("ri").innerHTML = best.map(b => icon(b.c)).join(""); go("end"); win(); S.burst(0, 1.7, 0);
   await speak(R.length === 1 ? `경기가 끝났어요. ${top}점이에요. 끝까지 잘했어요!` : `경기가 끝났어요. 일등은 ${top}점, ${names(best)}! 모두 잘했어요!`);
 }

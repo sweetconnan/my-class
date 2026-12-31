@@ -25,6 +25,17 @@ export function wood(base, dark, marks) {
 export function pinGeo() { const p = PROFILE.map(([r, y]) => new T.Vector2(r, y - COM)); const c = new T.SplineCurve(p).getPoints(44).map(v => new T.Vector2(Math.max(0, v.x), v.y)); return new T.LatheGeometry([new T.Vector2(0, -COM), ...c], 28); }
 const pinTex = () => cv(64, 512, (g, w, h) => { g.fillStyle = "#fffdf6"; g.fillRect(0, 0, w, h); g.fillStyle = "#e5383b"; g.fillRect(0, h * .235, w, h * .022); g.fillRect(0, h * .285, w, h * .022); });
 
+/* 화분: 잎마다 흙에서 줄기가 올라와 바깥으로 휘어져요 */
+export function plant(p, x, z, k = 1) {
+  const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(k); p.add(g); const put = (geo, m, y) => { const o = new T.Mesh(geo, m); o.position.y = y; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const pot = std("#f6efe4", { roughness: .5 }); put(new T.LatheGeometry([[0, 0], [.15, 0], [.165, .015], [.225, .36], [.25, .365], [.255, .42], [.225, .425], [.215, .37], [0, .37]].map(a => new T.Vector2(...a)), 40), pot, 0); put(new T.CylinderGeometry(.214, .214, .02, 32), std("#5b3a22", { roughness: 1 }), .385);
+  const mats = ["#2f8a4c", "#3f9f5a", "#54b06a"].map(c => new T.MeshStandardMaterial({ color: c, roughness: .55, side: T.DoubleSide })), N = 18, W = 4;
+  for (let i = 0; i < 17; i++) {
+    const r = i / 16, a = i * 2.399, out = .1 + r * .42, top = 1.12 - r * .42, w = .06 + (i % 3) * .008, b = new T.CubicBezierCurve3(new T.Vector3(Math.cos(a) * .05, 0, 0), new T.Vector3(out * .15, top * .45, 0), new T.Vector3(out * .55, top * .95, 0), new T.Vector3(out, top * (.86 - r * .3), 0));
+    const P = [], I = [], t3 = new T.Vector3(), q = new T.Vector3(); for (let u = 0; u <= N; u++) { const t = u / N; b.getPoint(t, q); b.getTangent(t, t3); const wd = t < .3 ? .009 + .012 * t / .3 : .021 + w * Math.pow(Math.sin(Math.min(1, (t - .3) / .7) * Math.PI), .75) * (1 - .15 * t), wt = t > .985 ? .001 : wd; for (let v = 0; v <= W; v++) { const e = v / W * 2 - 1, f = Math.abs(e) * wt * .38; P.push(q.x - t3.y * f, q.y + t3.x * f, e * wt); if (u < N && v < W) { const n = u * (W + 1) + v; I.push(n, n + 1, n + W + 1, n + 1, n + W + 2, n + W + 1); } } }
+    const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(P, 3)); geo.setIndex(I); geo.computeVertexNormals(); const m = put(geo, mats[i % 3], .385); m.rotation.y = -a; }
+  return g;
+}
 const glowTex = () => cv(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(.25, "rgba(255,255,255,.45)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
 export const slats = () => cv(1024, 256, (g, w, h) => { let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; const n = 32, pw = w / n; for (let i = 0; i < n; i++) { const q = g.createLinearGradient(i * pw, 0, (i + 1) * pw, 0), l = 40 + rnd() * 10; q.addColorStop(0, `hsl(27,48%,${l + 9}%)`); q.addColorStop(.62, `hsl(26,46%,${l}%)`); q.addColorStop(.74, `hsl(24,45%,${l - 14}%)`); q.addColorStop(.76, "#2b170b"); q.addColorStop(1, "#2b170b"); g.fillStyle = q; g.fillRect(i * pw, 0, pw + 1, h); for (let k = 0; k < 7; k++) { g.fillStyle = "rgba(70,34,10,.13)"; g.fillRect((i + rnd() * .7) * pw, rnd() * h, 1.3, 40 + rnd() * 120); } } });
 
@@ -90,7 +101,7 @@ export function build(canvas) {
   /* 굴리는 곳 뒤쪽(앞모습을 비출 때 보이는 곳): 벽, 의자, 화분 */
   add(new T.BoxGeometry(12, 1.1, .1), std("#2c74ac", { roughness: .75 }), 0, .55, 6.4); add(new T.BoxGeometry(12, 3, .1), slat(5), 0, 2.6, 6.4); add(new T.BoxGeometry(12, .05, .06), lit("#ffe0a0"), 0, 1.12, 6.33, 0);
   { const seat = std("#ffd23f", { roughness: .6 }), wd = std("#a8703f", { roughness: .5 }); for (const x of [-3, -.4, 2.2]) { const b = add(new T.CapsuleGeometry(.17, 1.7, 8, 20), seat, x, .42, 5.5, 3); b.rotation.z = Math.PI / 2; b.scale.z = 1.5; const c = add(new T.CapsuleGeometry(.12, 1.75, 8, 20), seat, x, .8, 5.85, 3); c.rotation.z = Math.PI / 2; c.scale.x = 1.7; add(new T.BoxGeometry(1.8, .28, .4), wd, x, .14, 5.55, 3); }
-    const lf = std("#3f9c5b", { roughness: .7, side: T.DoubleSide }); for (const [x, z] of [[-4.3, 4.9], [3.95, 4.9]]) { add(new T.CylinderGeometry(.25, .18, .42, 28), std("#f6efe4"), x, .21, z, 3); for (let i = 0; i < 13; i++) { const a = i * 2.4, t = .35 + (i % 4) * .16, m = add(new T.SphereGeometry(1, 14, 10), lf, x + Math.cos(a) * t * .42, .75 + (i % 5) * .12, z + Math.sin(a) * t * .42, 1); m.scale.set(.09, .36, .025); m.rotation.set(Math.sin(a) * t, -a + Math.PI / 2, -Math.cos(a) * t); } } }
+    for (const [x, z] of [[-4.3, 4.9], [3.95, 4.9]]) plant(s, x, z, 1.15); }
   /* 공 받침대와 색색 공 */
   { const x = -2.35, z = .95, wd = std("#a8703f", { roughness: .45 }); add(new T.BoxGeometry(.42, .09, 1.75), wd, x, .43, z, 3); for (const q of [-.7, .7]) add(new T.BoxGeometry(.34, .4, .1), std("#f6efe4"), x, .2, z + q, 3); for (const q of [-.17, .17]) { const m = add(new T.CapsuleGeometry(.022, 1.7, 6, 12), capM, x + q, .5, z, 3); m.rotation.x = Math.PI / 2; }
     ["#1f78c1", "#e0457f", "#1f9a4c", "#7046d0", "#e86f0c", "#8aa0b8"].forEach((c, i) => add(new T.SphereGeometry(.12, 32, 24), new T.MeshPhysicalMaterial({ color: c, roughness: .12, clearcoat: 1 }), x, .585, z - .66 + i * .265, 3)); }

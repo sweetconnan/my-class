@@ -369,6 +369,8 @@ canvas{display:block;border-radius:calc(var(--u)*1.6);touch-action:manipulation}
 .portrait #act{min-height:3.2em}
 .portrait nav{grid-template-columns:repeat(3,1fr)}
 .portrait .g4{grid-template-columns:repeat(2,1fr)}
+#names{flex-wrap:nowrap}#names label{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:.35em;background:#fff;border:3px solid #fff;border-radius:99em;padding:.3em .7em;cursor:text}#names label:focus-within{border-color:#ffd23f}#names i{flex:none;width:1.2em;height:1.2em;border-radius:50%;border:2px solid #0004}#names em{flex:none;font-style:normal;font-size:.85em}#names input{flex:1;width:100%;min-width:0;border:0;outline:0;background:none;font-weight:800;-webkit-user-select:text;user-select:text}
+.portrait #names{flex-wrap:wrap}.portrait #names label{flex:1 1 30%}
 /* 시상대 */
 .podium{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*1);padding-top:calc(var(--u)*1)}
 .pod{width:26%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-weight:900;text-align:center}
@@ -471,6 +473,7 @@ section.on{animation:up .35s ease-out}
   <div id="pick" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1)">
     <div class="lead">참여하고 싶은 경기를 골라 보세요.</div>
     <div class="grid g2" id="sports"></div>
+    <div class="row" id="names" aria-label="선수 이름 고치기"></div>
     <div class="row">
       <span class="lab">선수</span><span class="seg" id="oN"></span>
       <span class="lab">기회</span><span class="seg" id="oR"></span>
@@ -557,12 +560,18 @@ const SP={bowl:{n:"볼링",a:"굴리기",how:"화살표가 가운데 올 때 누
 let sport=null,N=2,R=3,L=0,G=null;
 $("#sports").innerHTML=Object.keys(SP).map(k=>`<button class="card" data-k="${k}"><canvas data-c="${k}" width="1600" height="960" aria-hidden="true"></canvas><b>${SP[k].n}</b><span class="o"></span></button>`).join("");
 $("#sports").onclick=e=>{const c=e.target.closest(".card");if(!c)return;sport=c.dataset.k;$$("#sports .card").forEach(x=>x.classList.toggle("on",x===c));$("#go").disabled=false;tone(600);speak(SP[sport].n);};
-seg("#oN",[1,2,3,4,5,6].map(i=>[i,i]),N,v=>N=+v);seg("#oR",[[1,"1번"],[3,"3번"],[5,"5번"]],R,v=>R=+v);seg("#oL",[[0,"쉽게"],[1,"보통"],[2,"어렵게"]],L,v=>L=+v);
+seg("#oN",[1,2,3,4,5,6].map(i=>[i,i]),N,v=>{N=+v;names();});seg("#oR",[[1,"1번"],[3,"3번"],[5,"5번"]],R,v=>R=+v);seg("#oL",[[0,"쉽게"],[1,"보통"],[2,"어렵게"]],L,v=>L=+v);
 const cv=$("#cv"),TX=600,TY=285;let cx=cv.getContext("2d");
 function sizeCv(){if(!G||tab!==1)return;const b=$("#cvbox"),w=Math.min(b.clientWidth,b.clientHeight/.6);if(w<10)return;const d=Math.min(2,devicePixelRatio||1);cv.style.width=w+"px";cv.style.height=w*.6+"px";cv.width=w*d;cv.height=w*.6*d;}
 function view(v){$("#pick").style.display=v==="pick"?"flex":"none";$("#play").classList.toggle("on",v==="play");$("#fin").classList.toggle("hide",v!=="fin");}
 view("pick");
-function start(){G={k:sport,pl:PL.slice(0,N).map(p=>({def:p.def,c:p.c,s:0})),turn:0,round:1,ph:"aim",t:0};view("play");$("#pname").textContent=SP[sport].n;sizeCv();newTurn();if(!raf){last=performance.now();raf=requestAnimationFrame(loop);}}
+/* 선수 이름: 기본은 색 이름. 저장하지 않아서 새로 고침하면 처음으로 돌아가요 */
+const NICK=PL.map(p=>p.def);
+function names(){const b=$("#names");b.textContent="";PL.slice(0,N).forEach((p,i)=>{const l=document.createElement("label"),d=document.createElement("i"),n=document.createElement("input");d.style.background=p.c;n.value=NICK[i];n.maxLength=6;n.placeholder=p.def;n.autocomplete="off";n.spellcheck=false;n.enterKeyHint="done";n.setAttribute("aria-label",p.def+" 이름 고치기");
+  n.oninput=()=>{NICK[i]=n.value;};n.onfocus=()=>n.select();n.onblur=()=>{NICK[i]=n.value.trim()||p.def;n.value=NICK[i];};n.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)n.blur();};
+  const k=document.createElement("em");k.textContent="✏️";l.append(d,n,k);b.append(l);});}
+names();
+function start(){G={k:sport,pl:PL.slice(0,N).map((p,i)=>({def:NICK[i].trim()||p.def,c:p.c,s:0})),turn:0,round:1,ph:"aim",t:0};view("play");$("#pname").textContent=SP[sport].n;sizeCv();newTurn();if(!raf){last=performance.now();raf=requestAnimationFrame(loop);}}
 $("#go").onclick=start;$("#again").onclick=start;$("#quit").onclick=$("#other").onclick=()=>{G=null;try{speechSynthesis.cancel()}catch(e){}view("pick");};
 function board(){const b=$("#board");b.textContent="";G.pl.forEach((p,i)=>{const d=document.createElement("div");d.className="pl"+(i===G.turn?" now":"");d.style.setProperty("--c",p.c);const s=document.createElement("span");s.textContent=nm(p);const e=document.createElement("em");e.textContent=p.s+"점";d.append(document.createElement("i"),s,e);b.append(d);if(i===G.turn&&d.scrollIntoView)d.scrollIntoView({block:"nearest"});});}
 let since=0;
@@ -592,7 +601,7 @@ function act(tx,ty){if(!G||performance.now()-since<350&&!(G.k==="base"&&G.ph==="
   phase("anim");}
 function result(p,t){const w=G.pl[G.turn];w.s+=p;phase("res");board();const g=p>=5;g?good():tone(400,.2);say("#say2",`${t} ${p}점이에요.`,g?"good":"");
   const lastOne=G.turn===G.pl.length-1&&G.round===R;const a=$("#act");a.className="next";a.textContent=lastOne?"결과 보기":G.pl.length>1?"다음 선수":"한 번 더";}
-function next(){G.turn++;if(G.turn>=G.pl.length){G.turn=0;G.round++;}if(G.round>R){const k=G.k,pl=G.pl;G=null;const s=podium("#pod2","#rest2",pl);$("#finT").textContent=`${SP[k].n} 경기 결과`;view("fin");good();speak(s.length>1?`일 등은 ${s.filter(p=>p.r===1).map(nm).join(", ")}이에요. 모두 잘했어요.`:`${s[0].s}점이에요. 잘했어요.`);return;}newTurn();}
+function next(){G.turn++;if(G.turn>=G.pl.length){G.turn=0;G.round++;}if(G.round>R){const k=G.k,pl=G.pl;G=null;const s=podium("#pod2","#rest2",pl);$("#finT").textContent=`${SP[k].n} 경기 결과`;view("fin");good();speak(s.length>1?`일 등은 ${s.filter(p=>p.r===1).map(nm).join(", ")}! 모두 잘했어요.`:`${s[0].s}점이에요. 잘했어요.`);return;}newTurn();}
 $("#act").onclick=()=>act();
 cv.onclick=e=>{if(!G)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*1000,y=(e.clientY-b.top)/b.height*600;if(G.k==="soc"&&G.ph==="aim"&&x>235&&x<765&&y>130&&y<375)act(Math.max(262,Math.min(738,x)),Math.max(160,y));else act();};
 addEventListener("keydown",e=>{if(!$("#cover").classList.contains("off")||e.key!==" "&&e.key!=="Enter"||/BUTTON|INPUT/.test(e.target.tagName))return;if(tab===1&&G&&!e.repeat){e.preventDefault();act();}if(tab===2){e.preventDefault();if(!e.repeat)press();}});

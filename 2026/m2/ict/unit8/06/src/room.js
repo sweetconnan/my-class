@@ -1,5 +1,5 @@
 import * as T from "three";
-import { drop, std, cv, wood, slats } from "./shared/scene.js";
+import { drop, plant, std, cv, wood, slats } from "./shared/scene.js";
 import SEA from "./shared/sea.jpg";
 const glowT = () => cv(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(.3, "rgba(255,255,255,.4)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
 export const INFO_KEYS = ["name", "bday", "tel", "addr", "photo", "pw"];
@@ -19,7 +19,7 @@ export function build(canvas, IMG) {
   const sea = new T.TextureLoader().load(SEA); sea.colorSpace = T.SRGBColorSpace; add(new T.PlaneGeometry(2.3, 1.06), new T.MeshBasicMaterial({ map: sea, toneMapped: false }), 1.5, 1.85, -1.48, s, false); const wh = std("#fbf7ef", { roughness: .4 });
   for (const y of [1.3, 2.4]) add(new T.BoxGeometry(2.5, .09, .14), wh, 1.5, y, -1.45); for (const x of [.32, 1.5, 2.68]) add(new T.BoxGeometry(x === 1.5 ? .05 : .09, 1.1, .12), wh, x, 1.85, -1.45);
   const rug = add(new T.CylinderGeometry(1.05, 1.05, .02, 48), std("#ffd23f", { roughness: .95 }), 1.15, .01, .5, s, false); rug.scale.z = .62; const rug2 = add(new T.CylinderGeometry(.9, .9, .021, 48), std("#fff4c9", { roughness: .95 }), 1.15, .012, .5, s, false); rug2.scale.z = .6;
-  { const lf = std("#3f9c5b", { roughness: .7 }); for (const x of [3.15, -3.35]) { add(new T.CylinderGeometry(.24, .17, .4, 28), wh, x, .2, -.95); for (let i = 0; i < 13; i++) { const a = i * 2.4, t = .35 + (i % 4) * .16, m = add(new T.SphereGeometry(1, 14, 10), lf, x + Math.cos(a) * t * .42, .75 + (i % 5) * .12, -.95 + Math.sin(a) * t * .42); m.scale.set(.09, .36, .025); m.rotation.set(Math.sin(a) * t, -a + Math.PI / 2, -Math.cos(a) * t); } } }
+  plant(s, 3.0, -.95, 1.12); plant(s, -3.3, -.95, 1.12);
   /* 금고 */
   const safe = new T.Group(); safe.position.set(-1.05, 0, -.55); s.add(safe); const metal = new T.MeshStandardMaterial({ color: "#3b78b4", roughness: .32, metalness: .35 }), dark = std("#16314f", { roughness: .8 }), gold = new T.MeshStandardMaterial({ color: "#ffc93a", roughness: .25, metalness: .55 }), steel = new T.MeshStandardMaterial({ color: "#d8e0e8", roughness: .22, metalness: .7 });
   { const sh = new T.Shape(), w = .88, R = .16; sh.moveTo(-w + R, -w); sh.lineTo(w - R, -w); sh.quadraticCurveTo(w, -w, w, -w + R); sh.lineTo(w, w - R); sh.quadraticCurveTo(w, w, w - R, w); sh.lineTo(-w + R, w); sh.quadraticCurveTo(-w, w, -w, w - R); sh.lineTo(-w, -w + R); sh.quadraticCurveTo(-w, -w, -w + R, -w); const ho = new T.Path(); ho.absarc(0, 0, .64, 0, Math.PI * 2, true); sh.holes.push(ho);
