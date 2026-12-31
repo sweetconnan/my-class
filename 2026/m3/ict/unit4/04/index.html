@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>패턴으로 문제 해결하기</title>
-<script id="rp-view" data-home="../../../../../#2026-m3-u4" data-nosize>
+<script id="rp-view" data-play="로봇 길 찾기|화살표 카드로 로봇을 움직여요" data-home="../../../../../#2026-m3-u4" data-nosize>
 (function () {
   /* 잔물결 교실: 화면 비율·크기 맞추기 (모든 앱 공통) */
   var me = document.currentScript;
   var HOME = (me && me.getAttribute("data-home")) || "../../../../../";
   var NOSIZE = !!(me && me.hasAttribute("data-nosize"));
+  /* 놀이터(차시 이름 없이 보는 사이트)에서 열면 주소 끝에 ?play=1 이 붙어요 */
+  var PLAY = /[?&]play=1(&|$)/.test(location.search), NAME = ((me && me.getAttribute("data-play")) || "").split("|");
+  if (PLAY) HOME = HOME.replace(/#.*$/, "") + "games/";
   var css = document.createElement("style");
   css.textContent = "body{word-break:keep-all;overflow-wrap:break-word}";
   document.head.appendChild(css);
@@ -18,6 +21,20 @@
   var top = false;
   try { top = window.top === window.self; } catch (e) {}
 
+  if (inner && PLAY) {
+    /* 차시 표시와 단원 제목 대신 놀이 이름을 보여 줘요 */
+    me.setAttribute("data-home", HOME);
+    document.documentElement.classList.add("rp-play");
+    css.textContent += ".rp-play .badge,.rp-play .rt-badge,.rp-play header h1 small{display:none!important}";
+    addEventListener("DOMContentLoaded", function () {
+      var put = function (q, t) { var e = document.querySelector(q); if (e && t) e.textContent = t; };
+      document.title = NAME[0] || document.title;
+      put("#rt-cover h2,#cover h2", NAME[0]); put("#rt-cover p,#cover p", NAME[1]); put("#rt-bar .rt-h", NAME[0]);
+      if (!document.querySelector("#rt-bar .rt-h")) put("header h1", NAME[0]);
+      ["rt-home", "toCover", "home"].forEach(function (i) { var e = document.getElementById(i); if (e && /잔물결 교실/.test(e.textContent)) e.textContent = "놀이터"; });
+      [].forEach.call(document.querySelectorAll(".note"), function (e) { if (/교과서/.test(e.textContent)) e.style.display = "none"; });
+    });
+  }
   if (inner) {
     /* 안쪽 화면: 주소의 #(장면 이름)을 바깥과 맞춰 둡니다 */
     var sync = function () {
@@ -118,11 +135,11 @@
     ui.innerHTML =
       '<button type="button" id="rpv-fab" aria-label="화면 도구 (끌어서 옮길 수 있어요)" title="눌러서 열기 · 끌어서 옮기기" aria-expanded="false" aria-controls="rpv-panel"><img alt="" src="data:image/webp;base64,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"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>' +
       '<div id="rpv-strip" role="toolbar" aria-label="화면 도구">' +
-        '<a class="rpv-home" target="_top">잔물결 교실</a>' +
+        '<a class="rpv-home" target="_top">' + (PLAY ? "놀이터" : "잔물결 교실") + '</a>' +
         '<button type="button" id="rpv-open2" aria-expanded="false" aria-controls="rpv-panel">화면 맞추기</button>' +
       "</div>" +
       '<div id="rpv-panel" role="dialog" aria-label="화면 맞추기">' +
-        '<div id="rpv-head"><a class="rpv-home" target="_top">잔물결 교실</a>' +
+        '<div id="rpv-head"><a class="rpv-home" target="_top">' + (PLAY ? "놀이터" : "잔물결 교실") + '</a>' +
           '<button type="button" id="rpv-close">✕ 닫기</button></div>' +
         '<div id="rpv-body" class="on2"><div class="rpv-col">' +
         "<h3>화면 비율</h3><div class=\"rpv-row\" id=\"rpv-ratios\">" + rb + "</div>" +
@@ -150,7 +167,7 @@
     b.appendChild(ui);
     var $ = function (id) { return document.getElementById(id); };
     var homes = ui.querySelectorAll(".rpv-home");
-    for (var h = 0; h < homes.length; h++) { homes[h].href = HOME; homes[h].title = "잔물결 교실로 돌아가기"; }
+    for (var h = 0; h < homes.length; h++) { homes[h].href = HOME; homes[h].title = PLAY ? "놀이터로 돌아가기" : "잔물결 교실로 돌아가기"; }
     if (NOSIZE) $("rpv-size").style.display = "none";
     var fab = $("rpv-fab"), pnl = $("rpv-panel");
 

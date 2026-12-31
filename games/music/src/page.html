@@ -1,0 +1,80 @@
+<style>
+:root{--ink:#17345a;--yel:#ffd23f;--blue:#1f78c1;--t:"Ripple Round","Ripple Body","Malgun Gothic",sans-serif;--u:min(calc(100vw/128),calc(100vh/72))}
+@media(max-aspect-ratio:1/1){:root{--u:min(calc(100vw/74),calc(100vh/118))}}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden}
+body{font:700 calc(var(--u)*2.1)/1.35 "Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='220' viewBox='0 0 1200 220'%3E%3Cpath d='M0 70C100 30 200 30 300 70S500 110 600 70 800 30 900 70 1100 110 1200 70V220H0Z' fill='%23fff' fill-opacity='.09'/%3E%3Cpath d='M0 130C100 160 200 160 300 130S500 100 600 130 800 160 900 130 1100 100 1200 130V220H0Z' fill='%23fff' fill-opacity='.1'/%3E%3C/svg%3E") bottom/1200px 220px repeat-x,linear-gradient(#0f4a86,#2f93d6)}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #ff8a1f;outline-offset:2px}
+.hide{display:none!important}
+#app{height:100%;display:flex;flex-direction:column;padding:calc(var(--u)*1.2) calc(var(--u)*2) calc(var(--u)*1.6);gap:calc(var(--u)*1.2)}
+header{display:flex;align-items:center;gap:calc(var(--u)*1);color:#fff}
+h1{font:400 calc(var(--u)*3.4)/1.2 var(--t);margin-right:auto}
+.pill{background:#fff;color:var(--ink);border-radius:99em;font:400 1em var(--t);padding:.55em 1.1em;white-space:nowrap;box-shadow:0 calc(var(--u)*.35) 0 #0003}
+.pill:active,.go:active,.song:active{transform:translateY(calc(var(--u)*.3))}
+  .go{color:var(--ink);background:var(--yel);border-radius:99em;font:400 calc(var(--u)*3.6)/1.2 var(--t);padding:.5em 1.3em;box-shadow:0 calc(var(--u)*.7) 0 #c98f00}
+.go[disabled]{background:#9db4d0;box-shadow:none}
+.scr{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.2)}
+/* 악보 고르기 */
+#songs{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:calc(var(--u)*1.5)}
+.song{background:#fff;border-radius:calc(var(--u)*2);box-shadow:0 calc(var(--u)*.6) 0 #0b3a6b80;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;align-items:center;column-gap:calc(var(--u)*1.1);padding:calc(var(--u)*1.1) calc(var(--u)*1.4);text-align:left;min-height:0;overflow:hidden}
+.song img{width:calc(var(--u)*7);height:calc(var(--u)*7)}.song b{font:400 calc(var(--u)*2.7)/1.15 var(--t)}.song small{display:block;font-size:calc(var(--u)*1.7);color:#3f6186}
+.song svg{grid-column:1/-1;width:100%;height:100%;min-height:0}
+@media(max-aspect-ratio:1/1){#songs{grid-template-columns:repeat(2,1fr)}}
+/* 준비 */
+.box{background:#fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.3) calc(var(--u)*1.8)}
+.box h2{font:400 calc(var(--u)*2.5)/1.2 var(--t);margin-bottom:calc(var(--u)*.8)}
+#cnt{background:var(--blue);color:#fff;border-radius:99em;padding:.1em .7em;font-size:.85em;margin-left:.4em}
+#team{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*1)}
+.mem{background:#e4f1fb;border:calc(var(--u)*.4) solid transparent;border-radius:calc(var(--u)*1.5);display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*.7);min-width:0}
+.mem button{background:none;width:100%}.mem svg{height:calc(var(--u)*7.6);opacity:.45;display:block;margin:auto}.mem.on{border-color:var(--yel);background:#fff8dc}.mem.on svg{opacity:1}
+.mem input{width:100%;text-align:center;border:0;background:#fff;border-radius:99em;padding:.25em .3em;font-size:calc(var(--u)*1.9);user-select:text;-webkit-user-select:text}.mem:not(.on) input{background:none;pointer-events:none}
+#insts{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--u)*.9)}
+.opt{background:#e4f1fb;border:calc(var(--u)*.4) solid transparent;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.6);font:400 calc(var(--u)*1.9)/1.2 var(--t);min-width:0}.opt svg{display:block;height:calc(var(--u)*5.2);margin:auto}.opt.on{border-color:var(--yel);background:#fff8dc}
+#lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1)}#lvs .opt{font-size:calc(var(--u)*2.6);padding:calc(var(--u)*1.1)}.opt small{display:block;font:700 calc(var(--u)*1.75)/1.3 "Ripple Body",sans-serif;color:#3f6186}
+.foot{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2);padding-bottom:calc(var(--u)*.6)}.foot .pill{font-size:calc(var(--u)*2.6)}
+@media(max-aspect-ratio:1/1){#team{grid-template-columns:repeat(3,1fr)}#insts{grid-template-columns:repeat(4,1fr)}}
+/* 연주 */
+#staff{position:relative;background:#fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*.6) calc(var(--u)*1)}#staff svg{display:block;width:100%}
+#staff svg+svg{opacity:.38}
+#sys2{border-top:2px dashed #c9dced;opacity:.5}@media(min-aspect-ratio:1/1){#sys2{display:none}}
+@media(max-aspect-ratio:1/1){#staff svg{min-height:0}}
+#mid{flex:1;min-height:0;position:relative}#cv{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--u)*1.6) calc(var(--u)*1.6) 0 0}
+#turn{position:absolute;left:calc(var(--u)*1);top:calc(var(--u)*1);display:flex;align-items:center;gap:.4em;background:#fff;border-radius:99em;padding:.15em 1em .15em .5em;font:400 calc(var(--u)*2.6) var(--t)}#turn svg{height:calc(var(--u)*5.5)}header #turn{position:static;margin-right:auto;color:var(--ink);white-space:nowrap}header #turn svg{height:calc(var(--u)*4)}header h1:has(+#turn:not(.hide)){margin-right:0}#turn.pop{animation:pop .45s}@keyframes pop{from{transform:scale(1.5)}}
+#big{position:absolute;inset:0;display:grid;place-items:center;font:400 calc(var(--u)*16) var(--t);color:#fff;text-shadow:0 calc(var(--u)*.6) 0 #0006;pointer-events:none;text-align:center}
+#keys{height:calc(var(--u)*17);display:grid;grid-template-columns:repeat(8,1fr);gap:calc(var(--u)*.6)}
+.key{background:var(--c);color:var(--k,#fff);border-radius:0 0 calc(var(--u)*1.6) calc(var(--u)*1.6);font:400 calc(var(--u)*4.4)/1.1 var(--t);box-shadow:inset 0 calc(var(--u)*-1.1) 0 #0003;transition:transform .08s,opacity .2s}
+.key small{display:block;font-size:.5em;opacity:.85}.key.hit{transform:translateY(calc(var(--u)*.6)) scale(.97);filter:brightness(1.18)}.key.next{animation:glow .7s infinite alternate;z-index:1}@keyframes glow{from{box-shadow:inset 0 calc(var(--u)*-1.1) 0 #0003,0 0 0 0 #fff}to{box-shadow:inset 0 calc(var(--u)*-1.1) 0 #0003,0 0 0 calc(var(--u)*.7) #fff}}
+.dim .key:not(.next){opacity:.45}
+#one{height:calc(var(--u)*17);background:var(--c);color:var(--k,#fff);border-radius:calc(var(--u)*3);font:400 calc(var(--u)*7)/1.1 var(--t);box-shadow:inset 0 calc(var(--u)*-1.4) 0 #0003;width:100%}#one small{font-size:.45em;margin-left:.6em}#one.hit{filter:brightness(1.15);transform:scale(.99)}
+.spd{display:flex;gap:calc(var(--u)*.5)}.spd .pill[aria-pressed=true]{background:var(--yel)}
+/* 악보 만들기 */
+#made{flex:1;min-height:0;background:#fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1);overflow:auto}#made svg{display:block;width:100%}
+.tools{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.9);align-items:center}.tools .pill{font-size:calc(var(--u)*2.3)}.tools .pill[aria-pressed=true]{background:var(--yel)}
+/* 끝 */
+#fin{align-items:center;justify-content:center;color:#fff;text-align:center;gap:calc(var(--u)*2.4)}#fin h2{font:400 calc(var(--u)*7)/1.2 var(--t)}#fin p{font-size:calc(var(--u)*3)}#band{display:flex;gap:calc(var(--u)*1.5);justify-content:center;flex-wrap:wrap}#band div{font:400 calc(var(--u)*2.6) var(--t);animation:hop .6s ease-in-out infinite alternate}#band svg{display:block;height:calc(var(--u)*17);margin:auto}#band div:nth-child(2n){animation-delay:.3s}@keyframes hop{to{transform:translateY(calc(var(--u)*-2.4))}}#stars img{width:calc(var(--u)*9)}#stars .off{filter:grayscale(1);opacity:.35}
+/* 표지 */
+#cover{position:fixed;inset:0;z-index:9;overflow:hidden;background:#071326;transition:opacity .5s}#cover.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s,visibility 0s .5s}
+#cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 50%;animation:near 9s ease-in-out infinite alternate}@keyframes near{to{transform:scale(1.05)}}
+#cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#071326c0,#07132673 38%,#0000 58%)}
+.cv{position:absolute;z-index:1;inset:0 auto 0 0;width:56%;padding-left:calc(var(--u)*8);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#fff}.cv p{font-size:calc(var(--u)*2.9);color:#ffe48a}.cv h2{font:400 calc(var(--u)*8.2)/1.16 var(--t);margin:.2em 0 .5em;text-shadow:0 calc(var(--u)*.4) 0 #0009}
+#start{color:var(--ink);background:var(--yel);border-radius:99em;font:400 calc(var(--u)*5.2)/1.2 var(--t);padding:.6em 1.7em;box-shadow:0 calc(var(--u)*.9) 0 #c98f00;animation:beat 1.8s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.045)}}
+@media(max-aspect-ratio:1/1){#cover::after{background:linear-gradient(#071326eb,#071326a6 36%,#0000 58%)}.cv{inset:0 0 auto;width:100%;padding:calc(var(--u)*8) calc(var(--u)*6) 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="cover"><img src="__COVER__" alt="무지개 건반 앞에서 웃는 물방울 친구"><div class="cv"><p>악보를 골라 연주해요</p><h2>물방울 연주회</h2><button type="button" id="start">▶ 시작하기</button></div></div>
+<div id="app" inert>
+<header><h1 id="ttl">물방울 연주회</h1><div class="spd hide" id="spd"></div><button type="button" class="pill hide" id="listen">들어 보기</button><button type="button" class="pill hide" id="back">다른 악보</button><button type="button" class="pill" id="home">놀이터</button><button type="button" class="pill" id="snd" aria-pressed="true">소리 켜짐</button></header>
+<div class="scr" id="pick"><div id="songs"></div></div>
+<div class="scr hide" id="set">
+ <div class="box"><h2>함께할 물방울을 누르세요<span id="cnt"></span></h2><div id="team"></div></div>
+ <div class="box"><h2>악기를 고르세요</h2><div id="insts"></div></div>
+ <div class="box"><h2>어떻게 연주할까요?</h2><div id="lvs"></div></div>
+ <div class="foot"><button type="button" class="go" id="go">▶ 연주 시작</button></div>
+</div>
+<div class="scr hide" id="play" style="gap:0"><div id="staff"><div id="sys1"></div><div id="sys2"></div></div><div style="height:calc(var(--u)*1)"></div><div id="mid"><canvas id="cv"></canvas><div id="turn"></div><div id="big" aria-live="polite"></div></div><div id="keys"></div><button type="button" id="one" class="hide"></button></div>
+<div class="scr hide" id="make"><div class="tools" id="tools"></div><div id="made"></div><div id="mkeys" style="height:calc(var(--u)*17);display:grid;grid-template-columns:repeat(8,1fr);gap:calc(var(--u)*.6)"></div></div>
+<div class="scr hide" id="fin"><div id="band"></div><h2 id="ft"></h2><div id="stars"></div><p id="fp"></p><div class="foot"><button type="button" class="go" id="again">한 번 더</button><button type="button" class="pill" id="other">다른 악보</button></div></div>
+</div>

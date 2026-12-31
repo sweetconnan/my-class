@@ -4,6 +4,7 @@ subprocess.run(['npx','esbuild','src/main.js','--bundle','--minify','--format=ii
 js=open('/tmp/vault.js').read().replace('</script','<\\/script')
 five=open(R+'unit10/05/index.html').read()
 rp=five[five.index('<script id="rp-view"'):five.index('<link rel="preconnect"')].replace('#2026-m2-u10','#2026-m2-u8'); assert '#2026-m2-u8' in rp
+rp=re.sub(r'data-play="[^"]*"','data-play="비밀 금고 지키기|내 정보를 지키는 문지기가 돼요"',rp)
 fonts=''.join(re.findall(r'<link rel="preconnect"[^>]*>|<style>/\* (?:제목·단추|본문) 글꼴.*?</style>',five,re.S))
 C='src/cover.jpg' if os.path.exists('src/cover.jpg') else '/home/claude/work/covers/m2_ict_unit8_05.jpg'
 page=open('src/page.html').read().replace('__COVER__','data:image/jpeg;base64,'+base64.b64encode(open(C,'rb').read()).decode())
