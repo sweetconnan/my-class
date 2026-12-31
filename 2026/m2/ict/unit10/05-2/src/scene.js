@@ -2,10 +2,10 @@ import * as T from "three";
 import { L, PROFILE, SPOTS, COM } from "./phys.js";
 import SEA from "./sea.jpg";
 const V = (x, y, z) => new T.Vector3(x, y, z);
-const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .45, metalness: 0, ...o });
-const cv = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+export const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .45, metalness: 0, ...o });
+export const cv = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 
-function wood(base, dark, marks) {
+export function wood(base, dark, marks) {
   return cv(512, 2048, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     const n = 13, pw = w / n; let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -26,7 +26,7 @@ export function pinGeo() { const p = PROFILE.map(([r, y]) => new T.Vector2(r, y 
 const pinTex = () => cv(64, 512, (g, w, h) => { g.fillStyle = "#fffdf6"; g.fillRect(0, 0, w, h); g.fillStyle = "#e5383b"; g.fillRect(0, h * .235, w, h * .022); g.fillRect(0, h * .285, w, h * .022); });
 
 const glowTex = () => cv(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(.25, "rgba(255,255,255,.45)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
-const slats = () => cv(1024, 256, (g, w, h) => { let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; const n = 32, pw = w / n; for (let i = 0; i < n; i++) { const q = g.createLinearGradient(i * pw, 0, (i + 1) * pw, 0), l = 40 + rnd() * 10; q.addColorStop(0, `hsl(27,48%,${l + 9}%)`); q.addColorStop(.62, `hsl(26,46%,${l}%)`); q.addColorStop(.74, `hsl(24,45%,${l - 14}%)`); q.addColorStop(.76, "#2b170b"); q.addColorStop(1, "#2b170b"); g.fillStyle = q; g.fillRect(i * pw, 0, pw + 1, h); for (let k = 0; k < 7; k++) { g.fillStyle = "rgba(70,34,10,.13)"; g.fillRect((i + rnd() * .7) * pw, rnd() * h, 1.3, 40 + rnd() * 120); } } });
+export const slats = () => cv(1024, 256, (g, w, h) => { let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; const n = 32, pw = w / n; for (let i = 0; i < n; i++) { const q = g.createLinearGradient(i * pw, 0, (i + 1) * pw, 0), l = 40 + rnd() * 10; q.addColorStop(0, `hsl(27,48%,${l + 9}%)`); q.addColorStop(.62, `hsl(26,46%,${l}%)`); q.addColorStop(.74, `hsl(24,45%,${l - 14}%)`); q.addColorStop(.76, "#2b170b"); q.addColorStop(1, "#2b170b"); g.fillStyle = q; g.fillRect(i * pw, 0, pw + 1, h); for (let k = 0; k < 7; k++) { g.fillStyle = "rgba(70,34,10,.13)"; g.fillRect((i + rnd() * .7) * pw, rnd() * h, 1.3, 40 + rnd() * 120); } } });
 
 export function build(canvas) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -124,7 +124,7 @@ export function build(canvas) {
 }
 
 /* ---------- 물방울 친구 ---------- */
-function drop(scene) {
+export function drop(scene) {
   const H = 1.04, base = .2;
   /* 표지 그림의 몸매: 아래는 공처럼 통통하고 위는 오목하게 뾰족해요 */
   const prof = new T.SplineCurve([[0, 0], [.1, .004], [.205, .042], [.295, .122], [.347, .232], [.364, .35], [.354, .46], [.322, .56], [.272, .655], [.214, .742], [.153, .826], [.097, .9], [.054, .957], [.028, .985], [0, 1]].map(p => new T.Vector2(p[0] * H * 1.04, p[1] * H))).getPoints(110); prof[0].x = prof[110].x = 0;
@@ -136,10 +136,11 @@ function drop(scene) {
   const root = new T.Group(), hips = new T.Group(), body = new T.Group(); root.add(hips); hips.position.y = base; hips.add(body); scene.add(root);
   const mk = (g, m, p, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
   mk(new T.LatheGeometry(prof, 72), skin, body);
+  let band; const face = [];
   /* 머리띠: 도톰한 수건 천, 살짝 기울게 */
   { const N = 72, M = 14, P = [], U = [], I = [], y0 = .615 * H, h = .118 * H, tilt = .13;
     for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) { const a = i / N * Math.PI * 2, t = j / M, e = Math.sin(t * Math.PI), y1 = y0 + t * h, x0 = Math.cos(a), yy = y1 + x0 * rad(y1) * tilt, r = rad(yy) + .004 + .026 * Math.pow(e, .38); P.push(x0 * r, yy, Math.sin(a) * r); U.push(i / N, t); if (i < N && j < M) { const k = i * (M + 1) + j; I.push(k, k + 1, k + M + 1, k + 1, k + M + 2, k + M + 1); } }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); yel.side = T.DoubleSide; mk(g, yel, body); }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); yel.side = T.DoubleSide; band = mk(g, yel, body); }
   /* 얼굴 (앞쪽은 -z). 겉면을 따라 붙여요 */
   const spot = (x, y, lift) => { const R = rad(y); return new T.Vector3(x, y, -Math.sqrt(Math.max(0, R * R - x * x)) - lift); };
   const norm = (x, y) => { const e = .01, a = spot(x + e, y, 0).sub(spot(x - e, y, 0)), b = spot(x, y + e, 0).sub(spot(x, y - e, 0)); const n = a.cross(b).normalize(); return n.z > 0 ? n.negate() : n; };
@@ -149,8 +150,8 @@ function drop(scene) {
   const patch = (f, n = 26) => { const P = [], I = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= 10; j++) { const u = i / n, [t, b, x] = f(u); P.push(x, b + (t - b) * j / 10, 0); if (i < n && j < 10) { const k = i * 11 + j; I.push(k, k + 1, k + 11, k + 1, k + 12, k + 11); } } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setIndex(I); return g; };
   const mc = (c, r = .7) => new T.MeshStandardMaterial({ color: c, roughness: r, side: T.DoubleSide });
   const W = .098, mth = u => { const x = (u * 2 - 1) * W, q = u * 2 - 1; return [.012 * Math.sin(u * Math.PI) - .012 + .014 * q * q, -.118 * Math.pow(Math.max(0, 1 - q * q), .62), x]; };
-  mk(wrap(patch(mth, 34), .405, .003), mc("#4a0f16"), body).castShadow = false;
-  mk(wrap(patch(u => { const q = u * 2 - 1, k = Math.sqrt(Math.max(0, 1 - q * q)); return [-.085 + .03 * k, -.085 - .027 * k, q * .056]; }), .405, .006), mc("#ee6f78", .4), body).castShadow = false;
+  face.push(mk(wrap(patch(mth, 34), .405, .003), mc("#4a0f16"), body)); face[0].castShadow = false;
+  mk(wrap(patch(u => { const q = u * 2 - 1, k = Math.sqrt(Math.max(0, 1 - q * q)); return [-.085 + .03 * k, -.085 - .027 * k, q * .056]; }), .405, .006), mc("#ee6f78", .4), body).castShadow = false; face.push(body.children[body.children.length - 1]);
   const ck = cv(128, 128, g => { const q = g.createRadialGradient(64, 64, 4, 64, 64, 62); q.addColorStop(0, "rgba(255,125,150,.75)"); q.addColorStop(.5, "rgba(255,125,150,.5)"); q.addColorStop(1, "rgba(255,125,150,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
   [-1, 1].forEach(d => { const g = new T.PlaneGeometry(.12, .1, 10, 10); const u = g.attributes.position; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) + d * .228); const m = mk(wrap(g, .39, .004), new T.MeshBasicMaterial({ map: ck, transparent: true, depthWrite: false, side: T.DoubleSide }), body); m.castShadow = false; });
   /* 팔: 관절(어깨·팔꿈치)은 뼈대, 겉은 말랑하게 이어진 한 덩어리 */
@@ -188,7 +189,7 @@ function drop(scene) {
   const P = { shR: 0, elR: .15, outR: .2, shL: 0, elL: .15, outL: .2, lean: 0, dip: 0, legR: 0, legL: 0, turn: 0, hop: 0, sway: 0 };
   let blink = 2, sq = 0, lastHop = 0;
   return {
-    root, P, skin, hand: R.h,
+    root, P, skin, hand: R.h, handL: Lf.h, body, band, face, spot, norm, mk,
     color(c) { skin.color.set(c); skin.emissive.set(c).multiplyScalar(.13); },
     apply(dt = 0) {
       root.rotation.y = P.turn; root.position.y = P.hop; hips.position.y = base - P.dip; body.rotation.set(-P.lean, 0, P.sway);

@@ -1,6 +1,6 @@
 import re,subprocess,base64,sys
 R='/home/claude/my-class/2026/m2/ict/unit10/'
-subprocess.run(['npx','esbuild','src/main.js','--bundle','--minify','--format=iife','--target=es2020','--charset=utf8','--loader:.jpg=dataurl','--outfile=/tmp/bowl.js','--log-level=error'],check=True)
+subprocess.run(['npx','esbuild','src/main.js','--bundle','--minify','--format=iife','--target=es2020','--charset=utf8','--loader:.jpg=dataurl','--loader:.webp=dataurl','--outfile=/tmp/bowl.js','--log-level=error'],check=True)
 js=open('/tmp/bowl.js').read().replace('</script','<\\/script')
 five=open(R+'05/index.html').read()
 rp=re.search(r'<script id="rp-view".*?</script>',five[:five.index('<link rel="preconnect"')],re.S)
@@ -21,5 +21,5 @@ desc='중학교 정보통신활용 수업용 볼링 게임이에요. 물방울 �
 html=f'<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>디지털로 즐기는 스포츠 체험하기 (앱 2: 볼링)</title>\n<meta name="description" content="{desc}">\n{rp}{fonts}\n{page}<script>\n/* three.js(MIT), Rapier(Apache-2.0). 고칠 수 있는 원본은 src 폴더에 있어요. */\n{js}</script>\n</body>\n</html>\n'
 import os,shutil
 D=R+'05-2/'; os.makedirs(D+'src',exist_ok=True); open(D+'index.html','w').write(html)
-for f in ['main.js','scene.js','phys.js','rules.js','page.html','sea.jpg']: shutil.copy('src/'+f,D+'src/'+f)
+for f in ['main.js','scene.js','phys.js','rules.js','page.html','sea.jpg','pen.webp']: shutil.copy('src/'+f,D+'src/'+f)
 shutil.copy('build.py',D+'src/build.py'); print(len(html)//1024,'KB')
