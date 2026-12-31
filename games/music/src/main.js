@@ -51,7 +51,7 @@ const TEAM=[['하늘','#4aa8ea'],['분홍','#f79ac4'],['초록','#5fce86'],['보
 const drop=i=>`<svg viewBox="0 0 60 72" aria-hidden="true"><path d="M30 2C38 18 55 28 55 46a25 24 0 0 1-50 0C5 28 22 18 30 2Z" fill="${TEAM[i][1]}" stroke="#17345a" stroke-width="2.5"/><path d="M12.500 27Q30 35 47.500 27L51.500 34Q30 43 8.500 34Z" fill="#ffcf33" stroke="#17345a" stroke-width="1.500"/><ellipse cx="21" cy="47" rx="3.600" ry="4.600" fill="#0a0d14"/><ellipse cx="39" cy="47" rx="3.600" ry="4.600" fill="#0a0d14"/><path d="M23 54Q30 56 37 54Q36 64 30 64T23 54Z" fill="#5c1420"/></svg>`;
 const LV=[['쉬움','큰 단추 하나만 눌러요'],['보통','빛나는 건반을 눌러요'],['어려움','박자에 맞춰 눌러요']],SPD=[['느리게',.7],['보통',1],['빠르게',1.3]];
 const S={song:SONGS[0],team:[0],inst:'piano',lv:0,spd:0};let P=null,raf=0;
-const scr=id=>{$$('.scr').forEach(e=>e.classList.toggle('hide',e.id!==id));$('#back').classList.toggle('hide',id==='pick');$('#listen').classList.toggle('hide',!['set','play','make'].includes(id));$('#spd').classList.toggle('hide',id!=='play');$('#turn').classList.toggle('hide',id!=='play');$('#ttl').textContent=id==='pick'?'물방울 연주회':S.song.t};
+const scr=id=>{$$('.scr').forEach(e=>e.classList.toggle('hide',e.id!==id));$('#back').classList.toggle('hide',id==='pick');$('#listen').classList.toggle('hide',!['set','play','make'].includes(id));$('#spd').classList.toggle('hide',id!=='play');$('#turn').classList.toggle('hide',id!=='play');$('#ttl').textContent=id==='pick'?'무지개 연주회':S.song.t};
 
 /* 1. 악보 고르기 */
 const ALL=[...SONGS,MINE];

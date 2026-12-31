@@ -5,7 +5,7 @@ js=open('/tmp/bowl.js').read().replace('</script','<\\/script')
 five=open(R+'05/index.html').read()
 rp=re.search(r'<script id="rp-view".*?</script>',five[:five.index('<link rel="preconnect"')],re.S)
 rp=five[five.index('<script id="rp-view"'):five.index('<link rel="preconnect"')]
-rp=re.sub(r'data-play="[^"]*"','data-play="물방울 볼링장|진짜 규칙으로 하는 볼링"',rp)
+rp=re.sub(r'data-play="[^"]*"','data-play="스트라이크!|열 개를 한 번에 와르르!"',rp)
 fonts=''.join(re.findall(r'<link rel="preconnect"[^>]*>|<style>/\* (?:제목·단추|본문) 글꼴.*?</style>',five,re.S))
 cover=re.search(r'<div id="cover"><img src="(data:image/jpeg;base64,[^"]+)"',five)[1]
 pin=lambda x,y,s=1,down=0:f'<g transform="translate({x} {y}) rotate({down}) scale({s})"><path d="M-5-46C-8-36-3-30-4-24-6-14-11-10-9 2-8 10-5 14-4 16H4C5 14 8 10 9 2 11-10 6-14 4-24 3-30 8-36 5-46 3-52-3-52-5-46Z" fill="#fff" stroke="#17345a" stroke-width="2"/><path d="M-4.500-27H4.500M-4.800-22H4.800" stroke="#e5383b" stroke-width="2.500"/></g>'

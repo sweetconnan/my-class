@@ -213,5 +213,5 @@ window.BOWL = { ready: false, get A() { return A; }, get S() { return S; }, get 
 (async () => {
   paintPick();
   try { S = build($("cv")); } catch (e) { $("nogl").hidden = false; return; }
-  await RAPIER.init(); D = S.drop; A = new Alley(RAPIER); attract(); size(); addEventListener("resize", size); new ResizeObserver(size).observe($("field")); requestAnimationFrame(frame); window.BOWL.ready = true; $("startBtn").disabled = false; $("startBtn").textContent = "▶ 시작하기";
+  await RAPIER.init(); D = S.drop; A = new Alley(RAPIER); attract(); if (document.documentElement.classList.contains("rp-play")) { const w = innerWidth < innerHeight ? .85 : 0; S.aim.visible = false; holding = true; D.root.position.set(1.05, 0, 1.1); Object.assign(D.P, HOLD, { turn: Math.PI - .35 }); view([-.05 + w, 1.12, 4.7], [-.05 + w, .92, -3], true); idle = c => { D.P.hop = Math.abs(Math.sin(c * 2.6)) * .05; D.P.sway = Math.sin(c * 2.6) * .03; }; } size(); addEventListener("resize", size); new ResizeObserver(size).observe($("field")); requestAnimationFrame(frame); window.BOWL.ready = true; $("startBtn").disabled = false; $("startBtn").textContent = "▶ 시작하기";
 })();

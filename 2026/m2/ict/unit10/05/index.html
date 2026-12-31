@@ -730,14 +730,6 @@ $("#startBtn").onclick=()=>{good();$("#cover").classList.add("off");show(0);if(!
 $("#toCover").onclick=()=>{talk++;try{speechSynthesis.cancel()}catch(e){}top.location.href=new URL(document.getElementById("rp-view").dataset.home,location.href).href;};
 $("#t1").textContent="e-스포츠는 어떤 경기일까요? 그림을 눌러 도장을 모아요.";
 addEventListener("resize",fit);fit();show(0);
-/* 놀이터: 주소에 only=soc|base|arch|bowl 이 있으면 그 종목만 열어요 */
-const ONLY=(/[?&]only=(\w+)/.exec(location.search)||[])[1];
-if(SP[ONLY]){const T={bowl:["볼링 한 판","핀을 모두 쓰러뜨려요"],soc:["승부차기","문지기를 피해 공을 차요"],base:["홈런 치기","날아오는 공을 힘껏 쳐요"],arch:["양궁 명중","노란 가운데를 노려요"]}[ONLY];
-  const st=document.createElement("style");st.textContent="#nav,#other,#sports .card:not([data-k="+ONLY+"]),#sports .o,#sports b,#cfs{display:none!important}#sports{display:flex!important;justify-content:center}#sports .card{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;justify-content:center!important;pointer-events:none;flex:1}#sports canvas{max-width:100%!important;border-color:#fff!important}#cover::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#071326e6,#071326a6 40%,#0000 66%)}.cv-t{z-index:1}";document.head.append(st);
-  sport=ONLY;$("#go").disabled=false;$("#s2 .lead").textContent=SP[ONLY].how;
-  Promise.all(Object.values(IM).map(m=>m.decode?m.decode().catch(()=>0):0)).then(()=>setTimeout(()=>{$("#cover img").src=$(`#sports canvas[data-c=${ONLY}]`).toDataURL("image/jpeg",.9);},50));
-  addEventListener("DOMContentLoaded",()=>{document.title=$("header h1").textContent=$(".cv-t h2").textContent=T[0];$(".cv-t p").textContent=T[1];});
-  $("#startBtn").onclick=()=>{good();$("#cover").classList.add("off");show(1);speak(SP[ONLY].how+" 선수와 난이도를 고르고, 경기 시작을 누르세요.");$("#go").focus({preventScroll:true});};}
 </script>
 </body>
 </html>

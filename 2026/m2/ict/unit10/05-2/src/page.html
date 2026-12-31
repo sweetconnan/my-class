@@ -72,6 +72,8 @@ h2{font:400 1.35em var(--t);display:flex;align-items:center;gap:.6em}#howmany{ba
 .portrait #top{justify-content:center}.portrait #card{flex-wrap:wrap;justify-content:center}.portrait #others,.portrait #lamp{top:calc(var(--u)*21)}.portrait #bot{left:0;right:0}.portrait #act{min-width:calc(var(--u)*50)}.portrait #say{max-width:94%!important}.portrait #pow{right:calc(var(--u)*5);bottom:calc(var(--u)*24)}.portrait #big{font-size:5.500em}.portrait #say{font-size:1.15em}
 .portrait #who{grid-template-columns:repeat(3,1fr)}.portrait .two{grid-template-columns:1fr;gap:calc(var(--u)*1.500)}.portrait .rg{grid-template-columns:1fr 1fr}.portrait .big{font-size:1.7em}.portrait .foot{flex-wrap:wrap}
 .portrait #cover::after{content:"";position:absolute;inset:0;background:linear-gradient(#071326e6 0,#07132699 38%,#0000 58%)}.portrait .cv-t{z-index:1;inset:0;padding:calc(var(--u)*9) calc(var(--u)*5) 0;justify-content:flex-start}.portrait .cv-t h2{font-size:3.3em}
+/* 놀이터에서 열면 표지도 입체 화면 */
+.rp-play [data-v=cover] header{visibility:hidden}.rp-play [data-v=cover] #field{position:fixed;inset:0}.rp-play #cover{background:linear-gradient(90deg,#071f40e6,#071f40a6 34%,#0000 60%)}.rp-play #cover img{display:none}.rp-play .cv-t h2{font-size:4.6em;margin:.12em 0 .45em}.rp-play .portrait #cover{background:none}.rp-play .portrait .cv-t h2{font-size:3.6em}
 @media(prefers-reduced-motion:reduce){#startBtn{animation:none!important}}
 </style>
 </head>
