@@ -5,6 +5,7 @@ rp=re.sub(r'data-play="[^"]*"','data-play="무지개 연주회|건반을 눌러 
 a='var PLAY = /[?&]play=1(&|$)/.test(location.search)';assert a in rp;rp=rp.replace(a,'var PLAY = true')
 fonts=''.join(re.findall(r'<link rel="preconnect"[^>]*>|<style>/\* (?:제목·단추|본문) 글꼴.*?</style>',s,re.S))
 aud=s[s.index('let AC=null'):s.index('let DRUMBUS')].replace("  if(inst==='drum')return playDrum(i%4);\n",'')
+aud+=s[s.index('let DRUMBUS'):s.index('function applause')]
 aud+=re.search(r'^function applause.*$',s,re.M)[0]
 svg=s[s.index('const SVG={'):s.index('const STAR=')]
 cover='data:image/jpeg;base64,'+base64.b64encode(open('cover.jpg','rb').read()).decode()

@@ -21,6 +21,19 @@ h1{font:400 calc(var(--u)*3.4)/1.2 var(--t);margin-right:auto}
 .song img{width:calc(var(--u)*7);height:calc(var(--u)*7)}.song b{font:400 calc(var(--u)*2.7)/1.15 var(--t)}.song small{display:block;font-size:calc(var(--u)*1.7);color:#3f6186}
 .song svg{grid-column:1/-1;width:100%;height:100%;min-height:0}
 @media(max-aspect-ratio:1/1){#songs{grid-template-columns:repeat(2,1fr)}}
+/* 악기 소리 듣기 */
+.cor{display:flex;gap:calc(var(--u)*1.2)}.cor .pill{flex:1;font-size:calc(var(--u)*2.7);padding:.42em 1em;background:#ffffff2e;color:#fff;box-shadow:none}.cor .pill[aria-pressed=true]{background:var(--yel);color:var(--ink);box-shadow:0 calc(var(--u)*.4) 0 #c98f00}
+.hr{flex:1;min-height:0;display:grid;grid-template-columns:42fr 82fr;gap:calc(var(--u)*1.5)}
+#hg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:calc(var(--u)*1.1);min-height:0}
+.ic{background:#fff;border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*2);box-shadow:0 calc(var(--u)*.6) 0 #0b3a6b80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.4);font:400 calc(var(--u)*2.3)/1.15 var(--t);min-height:0;min-width:0}.ic svg{height:calc(var(--u)*7)}.ic.on{border-color:var(--yel);background:#fff8dc}.ic:active{transform:translateY(calc(var(--u)*.3))}
+#hp{display:flex;flex-direction:column;gap:calc(var(--u)*1.4);min-height:0}
+.hh{display:flex;align-items:center;gap:calc(var(--u)*2)}.hh>svg,.hh>span>svg{height:calc(var(--u)*14);display:block}.hh b{display:block;font:400 calc(var(--u)*4.4)/1.2 var(--t)}.hh p{font-size:calc(var(--u)*2.3);color:#3f6186}.ring{animation:ring .28s ease-in-out infinite alternate}@keyframes ring{from{transform:rotate(-4deg)}to{transform:rotate(4deg) scale(1.06)}}
+.hb{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2)}.hb .go{font-size:calc(var(--u)*3)}.hb .pill{font-size:calc(var(--u)*2.4);background:#e4f1fb}
+#hk{flex:1;min-height:calc(var(--u)*14);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--u)*.7)}#hk .key{border-radius:calc(var(--u)*1.4)}#hk.drum{align-items:center;justify-items:center}#hk.drum .key{width:calc(var(--u)*17);max-width:100%;aspect-ratio:1;border-radius:50%;font-size:calc(var(--u)*3);background:radial-gradient(circle closest-side,#fff 0 70%,#dfe7ef 71% 78%,var(--c) 79%);color:var(--ink);box-shadow:0 calc(var(--u)*.6) 0 #0003}
+.qz{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:calc(var(--u)*1.2);text-align:center}#hp .qz h2{font:400 calc(var(--u)*4)/1.2 var(--t);margin:0}
+.qc{display:flex;gap:calc(var(--u)*1.6);width:100%;justify-content:center}.qc .ic{flex:0 1 calc(var(--u)*22);height:calc(var(--u)*20);background:#e4f1fb;border-color:#e4f1fb}.qc .ic svg{height:calc(var(--u)*10)}.qc .ok{border-color:#43b36b;background:#e3f7e9}.qc .no{opacity:.35}
+.qs{min-height:calc(var(--u)*5);display:flex;justify-content:center}.qs img{width:calc(var(--u)*4.6)}
+@media(max-aspect-ratio:1/1){.hr{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}#hg{grid-template-columns:repeat(4,1fr)}.ic{padding:calc(var(--u)*.6) 0;font-size:calc(var(--u)*2)}.ic svg{height:calc(var(--u)*6)}#hk{flex:0 1 calc(var(--u)*46)}#hk.drum .key{font-size:calc(var(--u)*2.4)}.qc{gap:calc(var(--u)*1)}}
 /* 준비 */
 .box{background:#fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.3) calc(var(--u)*1.8)}
 .box h2{font:400 calc(var(--u)*2.5)/1.2 var(--t);margin-bottom:calc(var(--u)*.8)}
@@ -67,7 +80,8 @@ h1{font:400 calc(var(--u)*3.4)/1.2 var(--t);margin-right:auto}
 <div id="cover"><img src="__COVER__" alt="음악회 무대에서 무지개 건반을 치는 물방울 친구"><div class="cv"><p>건반을 눌러 노래를 완성해요</p><h2>무지개 연주회</h2><button type="button" id="start">▶ 시작하기</button></div></div>
 <div id="app" inert>
 <header><h1 id="ttl">무지개 연주회</h1><div class="spd hide" id="spd"></div><button type="button" class="pill hide" id="listen">들어 보기</button><button type="button" class="pill hide" id="back">다른 악보</button><button type="button" class="pill" id="home">놀이터</button><button type="button" class="pill" id="snd" aria-pressed="true">소리 켜짐</button></header>
-<div class="scr" id="pick"><div id="songs"></div></div>
+<div class="scr" id="pick"><div class="cor"><button type="button" class="pill" data-go="pick" aria-pressed="true">악보 연주하기</button><button type="button" class="pill" data-go="hear" aria-pressed="false">악기 소리 듣기</button></div><div id="songs"></div></div>
+<div class="scr hide" id="hear"><div class="cor"><button type="button" class="pill" data-go="pick" aria-pressed="false">악보 연주하기</button><button type="button" class="pill" data-go="hear" aria-pressed="true">악기 소리 듣기</button></div><div class="hr"><div id="hg"></div><div class="box" id="hp"></div></div></div>
 <div class="scr hide" id="set">
  <div class="box"><h2>함께할 물방울을 누르세요<span id="cnt"></span></h2><div id="team"></div></div>
  <div class="box"><h2>악기를 고르세요</h2><div id="insts"></div></div>

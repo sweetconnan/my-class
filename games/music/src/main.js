@@ -51,7 +51,27 @@ const TEAM=[['하늘','#4aa8ea'],['분홍','#f79ac4'],['초록','#5fce86'],['보
 const drop=i=>`<svg viewBox="0 0 60 72" aria-hidden="true"><path d="M30 2C38 18 55 28 55 46a25 24 0 0 1-50 0C5 28 22 18 30 2Z" fill="${TEAM[i][1]}" stroke="#17345a" stroke-width="2.5"/><path d="M12.500 27Q30 35 47.500 27L51.500 34Q30 43 8.500 34Z" fill="#ffcf33" stroke="#17345a" stroke-width="1.500"/><ellipse cx="21" cy="47" rx="3.600" ry="4.600" fill="#0a0d14"/><ellipse cx="39" cy="47" rx="3.600" ry="4.600" fill="#0a0d14"/><path d="M23 54Q30 56 37 54Q36 64 30 64T23 54Z" fill="#5c1420"/></svg>`;
 const LV=[['쉬움','큰 단추 하나만 눌러요'],['보통','빛나는 건반을 눌러요'],['어려움','박자에 맞춰 눌러요']],SPD=[['느리게',.7],['보통',1],['빠르게',1.3]];
 const S={song:SONGS[0],team:[0],inst:'piano',lv:0,spd:0};let P=null,raf=0;
-const scr=id=>{$$('.scr').forEach(e=>e.classList.toggle('hide',e.id!==id));$('#back').classList.toggle('hide',id==='pick');$('#listen').classList.toggle('hide',!['set','play','make'].includes(id));$('#spd').classList.toggle('hide',id!=='play');$('#turn').classList.toggle('hide',id!=='play');$('#ttl').textContent=id==='pick'?'무지개 연주회':S.song.t};
+const scr=id=>{$$('.scr').forEach(e=>e.classList.toggle('hide',e.id!==id));quiet();$('#back').classList.toggle('hide',id==='pick'||id==='hear');$('#listen').classList.toggle('hide',!['set','play','make'].includes(id));$('#spd').classList.toggle('hide',id!=='play');$('#turn').classList.toggle('hide',id!=='play');$('#ttl').textContent=id==='pick'||id==='hear'?'무지개 연주회':S.song.t};
+
+/* 악기 소리 듣기 코너: 고르면 소리가 나고, 직접 눌러 보고, 듣고 맞혀요 */
+const HEAR=[...INST.slice(0,3),['drum','드럼'],...INST.slice(3)],ABOUT={piano:'건반을 눌러 소리를 내요.',guitar:'줄을 손가락으로 튕겨 소리를 내요.',violin:'활로 줄을 문질러 소리를 내요.',drum:'북을 채로 두드려 소리를 내요.',ocarina:'구멍을 막고 입으로 불어 소리를 내요.',harmonica:'입으로 불거나 들이마셔 소리를 내요.',glock:'쇠막대를 채로 두드려 소리를 내요.',kalimba:'쇠막대를 엄지손가락으로 튕겨 소리를 내요.'},DRUM=[['큰북','#e8553b'],['작은북','#2e6fd8'],['심벌','#ffc93a'],['탐탐','#3cc35a']];
+const nameOf=k=>HEAR.find(a=>a[0]===k)[1];let hi='piano',hq=null,qn=3,stars=0,demoT=[];
+function quiet(){demoT.forEach(clearTimeout);demoT=[];$$('.ring').forEach(e=>e.classList.remove('ring'))}
+/* 짧은 가락을 들려줘요 */
+function demo(k,el){quiet();if(!on)return;const D=k==='drum'?[[0,0],[1,.25],[0,.5],[1,.75],[0,1],[0,1.25],[1,1.5],[3,1.75],[2,2]]:[[0,0],[2,.3],[4,.6],[7,.9],[4,1.35],[2,1.65],[0,1.95]];if(el)el.classList.add('ring');const keys=hq?[]:$$('#hk .key');D.forEach(([n,t])=>demoT.push(setTimeout(()=>{k==='drum'?playDrum(n):playNote(k,n,.4);if(keys[n])hit(keys[n])},t*1000)));demoT.push(setTimeout(()=>el&&el.classList.remove('ring'),2700))}
+function hearGrid(){$('#hg').innerHTML=HEAR.map(a=>`<button type="button" class="ic${a[0]===hi&&!hq?' on':''}" data-k="${a[0]}" aria-pressed="${a[0]===hi&&!hq}">${SVG[a[0]]}${a[1]}</button>`).join('')}
+$('#hg').onclick=e=>{const b=e.target.closest('.ic');if(!b)return;hi=b.dataset.k;hq=null;hearGrid();hearOne(true)};
+function hearOne(play){const dr=hi==='drum';$('#hp').innerHTML=`<div class="hh"><span id="hs">${SVG[hi]}</span><div><b>${nameOf(hi)}</b><p>${ABOUT[hi]}</p></div></div><div class="hb"><button type="button" class="go" id="hd">소리 듣기</button><button type="button" class="pill" id="hz">듣고 맞히기</button>${dr?'':'<button type="button" class="pill" id="hu">이 악기로 연주하기</button>'}</div><div id="hk"${dr?' class="drum"':''}></div>`;
+  if(dr)DRUM.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.className='key';b.style.setProperty('--c',d[1]);b.textContent=d[0];const f=()=>{quiet();if(on)playDrum(i);hit(b)};b.addEventListener('pointerdown',e=>{e.preventDefault();f()});b.addEventListener('click',e=>{if(e.detail===0)f()});$('#hk').append(b)});
+  else pad($('#hk'),i=>{quiet();hush();if(on)playNote(hi,i,.6);hit($$('#hk .key')[i])});
+  $('#hd').onclick=()=>{hush();demo(hi,$('#hs'))};$('#hz').onclick=()=>quiz();if($('#hu'))$('#hu').onclick=()=>{S.inst=hi;mark();scr('pick');talk(nameOf(hi)+'로 연주해요. 악보를 고르세요.')};
+  if(play){const k=hi;quiet();talk(nameOf(k)+'. '+ABOUT[k],()=>{if(hi===k&&!hq&&!$('#hear').classList.contains('hide'))demo(k,$('#hs'))})}}
+function quiz(){quiet();hush();const last=hq&&hq.a;let a;do a=HEAR[Math.floor(Math.random()*HEAR.length)][0];while(a===last);const mix=l=>l.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]),ch=mix([a,...mix(HEAR.map(x=>x[0]).filter(x=>x!==a)).slice(0,qn-1)]);const q=hq={a,ok:0};hearGrid();
+  $('#hp').innerHTML=`<div class="qz"><h2 id="qt">어떤 악기 소리일까요?</h2><button type="button" class="go" id="qp">소리 듣기</button><div class="qc">${ch.map(k=>`<button type="button" class="ic" data-k="${k}">${SVG[k]}${nameOf(k)}</button>`).join('')}</div><div class="qs">${`<img src="${EM['1f31f']}" alt="">`.repeat(Math.min(stars,10))}</div><div class="hb">${[2,3,4].map(n=>`<button type="button" class="pill" data-n="${n}" aria-pressed="${n===qn}"${n===qn?' style="background:#ffd23f"':''}>보기 ${n}개</button>`).join('')}<button type="button" class="pill" id="qb">그만하기</button></div></div>`;
+  $('#qp').onclick=()=>{if(q.ok)quiz();else{hush();demo(a,$('#qp'))}};$('#qb').onclick=()=>{hq=null;hearGrid();hearOne()};$$('#hp [data-n]').forEach(b=>b.onclick=()=>{qn=+b.dataset.n;quiz()});
+  $$('.qc .ic').forEach(b=>b.onclick=()=>{if(q.ok||b.classList.contains('no'))return;const again=()=>{if(hq===q&&!q.ok)demo(a,$('#qp'))};if(b.dataset.k===a){q.ok=1;stars++;quiet();b.classList.add('ok');$('#qt').textContent=`맞았어요! ${nameOf(a)} 소리예요.`;$('.qs').innerHTML=`<img src="${EM['1f31f']}" alt="">`.repeat(Math.min(stars,10));if(on)[0,2,4,7].forEach((n,i)=>setTimeout(()=>playNote('glock',n,.4),i*120));$('#qp').disabled=true;$('#qp').textContent='다음 문제';setTimeout(()=>{if(hq===q)talk($('#qt').textContent,()=>{if(hq===q)$('#qp').disabled=false})},650)}else{b.classList.add('no');quiet();$('#qt').textContent='다시 들어 볼까요?';talk(nameOf(b.dataset.k)+' 소리가 아니에요. 다시 들어 봐요.',again)}});
+  talk('어떤 악기 소리일까요?',()=>{if(hq===q&&!q.ok&&!$('#hear').classList.contains('hide'))demo(a,$('#qp'))})}
+$$('.cor .pill').forEach(b=>b.onclick=()=>{const g=b.dataset.go;hush();hq=null;scr(g);if(g==='hear'){hearGrid();hearOne();talk('악기를 누르면 소리가 나요.')}else talk('연주할 악보를 고르세요.')});
 
 /* 1. 악보 고르기 */
 const ALL=[...SONGS,MINE];
@@ -143,7 +163,8 @@ pad($('#mkeys'),i=>{hit($$('#mkeys .key')[i]);add(i)});
 addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT'||!$('#cover').classList.contains('off'))return;const n='12345678'.indexOf(e.key);
   if(P){if(P.mode===0&&(e.key===' '||e.key==='Enter')){if(document.activeElement.closest?.('header'))return;e.preventDefault();press(-1)}else if(n>=0&&e.key)press(P.mode===0?-1:n)}else if(n>=0&&e.key&&!$('#make').classList.contains('hide'))add(n)});
 addEventListener('keyup',e=>{if(P&&e.key===' '&&document.activeElement===$('#one'))e.preventDefault()});
+addEventListener('keydown',e=>{const n='12345678'.indexOf(e.key);if(!e.repeat&&e.key&&n>=0&&!$('#hear').classList.contains('hide')&&!hq&&e.target.tagName!=='INPUT'){const b=$$('#hk .key')[n];if(b)b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))}});
 $('#start').onclick=()=>{audio();$('#cover').classList.add('off');$('#app').inert=false;talk('연주할 악보를 고르세요.')};
 $('#home').onclick=()=>{hush();top.location.href=new URL(document.getElementById('rp-view').dataset.home,location.href).href};
-$('#snd').onclick=e=>{on=!on;if(!on)hush();e.target.textContent=on?'소리 켜짐':'소리 꺼짐';e.target.setAttribute('aria-pressed',on)};
+$('#snd').onclick=e=>{on=!on;if(!on){hush();quiet()}e.target.textContent=on?'소리 켜짐':'소리 꺼짐';e.target.setAttribute('aria-pressed',on)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&P&&P.run){const f=P.from;stop();scr(f)}});
