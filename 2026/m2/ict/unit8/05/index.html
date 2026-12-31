@@ -81,10 +81,18 @@
       "#rpv-strip button[aria-expanded=true]{background:#1f78c1!important;color:#fff!important}",
       ".rpv-dock #rpv-strip{display:flex}.rpv-dock #rpv-fab{display:none}",
       /* 설정 창 */
-      "#rpv-panel{position:fixed;z-index:2147483647;display:none;background:#fff;border:1px solid #cbd5e1;border-radius:22px;padding:14px 18px 16px;",
-      "box-shadow:0 8px 28px rgba(0,0,0,.3);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box}",
-      "#rpv-panel.on{display:block}",
-      "#rpv-panel h3{margin:14px 0 8px;font-size:17px;color:#38557d}",
+      "#rpv-panel{position:fixed;z-index:2147483647;display:none;flex-direction:column;background:#fff;border:3px solid #ffd23f;border-radius:22px;padding:12px 16px;",
+      "box-shadow:0 8px 28px rgba(0,0,0,.3);width:min(560px,calc(100vw - 24px));overflow:hidden;box-sizing:border-box}",
+      "#rpv-panel.on{display:flex}",
+      /* 닫기 단추는 늘 위에 두고, 아래 내용만 스크롤해요 */
+      "#rpv-head{flex:none;display:flex;align-items:center;gap:8px;padding-bottom:4px}",
+      "#rpv-ui #rpv-close{margin-left:auto;background:#ffd23f;font-size:19px;padding:0 24px}",
+      "#rpv-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}",
+      "#rpv-ui #rpv-body button{touch-action:pan-y}",
+      "#rpv-back{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483645;display:none;background:rgba(7,19,38,.35)}#rpv-back.on{display:block}",
+      "#rpv-panel h3{margin:10px 0 6px;font-size:17px;color:#38557d}",
+      "#rpv-panel.wide{width:min(880px,calc(100vw - 24px))}#rpv-panel.wide #rpv-body.on2{display:flex;gap:24px}#rpv-panel.wide .rpv-col{flex:1 1 0;min-width:0}",
+      "#rpv-panel.tight{font-size:15px}#rpv-ui .tight button,#rpv-ui .tight a{min-height:42px;padding:0 12px}#rpv-panel.tight h3{margin:5px 0 4px;font-size:15px}#rpv-panel.tight .rpv-note{font-size:13px;margin:3px 0 0}",
       ".rpv-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}",
       ".rpv-sl{display:flex;align-items:center;gap:10px;margin:6px 0}",
       ".rpv-sl span{min-width:44px}",
@@ -114,8 +122,9 @@
         '<button type="button" id="rpv-open2" aria-expanded="false" aria-controls="rpv-panel">화면 맞추기</button>' +
       "</div>" +
       '<div id="rpv-panel" role="dialog" aria-label="화면 맞추기">' +
-        '<div class="rpv-row"><a class="rpv-home" target="_top">처음으로</a>' +
-          '<button type="button" id="rpv-close" style="margin-left:auto">✕ 닫기</button></div>' +
+        '<div id="rpv-head"><a class="rpv-home" target="_top">처음으로</a>' +
+          '<button type="button" id="rpv-close">✕ 닫기</button></div>' +
+        '<div id="rpv-body" class="on2"><div class="rpv-col">' +
         "<h3>화면 비율</h3><div class=\"rpv-row\" id=\"rpv-ratios\">" + rb + "</div>" +
         '<div id="rpv-custom">' +
           '<div class="rpv-sl"><span>가로</span><input type="range" id="rpv-cw" min="30" max="100" step="1" aria-label="가로 폭"><output id="rpv-cwo"></output></div>' +
@@ -126,6 +135,7 @@
           '<input type="range" id="rpv-z" min="30" max="300" step="5" aria-label="크기"><output id="rpv-zo"></output>' +
           '<button type="button" id="rpv-zp" aria-label="크게">+</button></div></div>' +
         (NOSIZE ? '<p class="rpv-note">이 앱은 화면에 맞춰 크기가 저절로 바뀌어요.</p>' : "") +
+        '</div><div class="rpv-col">' +
         "<h3>도구 놓는 곳</h3><div class=\"rpv-row\" id=\"rpv-docks\">" +
           '<button type="button" data-d="0">작은 단추 (끌어서 옮기기)</button>' +
           '<button type="button" data-d="1">⬇ 앱 아래에 따로 두기</button>' +
@@ -134,8 +144,9 @@
         '<h3>그 밖에</h3><div class="rpv-row">' +
           '<button type="button" id="rpv-reset">↺ 원래대로</button>' +
           '<button type="button" id="rpv-full">⛶ 전체 화면</button>' +
-        "</div>" +
+        "</div></div></div>" +
       "</div>";
+    var back = document.createElement("div"); back.id = "rpv-back"; ui.insertBefore(back, ui.firstChild);
     b.appendChild(ui);
     var $ = function (id) { return document.getElementById(id); };
     var homes = ui.querySelectorAll(".rpv-home");
@@ -152,17 +163,27 @@
       fab.style.left = Math.round(m + clamp(V.bx, 0, 1) * (innerWidth - s - 2 * m)) + "px";
       fab.style.top = Math.round(m + clamp(V.by, 0, 1) * (innerHeight - s - 2 * m)) + "px";
     }
+    function isOn() { return pnl.classList.contains("on"); }
     function placePanel() {
-      if (pnl.className !== "on") return;
-      var pw = pnl.offsetWidth, ph = pnl.offsetHeight, vw = innerWidth, vh = innerHeight, x, y;
+      if (!isOn()) return;
+      /* 전자칠판은 주소창 때문에 실제로 보이는 높이가 더 작을 수 있어서, 보이는 만큼만 써요 */
+      var vv = window.visualViewport, de = document.documentElement;
+      var vw = Math.min(innerWidth, de.clientWidth || innerWidth), vh = Math.min(innerHeight, de.clientHeight || innerHeight);
+      if (vv && vv.scale === 1) vh = Math.min(vh, vv.height);
+      var room = vh - 16 - (V.dock ? STRIP : 0), x, y;
+      pnl.classList.toggle("wide", vw >= 760);
+      pnl.classList.remove("tight"); pnl.style.maxHeight = "none";
+      if (pnl.offsetHeight > room) pnl.classList.add("tight");
+      pnl.style.maxHeight = room + "px";
+      var pw = pnl.offsetWidth, ph = pnl.offsetHeight;
       if (V.dock) { x = 10; y = vh - STRIP - ph - 8; }
       else {
         var r = fab.getBoundingClientRect();
         x = r.left + r.width / 2 < vw / 2 ? r.left : r.right - pw;
         y = r.top + r.height / 2 < vh / 2 ? r.bottom + 8 : r.top - ph - 8;
       }
-      pnl.style.left = clamp(x, 12, vw - pw - 12) + "px";
-      pnl.style.top = clamp(y, 12, vh - ph - 12) + "px";
+      pnl.style.left = Math.max(8, Math.min(x, vw - pw - 8)) + "px";
+      pnl.style.top = Math.max(8, Math.min(y, vh - (V.dock ? STRIP : 0) - ph - 8)) + "px";
     }
     function fit() {
       var vw = innerWidth, vh = innerHeight - (V.dock ? STRIP : 0), W, H;
@@ -194,7 +215,7 @@
     }
     function setZ(v) { Z = Math.min(300, Math.max(30, Math.round(v / 5) * 5)); fit(); save(); }
     function panel(on) {
-      pnl.className = on ? "on" : "";
+      pnl.classList.toggle("on", on); back.className = on ? "on" : "";
       fab.setAttribute("aria-expanded", on); $("rpv-open2").setAttribute("aria-expanded", on);
       placePanel();
     }
@@ -220,8 +241,10 @@
         else { var el = d.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen).call(el); }
       } catch (e) {}
     };
-    $("rpv-open2").onclick = function () { panel(pnl.className !== "on"); };
+    $("rpv-open2").onclick = function () { panel(!isOn()); };
     $("rpv-close").onclick = function () { panel(false); };
+    back.addEventListener("pointerdown", function (e) { e.preventDefault(); panel(false); });
+    addEventListener("keydown", function (e) { if (e.key === "Escape") panel(false); });
 
     /* 작은 단추: 누르면 열고, 끌면 옮겨요 */
     var drag = null;
@@ -243,12 +266,12 @@
     function up(e) {
       if (!drag || e.pointerId !== drag.id) return;
       var moved = drag.moved; drag = null; fab.className = "";
-      if (moved) save(); else panel(pnl.className !== "on");
+      if (moved) save(); else panel(!isOn());
     }
     fab.addEventListener("pointerup", up);
     fab.addEventListener("pointercancel", function () { drag = null; fab.className = ""; });
     fab.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); panel(pnl.className !== "on"); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); panel(!isOn()); }
     });
 
     fr.addEventListener("load", function () {
@@ -258,6 +281,7 @@
       } catch (e) {}
     });
     addEventListener("resize", fit);
+    if (window.visualViewport) visualViewport.addEventListener("resize", placePanel);
     fit();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
