@@ -25,11 +25,10 @@ h1,h2,h3{font-family:var(--t);font-weight:400;margin:0;line-height:1.15}
 .hero{position:relative;height:clamp(300px,calc(100vh - 250px),900px);overflow:hidden;background:#8ec4ea;transition:height .45s cubic-bezier(.3,.8,.3,1)}
 .hero>img{width:100%;height:100%;object-fit:cover;object-position:64% 58%;display:block}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(46% 44% at 17% 12%,#ffffff94,#fff0);pointer-events:none}
-.in .hero::after{background:linear-gradient(105deg,#ffffffd0 0,#ffffff8c 24%,#fff0 50%)}
 .hero .say{z-index:1;position:absolute;inset:0 auto auto 0;padding:clamp(14px,3.4vh,40px) clamp(16px,5vw,90px)}
 .hero svg{z-index:1}
 /* 맨 위 이름만 흐르는 붓글씨 */
-.hero h1{font-family:"Nanum Brush Script","Ripple Round",cursive;font-size:clamp(3.4rem,min(8vw,14vh),9rem);line-height:.92;margin-left:-.04em;color:#0f4478;cursor:pointer;white-space:nowrap;text-shadow:0 0 .22em #fffc}
+.hero h1{font-family:"Nanum Brush Script","Ripple Round",cursive;font-size:clamp(3.4rem,min(8vw,14vh),9rem);line-height:.92;margin-left:-.04em;color:#0f4478;white-space:nowrap;text-shadow:0 0 .22em #fffc}
 .hero p{margin:.15rem 0 0;font-size:clamp(1rem,1.45vw,1.5rem);font-weight:800;color:#123f6b;text-shadow:0 0 .4em #fff,0 0 .4em #fff}
 .hero svg{position:absolute;left:0;bottom:-1px;width:200%;height:clamp(26px,5vh,54px);display:block}
 .hero svg path{fill:var(--foam)}
@@ -44,10 +43,15 @@ h1,h2,h3{font-family:var(--t);font-weight:400;margin:0;line-height:1.15}
 .sea i+i{background-position:260px 70px;background-size:420px 105px;opacity:.7;animation:sea2 23s linear infinite}
 @keyframes sea{to{transform:translateX(-600px)}}@keyframes sea2{from{transform:translateX(-420px)}to{transform:none}}
 .in .sea{display:none}.in .hero svg.w2{height:clamp(28px,5vh,48px)}.in .hero svg.w3{height:clamp(32px,6.5vh,62px)}
-.in .hero{height:clamp(120px,21vh,210px)}
-.in .hero>img{object-position:50% 57%}
-.in .hero .say{padding-block:clamp(12px,2.6vh,28px)}
-.in .hero h1{font-family:"Ripple Round",sans-serif;font-weight:800;font-size:clamp(1.7rem,3vw,3.1rem);line-height:1.2;margin-left:0;letter-spacing:-.02em}
+/* 과목 화면: 과목마다 그림과 이름이 바뀌는 띠 */
+.in{--h:clamp(170px,30vh,460px)}
+.in .hero{height:var(--h);background:linear-gradient(90deg,#d3ecfb,#a6d6f3)}
+.in .hero::after{display:none}
+.in .hero>img{position:absolute;right:0;top:0;width:calc(var(--h)*2.6);object-position:50% 22%;-webkit-mask:linear-gradient(90deg,#0000,#000 34%);mask:linear-gradient(90deg,#0000,#000 34%)}
+.in .hero .say{inset:0 0 auto 0;height:calc(var(--h) - clamp(28px,5vh,48px));padding:0 clamp(16px,3vw,40px) 0 calc(max(0px,(100vw - 1320px)/2) + clamp(16px,3vw,40px));display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.up{display:none;background:none;padding:.2rem 0;font:400 clamp(1.05rem,1.5vw,1.6rem)/1.2 var(--t);color:#1868ab}
+.in .up{display:block}
+.in .hero h1{font-family:"Ripple Round",sans-serif;font-weight:800;font-size:clamp(1.55rem,3.1vw,3.4rem);line-height:1.2;margin-left:0;letter-spacing:-.02em;color:var(--ink);text-shadow:0 0 .3em #d3ecfb,0 0 .3em #d3ecfb}
 .in .hero p{display:none}
 
 /* 과목 고르는 막대 */
@@ -111,7 +115,7 @@ footer{background:var(--deep);color:#fff;text-align:center;padding:1.7rem 1rem;f
 #top.on{opacity:1;pointer-events:auto}
 @media(max-width:700px){
   .hero{height:min(118vw,64vh)}.hero>img{object-position:76% 50%}.hero .say{padding:10px 16px}.hero::after{background:linear-gradient(#ffffffb0,#fff0 32%)}.hero p{font-size:1rem}.hero h1{font-size:3.9rem}
-  .in .hero>img{object-position:80% 50%}
+  .in .hero>img{width:62%;object-position:var(--px,50%) 30%}.in .hero h1{font-size:1.4rem}.in .hero .say{padding:0 16px}
   .bar .wrap{flex-wrap:nowrap;overflow-x:auto}.tab{flex:none}.size{margin-left:0;flex:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
@@ -123,7 +127,7 @@ footer{background:var(--deep);color:#fff;text-align:center;padding:1.7rem 1rem;f
 <header class="hero">
   <img id="heroPic" src="images/home-sea.jpg" alt="통영 바닷가 선착장에서 책을 들고 손을 흔드는 물방울 친구">
   <div class="sea" aria-hidden="true"><i></i><i></i></div>
-  <div class="say"><h1 id="heroTitle" role="button" tabindex="0"></h1><p id="heroLine"></p></div>
+  <div class="say"><button type="button" class="up" id="heroUp" data-home></button><h1 id="heroTitle"></h1><p id="heroLine"></p></div>
   <svg class="w3" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C100 6 200 6 300 26S500 46 600 26 800 6 900 26 1100 46 1200 26 1400 6 1500 26 1700 46 1800 26 2000 6 2100 26 2300 46 2400 26V60H0Z"/></svg>
   <svg class="w2" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C100 6 200 6 300 26S500 46 600 26 800 6 900 26 1100 46 1200 26 1400 6 1500 26 1700 46 1800 26 2000 6 2100 26 2300 46 2400 26V60H0Z"/></svg>
   <svg class="w1" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38C100 20 200 20 300 38S500 56 600 38 800 20 900 38 1100 56 1200 38 1400 20 1500 38 1700 56 1800 38 2000 20 2100 38 2300 56 2400 38V60H0Z"/></svg>
@@ -367,7 +371,12 @@ function subject(){const s=cur();if(!s.units.length)return `<div class="wrap"><h
   if(!S.unit)S.unit=s.units[s.units.length-1].no;
   return `<div class="wrap"><div class="units" role="group" aria-label="단원 고르기">${s.units.map(u=>`<button type="button" class="uni" data-unit="${u.no}" aria-pressed="${u.no===S.unit}"><b>${u.no}</b>${esc(u.name)}</button>`).join("")}</div>${unitHtml(s.units.find(u=>u.no===S.unit))}</div>`;}
 
-function render(){document.body.classList.toggle("in",!!S.subj);
+/* 맨 위 그림과 이름 바꾸기: 과목 화면에서는 images/top-m1.jpg 같은 그림을 써요 */
+const SEA=$("heroPic").getAttribute("src"),SEAALT=$("heroPic").alt;
+function hero(){const s=cur(),p=$("heroPic"),src=s?`images/top-${s.key}.jpg`:SEA;
+  $("heroTitle").textContent=s?s.name:SITE.heroTitle;p.style.setProperty("--px",{m2:"74%",m3:"38%"}[s&&s.key]||"50%");
+  if(p.getAttribute("src")!==src){p.onerror=()=>{p.onerror=null;p.src=SEA;};p.src=src;p.alt=s?"":SEAALT;}}
+function render(){document.body.classList.toggle("in",!!S.subj);hero();
   $("tabs").innerHTML=years.map(y=>`<button type="button" class="tab yr" data-year="${esc(y.year)}" aria-pressed="${y.year===S.year}" aria-label="${esc(y.year)}년 자료">${esc(y.year)}</button>`).join("")+'<span class="sep" aria-hidden="true"></span>'
     +`<button type="button" class="tab" data-home aria-pressed="${!S.subj}">처음</button>`+subs().map(s=>`<button type="button" class="tab" data-subj="${esc(s.key)}" aria-pressed="${s.key===S.subj}">${esc(s.name)}</button>`).join("");
   $("list").innerHTML=S.subj?subject():home();
@@ -381,8 +390,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(d.year)goTo({year:d.year,subj:null,unit:null});
   else if(d.unit){const y=scrollY;S.unit=+d.unit;saveHash(true);render();scrollTo({top:y,behavior:"instant"});}
   else if(d.pick){pick=d.pick;const y=scrollY;render();scrollTo({top:y,behavior:"instant"});}});
-$("heroTitle").onclick=()=>goTo({subj:null,unit:null});
-$("heroTitle").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goTo({subj:null,unit:null});}};
 
 const STEPS=[.8,.88,.94,1,1.08,1.16,1.26,1.38];let si=STEPS.indexOf(store.get("rp-size")??1);if(si<0)si=3;
 function size(){document.documentElement.style.setProperty("--s",STEPS[si]);$("szDown").disabled=si===0;$("szUp").disabled=si===STEPS.length-1;store.set("rp-size",STEPS[si]);requestAnimationFrame(measure);}
@@ -391,7 +398,8 @@ $("top").onclick=()=>scrollTo({top:0,behavior:"smooth"});
 addEventListener("scroll",()=>$("top").classList.toggle("on",scrollY>innerHeight*.7),{passive:true});
 addEventListener("resize",measure);
 addEventListener("popstate",()=>{readHash();render();});addEventListener("hashchange",()=>{readHash();render();});
-document.title=SITE.heroTitle;$("heroTitle").textContent=SITE.heroTitle;$("heroLine").textContent=SITE.tagline;$("foot").textContent=SITE.footText;
+["m1","m2","m3"].forEach(k=>{new Image().src=`images/top-${k}.jpg`;});
+document.title=SITE.heroTitle;$("heroUp").textContent=SITE.heroTitle;$("heroLine").textContent=SITE.tagline;$("foot").textContent=SITE.footText;
 readHash();size();render();
 </script>
 </body>
