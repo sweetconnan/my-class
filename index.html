@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>잔물결 교실</title>
 <meta name="claude:search" content="중학교 특수학급 수업 웹앱과 학습지를 과목, 단원, 차시별로 모은 교실 누리집이에요. 통영 바다와 물방울 캐릭터 그림 아래에서 과목을 고르고 앱이나 학습지를 바로 열어요. 수업 자료 모음, 웹앱 포트폴리오.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5.2.8/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>/* 제목·단추 글꼴: 나눔스퀘어라운드 (어떤 굵기로 불러도 같은 굵기) */@font-face{font-family:"Ripple Round";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2") format("woff2");font-weight:100 900;font-display:swap}</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-brush-script@6.0.1/400.css">
+<style>/* 본문 글꼴: 나눔스퀘어라운드 */@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2") format("woff2");font-weight:100 499;font-display:swap}@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2") format("woff2");font-weight:500 749;font-display:swap}@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2") format("woff2");font-weight:750 900;font-display:swap}</style>
 <style>
 :root{color-scheme:light;--ink:#17345a;--soft:#4d6482;--sea:#1f78c1;--deep:#155a96;--foam:#e6f4fb;--paper:#fff;--sun:#ffd23f;--line:#cfe3f0;--s:1;--barh:76px;
-  --t:"Jua","Pretendard Variable","Malgun Gothic",sans-serif;--b:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif}
+  --t:"Ripple Round","Ripple Body","Malgun Gothic",sans-serif;--b:"Ripple Body","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif}
 html{font-size:calc(clamp(15px,.45vw + 10px,20px)*var(--s));scroll-padding-top:calc(var(--barh) + 12px)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--foam);color:var(--ink);font:500 1rem/1.5 var(--b);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
@@ -22,17 +24,30 @@ h1,h2,h3{font-family:var(--t);font-weight:400;margin:0;line-height:1.15}
 /* 큰 바다 그림 */
 .hero{position:relative;height:clamp(300px,calc(100vh - 250px),900px);overflow:hidden;background:#8ec4ea;transition:height .45s cubic-bezier(.3,.8,.3,1)}
 .hero>img{width:100%;height:100%;object-fit:cover;object-position:64% 58%;display:block}
-.hero .say{position:absolute;inset:0 auto auto 0;padding:clamp(22px,7vh,80px) clamp(16px,5vw,90px)}
-.hero h1{font-size:clamp(2.9rem,7.2vw,7rem);color:#0f4478;cursor:pointer;text-shadow:0 0 .3em #ffffffb0}
-.hero p{margin:.5rem 0 0;font-size:clamp(1.05rem,1.75vw,1.7rem);font-weight:700;color:#1b4a78}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(46% 44% at 17% 12%,#ffffff94,#fff0);pointer-events:none}
+.in .hero::after{background:linear-gradient(105deg,#ffffffd0 0,#ffffff8c 24%,#fff0 50%)}
+.hero .say{z-index:1;position:absolute;inset:0 auto auto 0;padding:clamp(14px,3.4vh,40px) clamp(16px,5vw,90px)}
+.hero svg{z-index:1}
+/* 맨 위 이름만 흐르는 붓글씨 */
+.hero h1{font-family:"Nanum Brush Script","Ripple Round",cursive;font-size:clamp(3.4rem,min(8vw,14vh),9rem);line-height:.92;margin-left:-.04em;color:#0f4478;cursor:pointer;white-space:nowrap;text-shadow:0 0 .22em #fffc}
+.hero p{margin:.15rem 0 0;font-size:clamp(1rem,1.45vw,1.5rem);font-weight:800;color:#123f6b;text-shadow:0 0 .4em #fff,0 0 .4em #fff}
 .hero svg{position:absolute;left:0;bottom:-1px;width:200%;height:clamp(26px,5vh,54px);display:block}
 .hero svg path{fill:var(--foam)}
-.w1{animation:wave 14s linear infinite}.w2{animation:wave 9s linear infinite reverse;opacity:.55}
+/* 흐르는 물결: 세 겹이 서로 다른 빠르기로 움직여요 */
+.w1{animation:wave 11s linear infinite}.w2{animation:wave 8s linear infinite reverse}.w3{animation:wave 15s linear infinite}
+.hero svg.w2{height:clamp(38px,8.5vh,88px)}.hero svg.w3{height:clamp(46px,11vh,116px)}
+.hero svg.w2 path{fill:#a9dcf5;opacity:.8}.hero svg.w3 path{fill:#4fa5dc;opacity:.55}
 @keyframes wave{to{transform:translateX(-50%)}}
+/* 바다 위에서 반짝이며 흐르는 물빛 */
+.sea{position:absolute;left:0;right:0;top:73%;bottom:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 34%,#0000 54%);mask:linear-gradient(90deg,#000 34%,#0000 54%)}
+.sea i{position:absolute;inset:0 -50% 0 0;width:200%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='150'%3E%3Cg fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-width='3' stroke-opacity='.55' d='M20 24q30-9 60 0t60 0M330 40q34-10 68 0t68 0M150 84q38-11 76 0t76 0M430 116q36-10 72 0t72 0M40 128q32-9 64 0t64 0'/%3E%3Cpath stroke-width='2' stroke-opacity='.35' d='M200 16q24-7 48 0t48 0M500 72q22-7 44 0t44 0M60 62q24-7 48 0t48 0M320 134q24-7 48 0t48 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/600px 150px;animation:sea 16s linear infinite}
+.sea i+i{background-position:260px 70px;background-size:420px 105px;opacity:.7;animation:sea2 23s linear infinite}
+@keyframes sea{to{transform:translateX(-600px)}}@keyframes sea2{from{transform:translateX(-420px)}to{transform:none}}
+.in .sea{display:none}.in .hero svg.w2{height:clamp(28px,5vh,48px)}.in .hero svg.w3{height:clamp(32px,6.5vh,62px)}
 .in .hero{height:clamp(120px,21vh,210px)}
 .in .hero>img{object-position:50% 57%}
-.in .hero .say{padding-block:clamp(12px,3vh,34px)}
-.in .hero h1{font-size:clamp(2rem,3.6vw,3.4rem)}
+.in .hero .say{padding-block:clamp(6px,1.6vh,18px)}
+.in .hero h1{font-size:clamp(2.6rem,4.8vw,4.6rem)}
 .in .hero p{display:none}
 
 /* 과목 고르는 막대 */
@@ -45,7 +60,7 @@ h1,h2,h3{font-family:var(--t);font-weight:400;margin:0;line-height:1.15}
 .yr[aria-pressed=true]{background:var(--sun);color:var(--ink);box-shadow:0 2px 0 #d9a800}
 .sep{flex:none;width:3px;height:1.9rem;border-radius:3px;background:#b9d6e8;margin:0 .3rem}
 .size{margin-left:auto;display:flex;align-items:center;gap:.35rem}
-.size button{width:3rem;height:3rem;border-radius:50%;background:var(--paper);font-weight:800;box-shadow:0 2px 0 var(--line)}
+.size button{flex:none;padding:0;white-space:nowrap;width:3rem;height:3rem;border-radius:50%;background:var(--paper);font-weight:800;box-shadow:0 2px 0 var(--line)}
 .size button:disabled{opacity:.4}
 
 main{padding-block:1.1rem 4rem}
@@ -95,17 +110,21 @@ footer{background:var(--deep);color:#fff;text-align:center;padding:1.7rem 1rem;f
 #top{position:fixed;right:1rem;bottom:1rem;z-index:30;width:3.4rem;height:3.4rem;border-radius:50%;background:var(--sun);font-weight:900;font-size:1.2rem;box-shadow:0 3px 0 #d9a800;opacity:0;pointer-events:none;transition:opacity .2s}
 #top.on{opacity:1;pointer-events:auto}
 @media(max-width:700px){
-  .hero{height:min(118vw,64vh)}.hero>img{object-position:76% 50%}.hero .say{padding:20px 16px}.hero h1{font-size:3rem}
+  .hero{height:min(118vw,64vh)}.hero>img{object-position:76% 50%}.hero .say{padding:10px 16px}.hero::after{background:linear-gradient(#ffffffb0,#fff0 32%)}.hero p{font-size:1rem}.hero h1{font-size:3.9rem}
   .in .hero>img{object-position:80% 50%}
-  .bar .wrap{flex-wrap:nowrap;overflow-x:auto}.tab{flex:none}.size{margin-left:0}
+  .bar .wrap{flex-wrap:nowrap;overflow-x:auto}.tab{flex:none}.size{margin-left:0;flex:none}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+  /* 움직임 줄이기를 켠 기기에서도 물결만은 아주 천천히 흘러요 */
+  .hero svg.w1{animation:wave 30s linear infinite!important}.hero svg.w2{animation:wave 24s linear infinite reverse!important}.hero svg.w3{animation:wave 38s linear infinite!important}}
 </style>
 </head>
 <body>
 <header class="hero">
   <img id="heroPic" src="images/home-sea.jpg" alt="통영 바닷가 선착장에서 책을 들고 손을 흔드는 물방울 친구">
+  <div class="sea" aria-hidden="true"><i></i><i></i></div>
   <div class="say"><h1 id="heroTitle" role="button" tabindex="0"></h1><p id="heroLine"></p></div>
+  <svg class="w3" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C100 6 200 6 300 26S500 46 600 26 800 6 900 26 1100 46 1200 26 1400 6 1500 26 1700 46 1800 26 2000 6 2100 26 2300 46 2400 26V60H0Z"/></svg>
   <svg class="w2" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C100 6 200 6 300 26S500 46 600 26 800 6 900 26 1100 46 1200 26 1400 6 1500 26 1700 46 1800 26 2000 6 2100 26 2300 46 2400 26V60H0Z"/></svg>
   <svg class="w1" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38C100 20 200 20 300 38S500 56 600 38 800 20 900 38 1100 56 1200 38 1400 20 1500 38 1700 56 1800 38 2000 20 2100 38 2300 56 2400 38V60H0Z"/></svg>
 </header>

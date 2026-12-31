@@ -289,13 +289,14 @@
   else build();
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5.2.8/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>/* 제목·단추 글꼴: 나눔스퀘어라운드 (어떤 굵기로 불러도 같은 굵기) */@font-face{font-family:"Ripple Round";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2") format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>/* 본문 글꼴: 나눔스퀘어라운드 */@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2") format("woff2");font-weight:100 499;font-display:swap}@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2") format("woff2");font-weight:500 749;font-display:swap}@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2") format("woff2");font-weight:750 900;font-display:swap}</style>
 <style>
 :root{--bg:#e9f1ee;--ink:#17233a;--line:#cbdad4;--accent:#00805f;--soft:#e2f5ee;--gold:#ffc531}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg)}
-body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:Ripple Body,"Apple SD Gothic Neo","Malgun Gothic","Ripple Body","Noto Sans CJK KR",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:calc(var(--u)*.4) solid #2f6bff;outline-offset:2px}
@@ -396,7 +397,7 @@ canvas{display:block;border-radius:calc(var(--u)*1.6);touch-action:manipulation}
 html,body{background:#0f4a86}
 #stage{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='220' viewBox='0 0 1200 220'%3E%3Cpath d='M0 70C100 30 200 30 300 70S500 110 600 70 800 30 900 70 1100 110 1200 70V220H0Z' fill='%23fff' fill-opacity='.09'/%3E%3Cpath d='M0 130C100 160 200 160 300 130S500 100 600 130 800 160 900 130 1100 100 1200 130V220H0Z' fill='%23fff' fill-opacity='.12'/%3E%3C/svg%3E") bottom/1200px 220px repeat-x,linear-gradient(#0f4a86,#2f93d6)}
 header{background:#0f4a86}
-header h1,.cv-t h2,.tab,.btn.hot,#act,#hold,.pod .bx{font-family:Jua,Pretendard,"Malgun Gothic","Noto Sans CJK KR",sans-serif;font-weight:400}
+header h1,.cv-t h2,.tab,.btn.hot,#act,#hold,.pod .bx{font-family:Ripple Round,Ripple Body,"Malgun Gothic","Noto Sans CJK KR",sans-serif;font-weight:400}
 header h1,.lead,.lab,#pname,.pod .nm,.pod .sc{color:#fff}
 header h1{font-size:1.8em}
 .badge{background:#ffd23f;color:#17233a}
@@ -421,15 +422,15 @@ section.on{animation:up .35s ease-out}
 @keyframes near{to{transform:scale(1.05)}}
 .cv-t{position:absolute;left:0;top:0;bottom:0;width:52%;padding-left:calc(var(--u)*8);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#fff}
 .cv-t p{font-size:1.45em;font-weight:800;color:#ffe48a}
-.cv-t h2{font-size:4.5em;line-height:1.14;margin:.18em 0 .5em;text-shadow:0 calc(var(--u)*.4) 0 #0009}
-#startBtn{border:0;border-radius:99em;background:#ffd23f;color:#17233a;font:400 2.7em Jua,Pretendard,"Malgun Gothic",sans-serif;padding:.62em 1.7em;box-shadow:0 calc(var(--u)*.9) 0 #c98f00;animation:beat 1.8s ease-in-out infinite}
+.cv-t h2{font-size:3.95em;line-height:1.14;margin:.18em 0 .5em;text-shadow:0 calc(var(--u)*.4) 0 #0009}
+#startBtn{border:0;border-radius:99em;background:#ffd23f;color:#17233a;font:400 2.7em Ripple Round,Ripple Body,"Malgun Gothic",sans-serif;padding:.62em 1.7em;box-shadow:0 calc(var(--u)*.9) 0 #c98f00;animation:beat 1.8s ease-in-out infinite}
 #startBtn:active{transform:translateY(calc(var(--u)*.6));box-shadow:0 calc(var(--u)*.3) 0 #c98f00;animation:none}
 @keyframes beat{50%{transform:scale(1.045)}}
 .cf{position:absolute;top:-6%;width:calc(var(--u)*1.1);height:calc(var(--u)*1.7);border-radius:2px;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(calc(var(--u)*90)) rotate(720deg)}}
 .portrait #cover::after{content:"";position:absolute;inset:0;background:linear-gradient(#071326e6 0,#07132699 38%,#0000 58%)}
 .portrait .cv-t{z-index:1;width:100%;bottom:auto;padding:calc(var(--u)*9) calc(var(--u)*5) 0;justify-content:flex-start}
-.portrait .cv-t h2{font-size:4em}
+.portrait .cv-t h2{font-size:3.7em}
 .portrait #cover img{object-position:71% 50%}
 /* ---------- 입장권 도장 ---------- */
 #tk{display:flex;align-items:stretch;gap:calc(var(--u)*1.4)}
@@ -437,12 +438,12 @@ section.on{animation:up .35s ease-out}
 #ticket{flex:1;display:flex;align-items:center;gap:calc(var(--u)*1.6);background:#ffd23f;color:#17233a;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.8) calc(var(--u)*2.2);
   -webkit-mask:radial-gradient(circle calc(var(--u)*1.1) at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle calc(var(--u)*1.1) at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
   mask:radial-gradient(circle calc(var(--u)*1.1) at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle calc(var(--u)*1.1) at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
-#ticket strong{font:400 1.6em Jua,Pretendard,"Malgun Gothic",sans-serif;white-space:nowrap}
+#ticket strong{font:400 1.6em Ripple Round,Ripple Body,"Malgun Gothic",sans-serif;white-space:nowrap}
 #slots{display:flex;gap:calc(var(--u)*1.1);margin-left:auto}
 #slots i{width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;border:calc(var(--u)*.35) dashed #a87900;display:block;position:relative}
 .st{position:absolute;inset:calc(var(--u)*-.35);animation:stamp .4s cubic-bezier(.2,1.5,.4,1)}
 @keyframes stamp{from{transform:scale(2.4) rotate(25deg);opacity:0}}
-#nextPic{border:0;border-radius:calc(var(--u)*1.6);background:#e5383b;color:#fff;font:400 1.9em Jua,Pretendard,"Malgun Gothic",sans-serif;padding:.3em 1.3em;box-shadow:inset 0 calc(var(--u)*-.7) 0 #0000002e}
+#nextPic{border:0;border-radius:calc(var(--u)*1.6);background:#e5383b;color:#fff;font:400 1.9em Ripple Round,Ripple Body,"Malgun Gothic",sans-serif;padding:.3em 1.3em;box-shadow:inset 0 calc(var(--u)*-.7) 0 #0000002e}
 #feat .card{overflow:visible}
 #feat .card .st{inset:auto;right:calc(var(--u)*1.4);top:calc(var(--u)*1.4);width:calc(var(--u)*7);height:calc(var(--u)*7)}
 .portrait #ticket strong{display:none}.portrait #slots{margin:auto}
@@ -600,7 +601,7 @@ addEventListener("keyup",e=>{if(tab===2&&(e.key===" "||e.key==="Enter")&&!latch)
 const circ=(x,y,r,f,s,w=3)=>{cx.beginPath();cx.arc(x,y,Math.max(0,r),0,7);if(f){cx.fillStyle=f;cx.fill();}if(s){cx.strokeStyle=s;cx.lineWidth=w;cx.stroke();}};
 const poly=(p,f)=>{cx.beginPath();p.forEach((a,i)=>i?cx.lineTo(a[0],a[1]):cx.moveTo(a[0],a[1]));cx.closePath();cx.fillStyle=f;cx.fill();};
 const line=(p,s,w)=>{cx.beginPath();p.forEach((a,i)=>i?cx.lineTo(a[0],a[1]):cx.moveTo(a[0],a[1]));cx.strokeStyle=s;cx.lineWidth=w;cx.lineCap="round";cx.lineJoin="round";cx.stroke();};
-const big=(t,x,y,s=70,f="#fff")=>{cx.font=`900 ${s}px Pretendard,"Malgun Gothic","Noto Sans CJK KR",sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";cx.strokeStyle="#17233a";cx.lineWidth=s*.2;cx.strokeText(t,x,y);cx.fillStyle=f;cx.fillText(t,x,y);};
+const big=(t,x,y,s=70,f="#fff")=>{cx.font=`900 ${s}px Ripple Body,"Malgun Gothic","Noto Sans CJK KR",sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";cx.strokeStyle="#17233a";cx.lineWidth=s*.2;cx.strokeText(t,x,y);cx.fillStyle=f;cx.fillText(t,x,y);};
 const ease=k=>k<=0?0:k>=1?1:k*k*(3-2*k),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pic=(n,x,y,w,h)=>{const m=IM[n];if(m&&m.complete&&m.naturalWidth)cx.drawImage(m,x,y,w,h);};
 const spr=(n,b,dx=0,dy=0)=>pic(n,b[0]+dx,b[1]+dy,b[2],b[3]);
@@ -677,7 +678,7 @@ function pose(){const main=cx,t=ht,c=$("#sw"),S=META.sw,V=META.tv;cx=c.getContex
   const ks=[[0,0],[.25,0],[.95,1],[1.35,2],[1.6,3],[1.95,4],[9,4]];let u=0;for(let i=0;i<ks.length-1;i++)if(t<ks[i+1][0]){const a=ks[i],b=ks[i+1];u=a[1]+(b[1]-a[1])*ease((t-a[0])/(b[0]-a[0]));break;}
   shade(230,497,130,20,.4);spr("sw"+near(S.u,u),S.box);
   const rr=(x,y,w,h,r,f)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);cx.fillStyle=f;cx.fill();};
-  rr(862,14,126,236,20,"rgba(255,255,255,.94)");pic(hold||sdone?"ctl1":"ctl0",862,40,137,210);cx.font="900 28px Pretendard,'Malgun Gothic','Noto Sans CJK KR',sans-serif";cx.textAlign="left";cx.textBaseline="middle";cx.fillStyle=hold?"#b97a00":"#17233a";cx.fillText("ZR",937,38);line([[952,56],[946,74]],hold?"#b97a00":"#17233a",4);
+  rr(862,14,126,236,20,"rgba(255,255,255,.94)");pic(hold||sdone?"ctl1":"ctl0",862,40,137,210);cx.font="900 28px Ripple Body,'Malgun Gothic','Noto Sans CJK KR',sans-serif";cx.textAlign="left";cx.textBaseline="middle";cx.fillStyle=hold?"#b97a00":"#17233a";cx.fillText("ZR",937,38);line([[952,56],[946,74]],hold?"#b97a00":"#17233a",4);
   rr(V[0],290,V[1]-V[0],34,17,"#17233a");rr(V[0]+4,294,V[1]-V[0]-8,26,13,"#fff");const w=(V[1]-V[0]-8)*Math.min(1,t/HT);if(w>14)rr(V[0]+4,294,w,26,13,"#00a37a");cx=main;}
 function press(){if(hold)return;hold=true;sdone=false;ht=0;$("#hold").classList.add("down");say("#say3","계속 누르고 있어요. 팔을 뒤로, 앞으로 흔들어요.");hl=performance.now();cancelAnimationFrame(hraf);hraf=requestAnimationFrame(hstep);}
 function hstep(n){if(!hold)return;ht+=Math.min(.05,(n-hl)/1000);hl=n;pose();if(ht>=HT){sdone=true;ok3++;$("#cnt").textContent=`성공 ${ok3}번`;good();say("#say3","잘했어요! 공이 구를 때까지 단추를 눌렀어요.","good");fin3();pose();return;}hraf=requestAnimationFrame(hstep);}

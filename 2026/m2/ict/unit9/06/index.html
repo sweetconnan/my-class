@@ -289,33 +289,33 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 밝고 또렷한 우리 집 절전 안내판, 큰 글자와 큰 단추
    IDEA: 활동지 한 장과 스마트폰으로 움직이는 우리 집 가전제품
    PICTURE: 문제마다 바뀌는 집 안 장면과 스마트폰 화면을 직접 눌러 봄
-   COLOUR and TYPE: 흰 바탕, 전기 파랑 주색, 전구 노랑, 효율 등급 색. 제목 Jua, 본문 Noto Sans KR
+   COLOUR and TYPE: 흰 바탕, 전기 파랑 주색, 전구 노랑, 효율 등급 색. 제목 Ripple Round, 본문 Noto Sans KR
    LAYOUT: 왼쪽 문제와 단계, 오른쪽 장면. 좁으면 문제 위, 장면 아래 */
 :root{color-scheme:light dark;--bg:light-dark(#f2f7ff,#0e1422);--card:light-dark(#fff,#18202f);--ink:light-dark(#16213a,#eef2fa);--soft:light-dark(#56627a,#a9b4c8);--line:light-dark(#d9e4f5,#2b3549);--acc:#1f6feb;--yel:#ffc727;--grn:#13a36b;--dk:#16213a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
-h1,h2,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Ripple Body",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,.jua{font-family:Ripple Round,"Ripple Body",sans-serif;font-weight:400}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 svg{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5.2.8/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>/* 제목·단추 글꼴: 나눔스퀘어라운드 (어떤 굵기로 불러도 같은 굵기) */@font-face{font-family:"Ripple Round";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2") format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>/* 본문 글꼴: 나눔스퀘어라운드 */@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2") format("woff2");font-weight:100 499;font-display:swap}@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2") format("woff2");font-weight:500 749;font-display:swap}@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2") format("woff2");font-weight:750 900;font-display:swap}</style>
 <style>/* ===== 잔물결 교실 공통 테마 ===== */
 :root{--rt1:#0f4a86;--rt2:#2f93d6;--rtx:80%;--ts:6.69}
-@media print{.rt-e{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em}.rt-e.rt-f{display:block;width:88%;height:88%;margin:auto}body,h1,h2,h3{font-family:Jua,"Pretendard Variable","Malgun Gothic",sans-serif!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.rt-e{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em}.rt-e.rt-f{display:block;width:88%;height:88%;margin:auto}body,h1,h2,h3{font-family:Ripple Round,"Ripple Body","Malgun Gothic",sans-serif!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media print{#rt-cover,#rt-bar{display:none!important}}
 @media screen{
 body.rt-lock{overflow:hidden}
-#rt-cover h2,#rt-cover button,#rt-bar button{font-family:Jua,"Pretendard Variable","Malgun Gothic","Noto Sans CJK KR",sans-serif!important;font-weight:400!important;letter-spacing:0}
-#rt-cover,#rt-bar{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all;text-align:left}
+#rt-cover h2,#rt-cover button,#rt-bar button{font-family:Ripple Round,"Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif!important;font-weight:400!important;letter-spacing:0}
+#rt-cover,#rt-bar{font-family:"Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all;text-align:left}
 #rt-cover img{aspect-ratio:auto;border-radius:0}
 #rt-start{min-height:0}
 :root{--ru:min(calc(100vw/128),calc(100vh/72))}
@@ -325,7 +325,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* 위쪽 막대 */
 #rt-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.65rem clamp(12px,2vw,28px);background:var(--rt1);color:#fff}
 .rt-badge{background:#ffd23f;color:#17345a;border-radius:99rem;padding:.2rem .85rem;font-weight:800;white-space:nowrap}
-.rt-h{font:400 1.75rem/1.2 Jua,"Pretendard Variable","Malgun Gothic",sans-serif}
+.rt-h{font:400 1.75rem/1.2 Ripple Round,"Ripple Body","Malgun Gothic",sans-serif}
 #rt-act{display:flex;gap:.5rem;margin-left:auto;flex-wrap:wrap}
 #rt-bar button{min-height:2.9rem;padding:.3rem 1.15rem!important;border:0;border-radius:99rem!important;background:#fff!important;color:#17345a!important;font-size:1.08rem!important;box-shadow:0 3px 0 #0005!important;display:inline-flex;align-items:center;gap:.4rem;cursor:pointer}
 #rt-bar button i{color:inherit!important}
@@ -361,12 +361,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 
 /* 이 앱에만 */
-@media screen{body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='220' viewBox='0 0 1200 220'%3E%3Cpath d='M0 70C100 30 200 30 300 70S500 110 600 70 800 30 900 70 1100 110 1200 70V220H0Z' fill='%23fff' fill-opacity='.09'/%3E%3Cpath d='M0 130C100 160 200 160 300 130S500 100 600 130 800 160 900 130 1100 100 1200 130V220H0Z' fill='%23fff' fill-opacity='.12'/%3E%3C/svg%3E") bottom/1200px 220px repeat-x fixed,linear-gradient(#0f4a86,#2f93d6) fixed!important;color:#17345a;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Noto Sans CJK KR",sans-serif!important;word-break:keep-all;overflow-wrap:break-word;padding:0!important;margin:0}:root{color-scheme:light!important;--card:#fff!important;--ink:#17345a!important;--soft:#4d6482!important;--line:#d5e4ef!important;--yel:#ffd23f!important}
+@media screen{body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='220' viewBox='0 0 1200 220'%3E%3Cpath d='M0 70C100 30 200 30 300 70S500 110 600 70 800 30 900 70 1100 110 1200 70V220H0Z' fill='%23fff' fill-opacity='.09'/%3E%3Cpath d='M0 130C100 160 200 160 300 130S500 100 600 130 800 160 900 130 1100 100 1200 130V220H0Z' fill='%23fff' fill-opacity='.12'/%3E%3C/svg%3E") bottom/1200px 220px repeat-x fixed,linear-gradient(#0f4a86,#2f93d6) fixed!important;color:#17345a;font-family:"Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif!important;word-break:keep-all;overflow-wrap:break-word;padding:0!important;margin:0}:root{color-scheme:light!important;--card:#fff!important;--ink:#17345a!important;--soft:#4d6482!important;--line:#d5e4ef!important;--yel:#ffd23f!important}
 header.top{display:none!important}.wrap{max-width:min(94vw,1500px)!important;padding-top:20px!important}
 .card,.stage{border:0!important;box-shadow:0 5px 0 #0b3a6b55}
-.tab{border:0!important;border-radius:99rem!important;box-shadow:0 3px 0 #0b3a6b55!important;font-family:Jua,"Pretendard Variable","Malgun Gothic","Noto Sans CJK KR",sans-serif;font-weight:400!important;font-size:20px!important;padding-inline:20px!important;background:#fff!important}
-.tab small{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Noto Sans CJK KR",sans-serif;font-weight:600}.tab[aria-pressed=true]{background:#ffd23f!important;box-shadow:0 3px 0 #c98f00!important}
-.btn,.save,.pbtn{border-radius:99rem!important;font-family:Jua,"Pretendard Variable","Malgun Gothic","Noto Sans CJK KR",sans-serif!important;font-weight:400!important}.btn{background:#eaf3f9!important;border:0!important;font-size:19px!important}
+.tab{border:0!important;border-radius:99rem!important;box-shadow:0 3px 0 #0b3a6b55!important;font-family:Ripple Round,"Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif;font-weight:400!important;font-size:20px!important;padding-inline:20px!important;background:#fff!important}
+.tab small{font-family:"Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif;font-weight:600}.tab[aria-pressed=true]{background:#ffd23f!important;box-shadow:0 3px 0 #c98f00!important}
+.btn,.save,.pbtn{border-radius:99rem!important;font-family:Ripple Round,"Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif!important;font-weight:400!important}.btn{background:#eaf3f9!important;border:0!important;font-size:19px!important}
 .btn.on,.btn[data-k=next]{background:#1f78c1!important;color:#fff!important;box-shadow:0 3px 0 #12497a}.win .btn{background:#ffd23f!important;color:#17345a!important;box-shadow:0 3px 0 #c98f00}
 .chip,.chips button{border-radius:99rem!important}.phone{top:90px!important}.steps li{font-size:20px}.steps li.ok .num:empty::before{content:"✓"}:root{--acc:#1f78c1!important}}</style>
 </head>
@@ -462,7 +462,7 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .badge{display:inline-flex;align-items:center;gap:4px;border-radius:10px;padding:2px 10px;color:#fff;font-weight:900;font-size:16px;white-space:nowrap}
 .ph{width:min(280px,100%);background:#16213a;border-radius:36px;padding:12px;margin:auto}
 .ps{background:#fff;color:#16213a;border-radius:26px;min-height:380px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.ps h3{margin:0;font-family:Jua,sans-serif;font-weight:400;font-size:22px}
+.ps h3{margin:0;font-family:Ripple Round,sans-serif;font-weight:400;font-size:22px}
 .appic{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:15px;padding:8px;border-radius:20px;margin:30px auto 0}
 .appic svg{width:76px;height:76px}
 .pbtn{min-height:52px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:18px;font-weight:700;padding:0 16px}
@@ -522,12 +522,12 @@ const IC={
  home:()=>`<svg viewBox="0 0 76 76"><rect width="76" height="76" rx="20" fill="#1f6feb"/><path d="M16 38L38 18l22 20v20H16z" fill="#fff"/><path d="M33 58V44h10v14" fill="#1f6feb"/><path d="M50 14l-6 10h6l-4 10" stroke="#ffc727" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>`};
 const GC=['#13a36b','#7cc242','#f2c200','#f7941d','#e5484d'];
 const elabel=(g,cost,co2)=>`<svg viewBox="0 0 170 210"><rect x="1" y="1" width="168" height="208" rx="10" fill="#fff" stroke="#16213a" stroke-width="2"/><rect x="1" y="1" width="168" height="30" rx="10" fill="#16213a"/><rect x="1" y="20" width="168" height="11" fill="#16213a"/>
- <text x="85" y="22" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" font-family="Noto Sans KR,sans-serif">에너지 소비 효율 등급</text>
+ <text x="85" y="22" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" font-family="Ripple Body,sans-serif">에너지 소비 효율 등급</text>
  ${GC.map((c,i)=>`<path d="M10 ${42+i*22}h${32+i*14}l9 9-9 9H10z" fill="${c}"/><text x="18" y="${56+i*22}" fill="#fff" font-size="14" font-weight="900" font-family="sans-serif">${i+1}</text>`).join('')}
  <path d="M160 ${40+(g-1)*22}v22h-30l-10-11 10-11z" fill="#16213a"/><text x="142" y="${57+(g-1)*22}" text-anchor="middle" fill="#fff" font-size="18" font-weight="900" font-family="sans-serif">${g}</text>
  <path d="M10 156h150" stroke="#d9e4f5" stroke-width="2"/>
- <text x="12" y="176" font-size="12" font-weight="700" fill="#16213a" font-family="Noto Sans KR,sans-serif">1년 전기 요금 약 ${cost}만 원</text>
- <text x="12" y="197" font-size="12" font-weight="700" fill="#16213a" font-family="Noto Sans KR,sans-serif">이산화탄소 ${co2}킬로그램</text></svg>`;
+ <text x="12" y="176" font-size="12" font-weight="700" fill="#16213a" font-family="Ripple Body,sans-serif">1년 전기 요금 약 ${cost}만 원</text>
+ <text x="12" y="197" font-size="12" font-weight="700" fill="#16213a" font-family="Ripple Body,sans-serif">이산화탄소 ${co2}킬로그램</text></svg>`;
 const chips=(p,arr,sel,f=v=>v)=>`<div class="chips">${arr.map(v=>`<button class="chip ${sel===v?'on':''}" data-k="${p}-${v}">${f(v)}</button>`).join('')}</div>`;
 const TABS=[['활동 1','에너지 관리가 필요한 까닭'],['활동 2','집에서 에너지 아끼는 방법'],['활동 3','스마트 기기로 아끼기'],['정리','실천 방법 발표하기']];
 const S={mi:0,help:true,won:false,msg:'',x:{},done:[],timer:null};
@@ -608,7 +608,7 @@ match('스마트 가전제품의 <b>에너지 절약 기능</b>을 찾아 붙여
   `<div class="cards">${PR.map((p,i)=>`<button class="ac ${x.s===i?'on':''}" data-k="s-${i}">${p[1]}${p[0]}</button>`).join('')}</div><button class="save" data-k="make">발표 카드 만들기</button>`,
  hint:x=>x.card!=null?[null,2]:x.s==null?['s-0',0]:['make',1],
  on:(x,k)=>{if(k.startsWith('s-'))x.s=+k.slice(2);else if(k==='again')x.card=null;else if(k==='make'){if(x.s==null)S.msg='방법을 하나 골라요';else{x.card=x.s;win()}}}}];
-const PR=[['스마트 플러그로 안 쓰는 전원 끄기',IC.plug(0)],['스마트 전구를 시간 맞춰 끄기',IC.bulb('#ffd84d')],['에어컨 자동 모드 쓰기',IC.air()],['식기세척기 절약 모드 쓰기',IC.dish()],['1등급 가전제품 고르기',`<svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="10" fill="#13a36b"/><text x="32" y="39" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Noto Sans KR,sans-serif">1등급</text></svg>`],['전기를 덜 쓰는 새벽에 냉장고 급속 냉동 쓰기',IC.fridge(1)]];
+const PR=[['스마트 플러그로 안 쓰는 전원 끄기',IC.plug(0)],['스마트 전구를 시간 맞춰 끄기',IC.bulb('#ffd84d')],['에어컨 자동 모드 쓰기',IC.air()],['식기세척기 절약 모드 쓰기',IC.dish()],['1등급 가전제품 고르기',`<svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="10" fill="#13a36b"/><text x="32" y="39" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Ripple Body,sans-serif">1등급</text></svg>`],['전기를 덜 쓰는 새벽에 냉장고 급속 냉동 쓰기',IC.fridge(1)]];
 function setup(){clearTimeout(S.timer);S.won=false;S.msg='';S.x={};const m=MS[S.mi];if(m.init)m.init(S.x)}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function render(){const m=MS[S.mi],inTab=MS.filter(q=>q.tab===m.tab),pos=inTab.indexOf(m);

@@ -288,12 +288,11 @@
   else build();
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--bg:#e9f3f5;--ink:#12314a;--line:#c4d9df;--accent:#0a7f92;--soft:#e2f5f6;--sun:#ffc83d;--red:#e4513b}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#12243a}
-body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:Ripple Body,"Apple SD Gothic Neo","Malgun Gothic","Ripple Body","Noto Sans CJK KR",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
@@ -442,16 +441,17 @@ main{overflow:hidden}
 .res:not(.few):not(.one) .it b{font-size:1.55em;line-height:1.1}
 .portrait .s3g{grid-template-columns:1fr 1fr}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5.2.8/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>/* 제목·단추 글꼴: 나눔스퀘어라운드 (어떤 굵기로 불러도 같은 굵기) */@font-face{font-family:"Ripple Round";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2") format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>/* 본문 글꼴: 나눔스퀘어라운드 */@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2") format("woff2");font-weight:100 499;font-display:swap}@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2") format("woff2");font-weight:500 749;font-display:swap}@font-face{font-family:"Ripple Body";src:url("https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2") format("woff2");font-weight:750 900;font-display:swap}</style>
 <style>/* ===== 잔물결 교실 공통 테마 ===== */
 :root{--rt1:#0f4a86;--rt2:#2f93d6;--rtx:72%;--ts:8.20}
-@media print{.rt-e{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em}.rt-e.rt-f{display:block;width:88%;height:88%;margin:auto}body,h1,h2,h3{font-family:Jua,"Pretendard Variable","Malgun Gothic",sans-serif!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.rt-e{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em}.rt-e.rt-f{display:block;width:88%;height:88%;margin:auto}body,h1,h2,h3{font-family:Ripple Round,"Ripple Body","Malgun Gothic",sans-serif!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media print{#rt-cover,#rt-bar{display:none!important}}
 @media screen{
 body.rt-lock{overflow:hidden}
-#rt-cover h2,#rt-cover button,#rt-bar button{font-family:Jua,"Pretendard Variable","Malgun Gothic","Noto Sans CJK KR",sans-serif!important;font-weight:400!important;letter-spacing:0}
-#rt-cover,#rt-bar{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all;text-align:left}
+#rt-cover h2,#rt-cover button,#rt-bar button{font-family:Ripple Round,"Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif!important;font-weight:400!important;letter-spacing:0}
+#rt-cover,#rt-bar{font-family:"Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all;text-align:left}
 #rt-cover img{aspect-ratio:auto;border-radius:0}
 #rt-start{min-height:0}
 :root{--ru:min(calc(100vw/128),calc(100vh/72))}
@@ -461,7 +461,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* 위쪽 막대 */
 #rt-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.65rem clamp(12px,2vw,28px);background:var(--rt1);color:#fff}
 .rt-badge{background:#ffd23f;color:#17345a;border-radius:99rem;padding:.2rem .85rem;font-weight:800;white-space:nowrap}
-.rt-h{font:400 1.75rem/1.2 Jua,"Pretendard Variable","Malgun Gothic",sans-serif}
+.rt-h{font:400 1.75rem/1.2 Ripple Round,"Ripple Body","Malgun Gothic",sans-serif}
 #rt-act{display:flex;gap:.5rem;margin-left:auto;flex-wrap:wrap}
 #rt-bar button{min-height:2.9rem;padding:.3rem 1.15rem!important;border:0;border-radius:99rem!important;background:#fff!important;color:#17345a!important;font-size:1.08rem!important;box-shadow:0 3px 0 #0005!important;display:inline-flex;align-items:center;gap:.4rem;cursor:pointer}
 #rt-bar button i{color:inherit!important}
@@ -498,12 +498,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* 이 앱에만 */
 @media screen{:root{--bg:#0f4a86!important;--ink:#17345a!important;--line:#d5e4ef!important;--accent:#1f78c1!important;--soft:#eef7fd!important;--sun:#ffd23f!important}html,body{background:#0f4a86!important}#stage{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='220' viewBox='0 0 1200 220'%3E%3Cpath d='M0 70C100 30 200 30 300 70S500 110 600 70 800 30 900 70 1100 110 1200 70V220H0Z' fill='%23fff' fill-opacity='.09'/%3E%3Cpath d='M0 130C100 160 200 160 300 130S500 100 600 130 800 160 900 130 1100 100 1200 130V220H0Z' fill='%23fff' fill-opacity='.12'/%3E%3C/svg%3E") bottom/1200px 220px repeat-x,linear-gradient(#0f4a86,#2f93d6)!important}
-#stage header{background:none}#stage header h1,.tab,.btn.hot,.btn.sun{font-family:Jua,"Pretendard Variable","Malgun Gothic","Noto Sans CJK KR",sans-serif!important;font-weight:400!important;letter-spacing:0!important}
+#stage header{background:none}#stage header h1,.tab,.btn.hot,.btn.sun{font-family:Ripple Round,"Ripple Body","Malgun Gothic","Noto Sans CJK KR",sans-serif!important;font-weight:400!important;letter-spacing:0!important}
 #stage header h1{color:#fff;font-size:1.75em!important}.badge{background:#ffd23f!important;color:#17345a!important}
 .tab{border:0!important;border-radius:99em!important;background:#ffffff26!important;color:#fff!important;font-size:1.1em}.tab b,.tab i,.tab .num{background:#ffffff38!important;color:#fff!important}
 .tab.on{background:#fff!important;color:#17345a!important}.tab.on b,.tab.on i,.tab.on .num{background:#ffd23f!important;color:#17345a!important}
 .hbtn,.hb>.btn,button.hb{border:0!important;border-radius:99em!important;background:#fff;color:#17345a;padding:.45em 1.05em!important}
-.btn{border-radius:99em!important}.btn.hot{background:#ffd23f!important;border-color:#ffd23f!important;color:#17345a!important}#s3>div>h2,#s3>h2{color:#fff}.card h2{color:#17345a!important}.steps span{background:#eaf3f9}.steps .now{background:#ffd23f}.steps .ok{background:#1f78c1}.card{border-color:#fff!important}}</style>
+.btn{border-radius:99em!important}.btn.hot{background:#ffd23f!important;border-color:#ffd23f!important;color:#17345a!important}#s3>div>h2,#s3>h2{color:#fff}.card h2{color:#17345a!important}.steps span{background:#eaf3f9}.steps .now{background:#ffd23f}.steps .ok{background:#1f78c1}.card{border-color:#fff!important}}
+/* 글꼴에 맞춘 위쪽 줄 */@media screen{.hb>.btn{white-space:nowrap;padding:.45em .85em!important}#stage header h1{font-size:1.5em!important;white-space:nowrap}.portrait header{flex-wrap:wrap}}</style>
 </head>
 <body>
 <!-- ===== 잔물결 교실 공통: 표지와 위쪽 막대 ===== -->
